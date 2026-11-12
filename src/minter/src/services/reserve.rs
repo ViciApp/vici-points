@@ -248,7 +248,7 @@ mod tests {
     use icrc_ledger_types::icrc1::account::Account;
 
     use super::{compute_rebalance, validate_balance_invariants};
-    use crate::model::{GlobalPolicy, RebalanceAction, ReserveConfig};
+    use crate::model::{ComputedRebalance, GlobalPolicy, RebalanceAction, ReserveConfig};
 
     fn sample_config() -> ReserveConfig {
         ReserveConfig {
@@ -417,13 +417,21 @@ mod tests {
         assert_eq!(r.mint_amount, Nat::from(100_u64));
     }
 
+    fn assert_skipped(r: &ComputedRebalance, reason: &str) {
+        let skipped = RebalanceAction::Skipped {
+            reason: String::from(reason),
+        };
+        assert_eq!(r.action, skipped);
+        assert_eq!(r.mint_amount, Nat::from(0_u64));
+    }
+
     #[test]
     fn skips_disabled_reserve() {
         let mut c = sample_config();
         c.enabled = false;
         let p = sample_policy();
         let r = compute_rebalance(&c, &Nat::from(0_u64), &Nat::from(0_u64), &p).unwrap();
-        assert!(matches!(r.action, RebalanceAction::Skipped { .. }));
+        assert_skipped(&r, "Reserve is disabled");
     }
 
     #[test]
@@ -432,7 +440,7 @@ mod tests {
         c.allow_auto_rebalance = false;
         let p = sample_policy();
         let r = compute_rebalance(&c, &Nat::from(0_u64), &Nat::from(0_u64), &p).unwrap();
-        assert!(matches!(r.action, RebalanceAction::Skipped { .. }));
+        assert_skipped(&r, "Auto-rebalance not allowed for this reserve");
     }
 
     #[test]
@@ -450,7 +458,8 @@ mod tests {
         c.max_topup_per_rebalance = Some(Nat::from(0_u64));
         let p = sample_policy();
         let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(0_u64), &p).unwrap();
-        assert!(matches!(r.action, RebalanceAction::Skipped { .. }));
+        assert_skipped(&r, "Amount capped to zero by policy or config limits");
+        assert_eq!(r.cyclical_deficit, Nat::from(700_u64));
     }
 
     #[test]
@@ -517,6 +526,17 @@ mod tests {
     }
 
     #[test]
+    fn skips_at_max_balance_with_lifetime_deficit() {
+        let mut c = sample_config();
+        c.max_balance = Some(Nat::from(1000_u64));
+        c.lifetime_received_minimum = Some(Nat::from(5000_u64));
+        let p = sample_policy();
+        let r = compute_rebalance(&c, &Nat::from(1000_u64), &Nat::from(0_u64), &p).unwrap();
+        assert_skipped(&r, "Balance already at or above max_balance");
+        assert_eq!(r.lifetime_deficit, Nat::from(5000_u64));
+    }
+
+    #[test]
     fn no_lifetime_set_behaves_as_before() {
         let c = sample_config();
         let p = sample_policy();
@@ -542,7 +562,7 @@ mod tests {
         c.lifetime_received_maximum = Some(Nat::from(500_u64));
         let p = sample_policy();
         let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(500_u64), &p).unwrap();
-        assert!(matches!(r.action, RebalanceAction::Skipped { .. }));
+        assert_skipped(&r, "Lifetime maximum already reached");
         assert_eq!(r.mint_amount, Nat::from(0_u64));
     }
 
@@ -552,7 +572,7 @@ mod tests {
         c.lifetime_received_maximum = Some(Nat::from(500_u64));
         let p = sample_policy();
         let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(600_u64), &p).unwrap();
-        assert!(matches!(r.action, RebalanceAction::Skipped { .. }));
+        assert_skipped(&r, "Lifetime maximum already reached");
     }
 
     #[test]
