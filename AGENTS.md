@@ -55,9 +55,8 @@ Full taxonomy and dependency direction: [`docs/ai/structure.md`](./docs/ai/struc
 
 ## 4. The standard
 
-Every change follows the universal standard in
-[`AntonioVentilii/officina` `standards/code.md`](https://github.com/AntonioVentilii/officina/blob/main/standards/code.md).
-It is not repeated here. What this repo adds:
+Every change follows the code standard in
+[`docs/ai/code-standard.md`](./docs/ai/code-standard.md). What this repo adds:
 
 1. **Pure rules stay pure.** Validation and amount computation live in
    `services/reserve.rs`, `rate_windows.rs` and `rate_limit.rs` and take plain
