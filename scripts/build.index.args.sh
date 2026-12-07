@@ -32,6 +32,11 @@ ic | staging | local) ;;
   ;;
 esac
 
+# Seconds between two polls of the ledger, the same on every network. Each
+# poll costs cycles on the index and the ledger even when no block arrived;
+# VXP payouts read the index only for recovery, so a minute of lag is harmless.
+RETRIEVE_BLOCKS_INTERVAL_SECONDS=60
+
 CANISTER_ID_LEDGER="$(jq -re ".ledger.\"$DFX_NETWORK\"" canister_ids.json)"
 ECHO "Using Ledger canister ID: $CANISTER_ID_LEDGER"
 
@@ -59,7 +64,7 @@ if [[ "$VARIANT" == "Upgrade" ]]; then
   	opt variant {
   		Upgrade = record {
   			ledger_id = opt principal "$CANISTER_ID_LEDGER";
-  			retrieve_blocks_from_ledger_interval_seconds = opt 10
+  			retrieve_blocks_from_ledger_interval_seconds = opt $RETRIEVE_BLOCKS_INTERVAL_SECONDS
   		}
   	}
   )
@@ -73,7 +78,7 @@ else
   	opt variant {
   		Init = record {
   			ledger_id = principal "$CANISTER_ID_LEDGER";
-  			retrieve_blocks_from_ledger_interval_seconds = opt 10
+  			retrieve_blocks_from_ledger_interval_seconds = opt $RETRIEVE_BLOCKS_INTERVAL_SECONDS
   		}
   	}
   )
