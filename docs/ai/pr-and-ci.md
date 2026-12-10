@@ -89,7 +89,7 @@ down:
 
 - `.github/workflows/checks.yml` on every PR, push to `main`, tag and merge
   group:
-  - `format`: runs `npm run format` and fails if it changed any file.
+  - `format`: runs `npm run format`; on a PR where the release bot token is available it commits what changed (`🤖 Apply formatting changes`); without the token (fork PRs, missing variable or secret) or outside a PR it fails if any file changed.
   - `lint`: runs `npm run lint`.
   - `checks-pass`: fails unless both jobs succeeded.
 - `.github/workflows/pr-checks.yml` on every PR and merge group: calls the
