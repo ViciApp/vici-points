@@ -89,33 +89,9 @@ down:
 
 - `.github/workflows/checks.yml` on every PR, push to `main`, tag and merge
   group:
-  - `format`: runs `npm run format` on the PR's head commit and ends with
-    [`.github/actions/collect-changes`](../../.github/actions/collect-changes/action.yml),
-    which uploads the files it changed as an artifact, prints the diff and
-    outputs `changed`. It runs `npm ci` and the formatters, so it holds no
-    secret.
-  - `format-apply`: calls the reusable
-    [`apply-changes.yml`](../../.github/workflows/apply-changes.yml), the only
-    job holding the bot key. It never checks out the repository: it decides
-    from the event where the changes may land (a commit onto a same-repo PR
-    branch or a manually dispatched branch, a `bot-format` PR on `main`, a
-    failure on fork PRs, the merge queue and tags), refuses an artifact with
-    anything outside `paths`, then mints a **vici-release-bot** token and lands
-    the files through the Git Data API, on top of the commit `format` checked
-    out. Changes under `.github/workflows/` (the app has no `workflows`
-    permission) and `.github/actions/` (local actions run in later jobs that
-    hold secrets) are always refused and committed by hand. It does not commit
-    again right after its own `🤖 Apply formatting changes` commit, so a
-    formatter that never converges fails instead of looping. The bot token is
-    what makes CI run on that commit. It needs the `PR_AUTOMATION_BOT_APP_ID`
-    repository variable (the app id) and the `RELEASE_BOT_PRIVATE_KEY` secret,
-    set both as an Actions secret and as a Dependabot secret (Dependabot PRs
-    only see Dependabot secrets); without them any formatting change fails this
-    job. It runs whenever `format` did, as a no-op when nothing changed. On a
-    fork PR or in the merge queue, run `npm run format` locally and commit the
-    result.
+  - `format`: runs `npm run format`; on a PR it commits what changed with the release bot (`🤖 Apply formatting changes`), elsewhere it fails if any file changed.
   - `lint`: runs `npm run lint`.
-  - `checks-pass`: fails unless `format`, `format-apply` and `lint` succeeded.
+  - `checks-pass`: fails unless both jobs succeeded.
 - `.github/workflows/pr-checks.yml` on every PR and merge group: calls the
   org-wide pull request rules in `ViciApp/.github`
   (`.github/workflows/pull-request.yml`, the one copy every ViciApp repository
