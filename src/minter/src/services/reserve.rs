@@ -404,6 +404,34 @@ mod tests {
     }
 
     #[test]
+    fn smallest_of_every_cap_wins() {
+        let p = sample_policy();
+        for smallest in 0..4_u64 {
+            let cap = |i: u64| Some(Nat::from(if i == smallest { 400_u64 } else { 900_u64 }));
+            let mut c = sample_config();
+            c.max_topup_per_rebalance = cap(0);
+            c.max_balance = cap(1);
+            c.lifetime_received_maximum = cap(2);
+            let mut p = p.clone();
+            p.max_mint_per_operation = cap(3);
+            let r = compute_rebalance(&c, &Nat::from(0_u64), &Nat::from(0_u64), &p).unwrap();
+            assert_eq!(r.action, RebalanceAction::Minted, "cap {smallest}");
+            assert_eq!(r.mint_amount, Nat::from(400_u64), "cap {smallest}");
+        }
+    }
+
+    #[test]
+    fn max_balance_skip_comes_before_lifetime_max_skip() {
+        let mut c = sample_config();
+        c.max_balance = Some(Nat::from(500_u64));
+        c.lifetime_received_maximum = Some(Nat::from(500_u64));
+        let p = sample_policy();
+        let r = compute_rebalance(&c, &Nat::from(500_u64), &Nat::from(500_u64), &p).unwrap();
+        let reason = String::from("Balance already at or above max_balance");
+        assert_eq!(r.action, RebalanceAction::Skipped { reason });
+    }
+
+    #[test]
     fn skips_disabled_reserve() {
         let mut c = sample_config();
         c.enabled = false;
