@@ -30,6 +30,8 @@ Copy the style of `services/reserve.rs`:
   test module in `rate_limit.rs`), never call `time()`.
 - Assert the outcome a caller sees: the `RebalanceAction`, the `mint_amount`,
   or `matches!(r, Err(MinterError::RateLimitExceeded { .. }))`.
+- A skipped rebalance is asserted with `assert_skipped` from the test module
+  of `reserve.rs`: it pins the exact reason and a zero `mint_amount`.
 - `unwrap()` is fine in tests; keep it out of production code (rule 6).
 
 ## Where a new test goes
