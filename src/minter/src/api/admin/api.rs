@@ -24,15 +24,17 @@ use crate::{
 // ---------------------------------------------------------------------------
 
 fn add_reserve_impl(arg: AddReserveArg) -> Result<u64, MinterError> {
-    reserve::validate_add_reserve_arg(&arg)?;
+    let config = ReserveConfig::from(arg);
+    reserve::validate_reserve_config(&config)?;
 
     STATE.with_borrow_mut(|s| {
-        for record in s.reserves.values() {
-            if record.config.account == arg.account {
-                return Err(MinterError::ReserveAccountAlreadyExists {
-                    account: arg.account,
-                });
-            }
+        if s.reserves
+            .values()
+            .any(|r| r.config.account == config.account)
+        {
+            return Err(MinterError::ReserveAccountAlreadyExists {
+                account: config.account,
+            });
         }
 
         let id = s.next_reserve_id;
@@ -41,21 +43,7 @@ fn add_reserve_impl(arg: AddReserveArg) -> Result<u64, MinterError> {
         s.reserves.insert(
             id,
             ReserveRecord {
-                config: ReserveConfig {
-                    account: arg.account,
-                    min_balance: arg.min_balance,
-                    target_balance: arg.target_balance,
-                    max_balance: arg.max_balance,
-                    max_topup_per_rebalance: arg.max_topup_per_rebalance,
-                    lifetime_received_minimum: arg.lifetime_received_minimum,
-                    lifetime_received_maximum: arg.lifetime_received_maximum,
-                    rate_limits: arg.rate_limits,
-                    enabled: arg.enabled,
-                    allow_manual_topup: arg.allow_manual_topup,
-                    allow_auto_rebalance: arg.allow_auto_rebalance,
-                    purpose: arg.purpose,
-                    label: arg.label,
-                },
+                config,
                 lifetime_minted: Nat::from(0_u64),
                 mint_events: Vec::new(),
             },

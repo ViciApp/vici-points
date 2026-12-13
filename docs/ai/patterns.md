@@ -10,7 +10,7 @@ the root.
 - **`*_impl` plus a thin endpoint.** The logic is a private function returning
   `Result<T, MinterError>`, so it can use `?`; the `#[update]` / `#[query]`
   function only converts it with `.into()`: `api/admin/api.rs:26` and
-  `api/admin/api.rs:75-78`.
+  `api/admin/api.rs:63-66`.
 - **One named result enum per fallible endpoint**, `Ok(T)` /
   `Err(MinterError)`, and `from_result!(<Enum>, T)` next to it for its
   `From<Result<T, MinterError>>` (`api/admin/results.rs:51-58`, the macro at
@@ -24,9 +24,9 @@ the root.
   `#[update(guard = "caller_is_controller")]` for anything that writes or
   mints, `caller_is_not_anonymous` for reads and previews (`guards.rs:15`,
   `guards.rs:5`). Authorization failures are guard rejections, not
-  `MinterError` values (`model.rs:220-224`).
+  `MinterError` values (`model.rs:241-245`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
-  `api/admin/api.rs:472-522`.
+  `api/admin/api.rs:460-510`.
 - **Partial updates use `Option<Option<T>>`**: omit keeps, `null` clears, a
   value sets. The struct carries `#[expect(clippy::option_option)]` with the
   reason: `api/admin/params.rs:13`. `UpdateReserveArg::apply_to` merges it
@@ -36,7 +36,7 @@ the root.
 ## Errors
 
 - Every failure a caller can act on is a `MinterError` variant with the data
-  needed to act (`model.rs:226`). Add a variant rather than a free-text
+  needed to act (`model.rs:247`). Add a variant rather than a free-text
   `InvalidConfig` when callers need to branch on it.
 - Ledger call failures are mapped once, in the client, to
   `MinterError::LedgerError` with the context in the message:
@@ -52,7 +52,7 @@ the root.
   `STATE.with_borrow` / `with_borrow_mut`: `state.rs:45-48`.
 - **No `await` inside a borrow.** Read a snapshot (clone what the flow needs),
   drop the borrow, await, then commit in a new borrow. The section header
-  `api/admin/api.rs:206` says it; `services/rebalance.rs:27-43` and `:97-114`
+  `api/admin/api.rs:194` says it; `services/rebalance.rs:27-43` and `:97-114`
   show it.
 
 ### Stable state
@@ -85,27 +85,27 @@ Every mint, automatic or manual, follows the same five steps:
    push a `MintEvent`, `prune_old_events` (`services/rebalance.rs:97-114`).
 5. **Release the lock on every early exit**: `release_mint_lock`
    (`services/rebalance.rs:10`) or `rollback_manual_mint_begin`
-   (`api/admin/api.rs:209`). A lock left behind blocks the reserve until a
+   (`api/admin/api.rs:197`). A lock left behind blocks the reserve until a
    controller calls `release_stuck_mint_state`.
 
 Manual top-ups add **idempotency**: a key is reserved as `Pending` in the same
 borrow as the lock, replayed from `Completed`, and rejected while pending
-(`api/admin/api.rs:327-371`).
+(`api/admin/api.rs:315-359`).
 
 ## Pure rules
 
 - Validation and amount computation take plain values and return
   `Result<_, MinterError>` or a value: `services/rate_windows.rs:66`
   (`validate_rate_limits`), `services/rate_limit.rs:28`
-  (`available_mint_budget`), `services/reserve.rs:110`
+  (`available_mint_budget`), `services/reserve.rs:70`
   (`compute_rebalance`). `now_ns` is a parameter, never `time()` inside.
 - A rebalance that mints nothing is built by `skipped`, with its reason and
-  the deficits found so far (`services/reserve.rs:216`).
+  the deficits found so far (`services/reserve.rs:176`).
 - Amounts are `candid::Nat` end to end, compared and subtracted only after a
   `>` check, so they never underflow (`services/rate_limit.rs:41-45`,
-  `shortfall` at `services/reserve.rs:167`).
+  `shortfall` at `services/reserve.rs:127`).
 - `compute_rebalance` takes the larger deficit and hands it to `cap_amount`
-  (`services/reserve.rs:184`), which applies every cap in a fixed order and
+  (`services/reserve.rs:144`), which applies every cap in a fixed order and
   returns the skip reason when a cap leaves no room.
 - Larger rate-limit windows must be strictly more restrictive; compared by
   cross-multiplying, never dividing `Nat` (`services/rate_windows.rs:50-90`).
@@ -116,7 +116,7 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 ## Lints
 
 - A lint that must stay off at one site gets `#[expect(clippy::lint)]` plus a
-  comment saying why (`model.rs:37`, `api/admin/api.rs:256`, `state.rs:68`).
+  comment saying why (`model.rs:37`, `api/admin/api.rs:244`, `state.rs:68`).
   `#[allow]` is denied by `allow_attributes`.
 - Imports go through `use`, never absolute paths (`absolute_paths`), and from
   `core` before `std` (`std_instead_of_core`).
@@ -133,18 +133,19 @@ Do not copy these. Each is a follow-up of its own; fix one only in a PR whose
 purpose it is (rule 2, scoped).
 
 - **A flow in the API layer.** The manual top-up flow, with its own
-  validation, lock, ledger call and commit, lives in `api/admin/api.rs:272-452`
+  validation, lock, ledger call and commit, lives in `api/admin/api.rs:260-440`
   while the rebalance flow lives in `services/rebalance.rs`. New flows go in
   `services/`.
 - **Copy-paste around the mint.** The lock-and-snapshot tuple
-  (`services/rebalance.rs:27-43`, `api/admin/api.rs:327-371`; the preview at
-  `api/admin/api.rs:479-491` takes the same snapshot without the lock), the
+  (`services/rebalance.rs:27-43`, `api/admin/api.rs:315-359`; the preview at
+  `api/admin/api.rs:467-479` takes the same snapshot without the lock), the
   release-on-error `match` (`services/rebalance.rs:45-59`, `:87-95`,
-  `api/admin/api.rs:383-413`) and the post-mint commit
-  (`services/rebalance.rs:97-114`, `api/admin/api.rs:415-443`) are written
+  `api/admin/api.rs:371-401`) and the post-mint commit
+  (`services/rebalance.rs:97-114`, `api/admin/api.rs:403-431`) are written
   twice or more. Extend them into one helper before adding a third caller.
 - **Twin structs.** `AddReserveArg` and `ReserveConfig` hold the same fields,
-  copied one by one in `api/admin/api.rs:44-58`.
+  kept apart for the Candid interface; the one copy between them is
+  `From<AddReserveArg> for ReserveConfig` (`model.rs:162`).
 - **`expect` outside tests and a magic page size.** `state.rs:67` and `:79`
   call `expect` (pinned by the quality gate), and the 64 KiB page size is
   the literal `65536` twice (`state.rs:72`, `:106`).
