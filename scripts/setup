@@ -1,36 +1,47 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Prints one field of the current tool's entry in dev-tools.json. A missing
+# field fails here, instead of passing on the string "null" as a version.
+field() {
+  jq -re --arg field "$1" '.[env.tool][$field]' dev-tools.json || {
+    echo "ERROR: dev-tools.json has no '$1' for '$tool'" >&2
+    return 1
+  }
+}
+
 for tool in "${@}"; do
   echo "Installing '$tool'..."
   export tool
-  install_method="$(jq -r '.[env.tool].method' dev-tools.json)"
-  target="$HOME/.local/bin/$tool"
-  export target
+  install_method="$(field method)"
   echo "  install_method: $install_method"
   case "$install_method" in
   "apt")
     sudo apt-get install -yy "${tool}"
     ;;
   "curl")
-    url="$(jq -r '.[env.tool].version as $version | .[env.tool].url | gsub("[$]{VERSION}"; $version)' dev-tools.json)"
+    url="$(jq -re '.[env.tool].version as $version | .[env.tool].url | gsub("[$]{VERSION}"; $version)' dev-tools.json)"
     mapfile -t pipe < <(jq -r '.[env.tool].pipe // "cat"' dev-tools.json)
+    target="$HOME/.local/bin/$tool"
     mkdir -p "$(dirname "$target")"
     curl -Lf "$url" | "${pipe[@]}" | install -m 755 /dev/stdin "$target"
     ;;
   "sh")
-    (
-      version="$(jq -r '.[env.tool].version' dev-tools.json)" "$0-$tool"
-    )
+    version="$(field version)"
+    version="$version" "$0-$tool"
     ;;
   "cargo-install")
-    cargo install "$tool@$(jq -r '.[env.tool].version' dev-tools.json)"
+    version="$(field version)"
+    cargo install "$tool@$version"
     ;;
   "cargo-binstall")
-    cargo binstall --force --no-confirm "${tool}@$(jq -r '.[env.tool].version' dev-tools.json)"
+    version="$(field version)"
+    cargo binstall --force --no-confirm "${tool}@$version"
     ;;
   "go")
-    GOBIN="$HOME/.local/bin" go install "$(jq -r '.[env.tool].source' dev-tools.json)@$(jq -r '.[env.tool].version' dev-tools.json)"
+    version="$(field version)"
+    source="$(field source)"
+    GOBIN="$HOME/.local/bin" go install "$source@$version"
     ;;
   "snap")
     sudo snap install "$tool"
