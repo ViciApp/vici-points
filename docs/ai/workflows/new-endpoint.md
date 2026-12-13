@@ -12,8 +12,9 @@ variant is an ask first: vici-app and vici-maker call the minter.
    [reusability.md](../reusability.md)). The success payload goes in
    `results.rs`.
 3. **Result enum, if it can fail.** Add
-   `<Method>Result { Ok(T), Err(MinterError) }` with its `From<Result<T, MinterError>>` impl, next to
-   the others in `results.rs`, and box a large `Ok` payload. A method that
+   `<Method>Result { Ok(T), Err(MinterError) }` followed by
+   `from_result!(<Method>Result, T);`, next to the others in `results.rs`,
+   and box a large `Ok` payload. A method that
    cannot fail returns its payload directly, like `list_reserves`.
 4. **Logic.** Write `fn <method>_impl(...) -> Result<T, MinterError>`. If it
    mints, it is a flow: put it in `services/` and follow
