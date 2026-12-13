@@ -68,7 +68,7 @@ lib.rs -> api/* -> services/* -> model, state
                 \-> guards
 services/reserve.rs                -> model (pure)
 services/reserve_config.rs         -> rate_windows.rs, model (pure)
-services/rate_limit.rs             -> rate_windows.rs, model (pure)
+services/rate_limit.rs             -> rate_windows.rs, reserve.rs (shortfall), model (pure)
 services/rate_windows.rs           -> model only (pure)
 services/ledger.rs                 -> model only (+ ic_cdk call)
 ```

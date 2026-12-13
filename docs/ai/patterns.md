@@ -22,8 +22,8 @@ the root.
   the `.did`.
 - **A guard on every endpoint**, in the attribute:
   `#[update(guard = "caller_is_controller")]` for anything that writes or
-  mints, `caller_is_not_anonymous` for reads and previews (`guards.rs:5`,
-  `guards.rs:15`). Authorization failures are guard rejections, not
+  mints, `caller_is_not_anonymous` for reads and previews (`guards.rs:15`,
+  `guards.rs:5`). Authorization failures are guard rejections, not
   `MinterError` values (`model.rs:241-245`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
   `api/admin/api.rs:460-510`.
@@ -101,9 +101,10 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
   (`compute_rebalance`). `now_ns` is a parameter, never `time()` inside.
 - A rebalance that mints nothing is built by `skipped`, with its reason and
   the deficits found so far (`services/reserve.rs:125`).
-- Amounts are `candid::Nat` end to end, compared and subtracted only after a
-  `>` check, so they never underflow (`services/rate_limit.rs:41-45`,
-  `shortfall` at `services/reserve.rs:76`).
+- Amounts are `candid::Nat` end to end, and a bounded difference goes
+  through `shortfall` (`services/reserve.rs:76`), which compares before it
+  subtracts, so it never underflows: the deficits, the room under each cap
+  and the rate-limit budget all use it.
 - `compute_rebalance` takes the larger deficit and hands it to `cap_amount`
   (`services/reserve.rs:93`), which applies every cap in a fixed order and
   returns the skip reason when a cap leaves no room.

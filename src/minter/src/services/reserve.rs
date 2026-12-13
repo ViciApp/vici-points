@@ -73,7 +73,7 @@ pub(crate) fn compute_rebalance(
 }
 
 /// How far `value` is below `upper`, or zero when it is at or above it.
-fn shortfall(upper: &Nat, value: &Nat) -> Nat {
+pub(crate) fn shortfall(upper: &Nat, value: &Nat) -> Nat {
     if value >= upper {
         Nat::from(0_u64)
     } else {
