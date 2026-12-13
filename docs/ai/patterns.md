@@ -12,11 +12,12 @@ the root.
   function only converts it with `.into()`: `api/admin/api.rs:26` and
   `api/admin/api.rs:75-78`.
 - **One named result enum per fallible endpoint**, `Ok(T)` /
-  `Err(MinterError)`, with a `From<Result<T, MinterError>>` impl next to it:
-  `api/admin/results.rs:47-63`. Endpoints that cannot fail return the payload
+  `Err(MinterError)`, and `from_result!(<Enum>, T)` next to it for its
+  `From<Result<T, MinterError>>` (`api/admin/results.rs:51-58`, the macro at
+  `api/mod.rs:7`). Endpoints that cannot fail return the payload
   directly (`list_reserves`, `get_global_policy`, `get_ledger_id`,
   `api/query/api.rs:14`, `:43`, `:50`).
-  Large payloads go in a `Box` (`api/query/results.rs:32`).
+  Large payloads go in a `Box` (`api/query/results.rs:35`).
   `scripts/lint.did.sh` fails the build if `Result` or `Result_N` shows up in
   the `.did`.
 - **A guard on every endpoint**, in the attribute:
@@ -96,12 +97,16 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 - Validation and amount computation take plain values and return
   `Result<_, MinterError>` or a value: `services/rate_windows.rs:66`
   (`validate_rate_limits`), `services/rate_limit.rs:28`
-  (`available_mint_budget`), `services/reserve.rs:120`
+  (`available_mint_budget`), `services/reserve.rs:110`
   (`compute_rebalance`). `now_ns` is a parameter, never `time()` inside.
 - A rebalance that mints nothing is built by `skipped`, with its reason and
-  the deficits found so far (`services/reserve.rs:230`).
+  the deficits found so far (`services/reserve.rs:216`).
 - Amounts are `candid::Nat` end to end, compared and subtracted only after a
-  `>` check, so they never underflow (`services/rate_limit.rs:41-45`).
+  `>` check, so they never underflow (`services/rate_limit.rs:41-45`,
+  `shortfall` at `services/reserve.rs:167`).
+- `compute_rebalance` takes the larger deficit and hands it to `cap_amount`
+  (`services/reserve.rs:184`), which applies every cap in a fixed order and
+  returns the skip reason when a cap leaves no room.
 - Larger rate-limit windows must be strictly more restrictive; compared by
   cross-multiplying, never dividing `Nat` (`services/rate_windows.rs:50-90`).
 - Every rate-limit window (its name, length and cap) is one row of `WINDOWS`
@@ -119,7 +124,7 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 - A function over a size limit today carries
   `#[expect(clippy::too_many_lines, reason = "baseline, ...")]` and the like,
   with its size pinned in `scripts/lint.fn-size.sh`
-  (`services/reserve.rs:115-119`). Those pins only shrink; never add one to
+  (`services/rebalance.rs:22-25`). Those pins only shrink; never add one to
   new code. See [the quality gate](./pr-and-ci.md#quality-gate).
 
 ## Anti-patterns in the code today
