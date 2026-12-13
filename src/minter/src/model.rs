@@ -242,7 +242,9 @@ pub enum IdempotencyRecord {
 ///
 /// Controller and anonymity checks are enforced by `ic_cdk` update/query guards and reject the
 /// call with a textual message before the handler runs; they do **not** map to these variants.
-/// [`MinterError::NotAuthorized`] is kept for the Candid interface.
+/// [`MinterError::NotAuthorized`], [`MinterError::AutoRebalanceNotAllowed`] and
+/// [`MinterError::IdempotencyKeyAlreadyUsed`] are kept for the Candid interface; nothing
+/// returns them.
 #[derive(CandidType, Serialize, Deserialize, Clone, Debug)]
 pub enum MinterError {
     /// Reserved for the Candid interface; authorization failures use guard rejections instead.
@@ -257,7 +259,8 @@ pub enum MinterError {
     ReserveDisabled { id: u64 },
     /// Manual top-ups are not allowed for this reserve.
     ManualTopupNotAllowed { id: u64 },
-    /// Auto-rebalancing is not allowed for this reserve.
+    /// Reserved for the Candid interface.  A reserve with auto-rebalance off is reported as a
+    /// [`RebalanceAction::Skipped`] rebalance, not as this error.
     AutoRebalanceNotAllowed { id: u64 },
     /// The requested mint amount exceeds a configured limit (per-operation
     /// policy cap or lifetime maximum).

@@ -38,7 +38,7 @@ the root.
 ## Errors
 
 - Every failure a caller can act on is a `MinterError` variant with the data
-  needed to act (`model.rs:247`). Add a variant rather than a free-text
+  needed to act (`model.rs:249`). Add a variant rather than a free-text
   `InvalidConfig` when callers need to branch on it.
 - Ledger call failures are mapped once, in the client, to
   `MinterError::LedgerError` with the context in the message:
