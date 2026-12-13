@@ -14,11 +14,11 @@ protected change: ask first.
 2. **Default.** Decide what `None` means and handle it where the field is
    read, so a reserve created before the change behaves as before.
 3. **Arguments.** If callers set the field, add it to `AddReserveArg` (and
-   copy it in `add_reserve_impl`, `api/admin/api.rs:44-58`) and to
+   copy it in `From<AddReserveArg> for ReserveConfig`, `model.rs`) and to
    `UpdateReserveArg` as `Option<T>`, or `Option<Option<T>>` when it can be
    cleared, applied in `update_reserve_impl`.
 4. **Validation.** Any invariant involving the field goes in
-   `validate_balance_invariants` or a sibling in `services/reserve.rs`, with a
+   `validate_reserve_config` in `services/reserve.rs`, with a
    unit test for the accept and the reject case.
 5. **Candid and docs.** `npm run did`; describe the field in
    `src/minter/README.md`; add it to [reusability.md](../reusability.md) if it
