@@ -16,9 +16,9 @@ lowercase, imperative, no trailing period. The scope is required: the
 `pr-checks` title check rejects a title without one.
 
 - Types seen: `feat`, `fix`, `refactor`, `test`, `chore`, `docs`, `ci`.
-- Scopes seen: `deps` for security bumps, and Dependabot's `cargo-deps`,
-  `cargo-deps-dev`, `npm-deps-dev`, `rust`, `github-actions`. Use `minter` for
-  canister code, `scripts` for scripts, `ai` for agent docs.
+- Scopes seen: `deps` for security bumps, and Dependabot's own, set by the
+  `prefix` keys in [`.github/dependabot.yml`](../../.github/dependabot.yml).
+  Use `minter` for canister code, `scripts` for scripts, `ai` for agent docs.
 - Examples: `chore(ai): point repo cross-links at the ViciApp org`,
   `fix(deps): bump rustls-webpki, quinn-proto and rand past security advisories`.
 
@@ -42,7 +42,7 @@ Run before opening a PR:
 ```bash
 npm ci
 npm run format                  # then commit what it changed
-npm run lint                    # prettier check, workspace deps, did, zizmor, clippy, shellcheck
+npm run lint                    # prettier check, then every check in scripts/lint.sh
 cargo test --locked -p minter   # not in CI
 npm run did                     # when an endpoint or a Candid type changed; commit minter.did
 npm run build                   # when Cargo.toml, Cargo.lock or the build scripts changed
