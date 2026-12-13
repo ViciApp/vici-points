@@ -15,7 +15,7 @@ use crate::{
         GlobalPolicy, IdempotencyEntry, IdempotencyRecord, MintEvent, MinterError, ReserveConfig,
         ReserveRecord,
     },
-    services::{ledger, rate_limit, rebalance, reserve},
+    services::{ledger, rate_limit, rebalance, reserve, reserve_config},
     state::STATE,
 };
 
@@ -25,7 +25,7 @@ use crate::{
 
 fn add_reserve_impl(arg: AddReserveArg) -> Result<u64, MinterError> {
     let config = ReserveConfig::from(arg);
-    reserve::validate_reserve_config(&config)?;
+    reserve_config::validate_reserve_config(&config)?;
 
     STATE.with_borrow_mut(|s| {
         if s.reserves
@@ -85,7 +85,7 @@ fn update_reserve_impl(arg: UpdateReserveArg) -> Result<(), MinterError> {
             }
         }
         let updated = arg.apply_to(record.config.clone());
-        reserve::validate_reserve_config(&updated)?;
+        reserve_config::validate_reserve_config(&updated)?;
         record.config = updated;
         Ok(())
     })
