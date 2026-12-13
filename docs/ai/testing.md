@@ -8,7 +8,7 @@
   `rate_windows.rs:96` (the windows
   and their validation), `rate_limit.rs:86` (budget, checks, pruning),
   `api/admin/params.rs:98` (`UpdateReserveArg::apply_to`),
-  `services/mint.rs:87` (the mint lock and the commit, on a plain `State`) and
+  `services/mint.rs:90` (the mint lock and the commit, on a plain `State`) and
   `api/admin/api.rs:445` (`update_reserve_impl`, `remove_reserve_impl` and
   `release_stuck_mint_state_impl` against `STATE`).
 - **No integration tests yet.** `pocket-ic` is a dev-dependency of the minter,

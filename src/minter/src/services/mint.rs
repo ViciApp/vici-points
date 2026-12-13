@@ -37,13 +37,16 @@ impl MintSnapshot {
 
     /// Takes the mint lock of reserve `id`, then copies what the mint needs.
     /// The lock keeps two updates from minting to one reserve across an
-    /// `await`; release it on every exit.
+    /// `await`; release it on every exit. The lock is taken before the copy so
+    /// a refused call does not clone the reserve's mint history.
     pub(crate) fn lock(s: &mut State, id: u64) -> Result<Self, MinterError> {
-        let snapshot = Self::read(s, id)?;
+        if !s.reserves.contains_key(&id) {
+            return Err(MinterError::ReserveNotFound { id });
+        }
         if !s.reserve_mint_inflight.insert(id) {
             return Err(MinterError::ReserveOperationInProgress { id });
         }
-        Ok(snapshot)
+        Self::read(s, id)
     }
 }
 

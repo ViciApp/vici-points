@@ -46,7 +46,7 @@ the root.
 - `TransferError::Duplicate` is a success that returns the original block:
   `services/ledger.rs:66-72`.
 - After a successful mint, a missing reserve is
-  `InternalInvariantViolated`, never a panic: `services/mint.rs:60-77`.
+  `InternalInvariantViolated`, never a panic: `services/mint.rs:63-80`.
 
 ## State
 
@@ -77,7 +77,7 @@ Every mint, automatic or manual, follows the same five steps:
 1. **Lock and snapshot** in one `with_borrow_mut` with `MintSnapshot::lock`:
    insert the id into `reserve_mint_inflight`, fail with
    `ReserveOperationInProgress` if it was there, clone config, counters,
-   events and policy (`services/mint.rs:41`). A read without the lock, as the
+   events and policy (`services/mint.rs:42`). A read without the lock, as the
    preview does, is `MintSnapshot::read` (`services/mint.rs:24`).
 2. **Check** with the pure functions of `services/reserve.rs`
    (`compute_rebalance`) and `services/rate_limit.rs`
@@ -86,9 +86,9 @@ Every mint, automatic or manual, follows the same five steps:
    (`rebalance:{id}`, `topup:{id}:{key}`).
 4. **Commit** in a new borrow with `commit_mint`: release the lock, add to
    `lifetime_minted`, push a `MintEvent`, `prune_old_events`
-   (`services/mint.rs:62`).
+   (`services/mint.rs:65`).
 5. **Release the lock on every early exit**: `release_mint_lock`
-   (`services/mint.rs:51`) or, with an idempotency key, `release_mint_claim`
+   (`services/mint.rs:54`) or, with an idempotency key, `release_mint_claim`
    (`api/admin/api.rs:184`), chained on the fallible step as
    `.inspect_err(|_| release_mint_lock(id))?` (`services/rebalance.rs:31`). A
    lock left behind blocks the reserve until a controller calls
