@@ -15,7 +15,7 @@ use crate::{
         GlobalPolicy, IdempotencyEntry, IdempotencyRecord, MintEvent, MinterError, ReserveConfig,
         ReserveRecord,
     },
-    services::{ledger, rate_limit, rebalance, reserve},
+    services::{ledger, rate_limit, rebalance, reserve, reserve_config},
     state::STATE,
 };
 
@@ -25,7 +25,7 @@ use crate::{
 
 fn add_reserve_impl(arg: AddReserveArg) -> Result<u64, MinterError> {
     let config = ReserveConfig::from(arg);
-    reserve::validate_reserve_config(&config)?;
+    reserve_config::validate_reserve_config(&config)?;
 
     STATE.with_borrow_mut(|s| {
         if s.reserves
@@ -85,7 +85,7 @@ fn update_reserve_impl(arg: UpdateReserveArg) -> Result<(), MinterError> {
             }
         }
         let updated = arg.apply_to(record.config.clone());
-        reserve::validate_reserve_config(&updated)?;
+        reserve_config::validate_reserve_config(&updated)?;
         record.config = updated;
         Ok(())
     })
@@ -105,20 +105,16 @@ fn update_reserve(arg: UpdateReserveArg) -> UpdateReserveResult {
     update_reserve_impl(arg).into()
 }
 
+/// Whether `record` is a manual top-up still in flight for `reserve_id`.
+fn pending_for(record: &IdempotencyRecord, reserve_id: u64) -> bool {
+    matches!(record, IdempotencyRecord::Pending { reserve_id: rid } if *rid == reserve_id)
+}
+
 fn remove_reserve_impl(id: u64) -> Result<ReserveConfig, MinterError> {
     STATE.with_borrow_mut(|s| {
-        if s.reserve_mint_inflight.contains(&id) {
-            return Err(MinterError::ReserveOperationInProgress { id });
-        }
-        let pending_for_reserve = s.idempotency.values().any(|rec| {
-            matches!(
-                rec,
-                IdempotencyRecord::Pending {
-                    reserve_id: rid,
-                } if *rid == id
-            )
-        });
-        if pending_for_reserve {
+        if s.reserve_mint_inflight.contains(&id)
+            || s.idempotency.values().any(|rec| pending_for(rec, id))
+        {
             return Err(MinterError::ReserveOperationInProgress { id });
         }
         s.reserves
@@ -157,9 +153,7 @@ fn release_stuck_mint_state_impl(
         s.reserve_mint_inflight.remove(&reserve_id);
         if let Some(k) = idempotency_key {
             match s.idempotency.get(k) {
-                Some(IdempotencyRecord::Pending {
-                    reserve_id: pending_rid,
-                }) if *pending_rid == reserve_id => {
+                Some(rec) if pending_for(rec, reserve_id) => {
                     s.idempotency.remove(k);
                 }
                 Some(IdempotencyRecord::Pending { .. }) => {
@@ -198,13 +192,10 @@ fn rollback_manual_mint_begin(reserve_id: u64, idempotency_key: Option<&str>) {
     STATE.with_borrow_mut(|s| {
         s.reserve_mint_inflight.remove(&reserve_id);
         if let Some(k) = idempotency_key {
-            let drop_pending = matches!(
-                s.idempotency.get(k),
-                Some(IdempotencyRecord::Pending {
-                    reserve_id: rid,
-                }) if *rid == reserve_id
-            );
-            if drop_pending {
+            if s.idempotency
+                .get(k)
+                .is_some_and(|rec| pending_for(rec, reserve_id))
+            {
                 s.idempotency.remove(k);
             }
         }
@@ -524,10 +515,10 @@ async fn preview_rebalance_all_reserves() -> Vec<PreviewRebalanceReserveResult> 
 mod tests {
     use candid::Nat;
 
-    use super::update_reserve_impl;
+    use super::{remove_reserve_impl, update_reserve_impl};
     use crate::{
         api::admin::params::tests::no_changes,
-        model::{MintEvent, MinterError, ReserveRecord},
+        model::{IdempotencyRecord, MintEvent, MinterError, ReserveRecord},
         services::reserve::tests::sample_config,
         state::STATE,
     };
@@ -578,5 +569,17 @@ mod tests {
         let config = stored().config;
         assert_eq!(config.lifetime_received_minimum, Some(Nat::from(500_u64)));
         assert_eq!(config.target_balance, Nat::from(1000_u64));
+    }
+
+    #[test]
+    fn remove_refuses_a_reserve_with_a_pending_top_up() {
+        store_reserve();
+        let pending = IdempotencyRecord::Pending { reserve_id: 0 };
+        STATE.with_borrow_mut(|s| s.idempotency.insert(String::from("k"), pending));
+        assert!(matches!(
+            remove_reserve_impl(0),
+            Err(MinterError::ReserveOperationInProgress { id: 0 })
+        ));
+        assert_eq!(stored().lifetime_minted, Nat::from(300_u64));
     }
 }
