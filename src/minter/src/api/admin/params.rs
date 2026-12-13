@@ -96,13 +96,13 @@ pub struct ManualTopupArg {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use candid::Nat;
 
     use super::UpdateReserveArg;
     use crate::{model::RateLimits, services::reserve::tests::sample_config};
 
-    fn no_changes() -> UpdateReserveArg {
+    pub(crate) fn no_changes() -> UpdateReserveArg {
         UpdateReserveArg {
             id: 0,
             min_balance: None,
