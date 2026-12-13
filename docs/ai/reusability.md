@@ -101,6 +101,6 @@ Endpoint-only types: `UpdateReserveArg` (merged into a config with
 | `lint.did.sh`                                    | No `Result` or `Result_N` in a `.did`                                                     |
 | `lint.cargo-workspace-dependencies.sh`           | Every crate dependency comes from the workspace                                           |
 | `lint.github.sh`                                 | zizmor, pedantic, on `.github`                                                            |
-| `lint.sh.sh`, `format.sh.sh`                     | shellcheck and shfmt on every shell script                                                |
+| `lint.sh.sh`, `format.sh.sh`                     | shellcheck and shfmt on every shell script; `format.sh.sh --list` is the one list of them |
 | `format.sh`, `format.rust.sh`, `format.cargo.sh` | cargo fmt (nightly from `dev-tools.json`), cargo sort, shfmt                              |
 | `setup`, `setup-rust`, `setup-cargo-binstall`    | Install a tool pinned in `dev-tools.json`                                                 |
