@@ -229,14 +229,14 @@ fn skipped(reason: &str, cyclical_deficit: Nat, lifetime_deficit: Nat) -> Comput
 // ---------------------------------------------------------------------------
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use candid::{Nat, Principal};
     use icrc_ledger_types::icrc1::account::Account;
 
     use super::{compute_rebalance, validate_balance_invariants};
     use crate::model::{GlobalPolicy, RebalanceAction, ReserveConfig};
 
-    fn sample_config() -> ReserveConfig {
+    pub(crate) fn sample_config() -> ReserveConfig {
         ReserveConfig {
             account: Account {
                 owner: Principal::anonymous(),
