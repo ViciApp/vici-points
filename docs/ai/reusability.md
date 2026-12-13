@@ -31,8 +31,7 @@ that adds a shared piece adds its row. Paths are relative to
 
 | Name                                 | What it does                                                              |
 | ------------------------------------ | ------------------------------------------------------------------------- |
-| `reserve::validate_add_reserve_arg`  | Balance invariants plus rate-limit progressivity for a new reserve        |
-| `reserve::validate_reserve_config`   | Same checks on a full config after a partial update                       |
+| `reserve::validate_reserve_config`   | Balance invariants plus rate-limit progressivity, new or updated reserve  |
 | `reserve::compute_rebalance`         | Mint amount from cyclical and lifetime deficits, after every cap          |
 | `reserve::skipped`                   | A `ComputedRebalance` that mints nothing, with its reason (private)       |
 | `reserve::shortfall`                 | How far a value is below an upper bound, zero at or above                 |
@@ -56,7 +55,7 @@ that adds a shared piece adds its row. Paths are relative to
 
 Private helpers worth reusing inside their file: `release_mint_lock`
 (`services/rebalance.rs:10`), `rollback_manual_mint_begin` and
-`validate_manual_topup_inputs` (`api/admin/api.rs:209`, `:272`).
+`validate_manual_topup_inputs` (`api/admin/api.rs:197`, `:260`).
 
 ## Types (`model.rs`)
 
@@ -65,7 +64,7 @@ Private helpers worth reusing inside their file: `release_mint_lock`
 | `Arg`, `InitArg`                        | Install and upgrade argument (`Init { ledger_id }` or `Upgrade`)        |
 | `ReserveConfig`                         | A reserve's account, thresholds, caps, rate limits, flags, label        |
 | `ReserveRecord`                         | `ReserveConfig` plus `lifetime_minted` and `mint_events`                |
-| `AddReserveArg`                         | Argument of `add_reserve` (same fields as `ReserveConfig`)              |
+| `AddReserveArg`                         | Argument of `add_reserve`; `ReserveConfig::from` converts it            |
 | `RateLimits`                            | Optional caps per hour, day, week, month, year                          |
 | `MintEvent`                             | One mint: `timestamp_ns`, `amount`                                      |
 | `GlobalPolicy`                          | `minting_enabled`, `max_mint_per_operation`; default enabled, no cap    |

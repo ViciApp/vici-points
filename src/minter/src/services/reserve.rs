@@ -1,9 +1,7 @@
 use candid::Nat;
 
 use crate::{
-    model::{
-        AddReserveArg, ComputedRebalance, GlobalPolicy, MinterError, RebalanceAction, ReserveConfig,
-    },
+    model::{ComputedRebalance, GlobalPolicy, MinterError, RebalanceAction, ReserveConfig},
     services::rate_windows,
 };
 
@@ -11,43 +9,36 @@ use crate::{
 // Balance / config validation
 // ---------------------------------------------------------------------------
 
-/// Checks the fundamental ordering invariants for a reserve's balance
-/// thresholds and lifetime bounds.
+/// Validates a complete [`ReserveConfig`], for a new reserve or after a
+/// partial update.
 ///
+/// * `label` must not be empty.
 /// * `min_balance` must be ≤ `target_balance`.
 /// * `target_balance` must be ≤ `max_balance` (when set).
 /// * `lifetime_received_minimum` must be ≤ `lifetime_received_maximum` (when both are set).
-/// * `label` must not be empty.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "baseline, pinned in scripts/lint.fn-size.sh"
-)]
-fn validate_balance_invariants(
-    min_balance: &Nat,
-    target_balance: &Nat,
-    max_balance: Option<&Nat>,
-    lifetime_min: Option<&Nat>,
-    lifetime_max: Option<&Nat>,
-    label: &str,
-) -> Result<(), MinterError> {
-    if label.is_empty() {
+/// * Rate limits must be progressively more restrictive.
+pub(crate) fn validate_reserve_config(config: &ReserveConfig) -> Result<(), MinterError> {
+    if config.label.is_empty() {
         return Err(MinterError::InvalidConfig {
             reason: String::from("Label cannot be empty"),
         });
     }
-    if min_balance > target_balance {
+    if config.min_balance > config.target_balance {
         return Err(MinterError::InvalidConfig {
             reason: String::from("min_balance must be <= target_balance"),
         });
     }
-    if let Some(max) = max_balance {
-        if target_balance > max {
+    if let Some(max) = &config.max_balance {
+        if &config.target_balance > max {
             return Err(MinterError::InvalidConfig {
                 reason: String::from("target_balance must be <= max_balance"),
             });
         }
     }
-    if let (Some(lo), Some(hi)) = (lifetime_min, lifetime_max) {
+    if let (Some(lo), Some(hi)) = (
+        &config.lifetime_received_minimum,
+        &config.lifetime_received_maximum,
+    ) {
         if lo > hi {
             return Err(MinterError::InvalidConfig {
                 reason: String::from(
@@ -56,37 +47,6 @@ fn validate_balance_invariants(
             });
         }
     }
-    Ok(())
-}
-
-/// Validates the fields of an [`AddReserveArg`] before inserting a new
-/// reserve.  Checks balance invariants *and* rate-limit progressivity.
-pub(crate) fn validate_add_reserve_arg(arg: &AddReserveArg) -> Result<(), MinterError> {
-    validate_balance_invariants(
-        &arg.min_balance,
-        &arg.target_balance,
-        arg.max_balance.as_ref(),
-        arg.lifetime_received_minimum.as_ref(),
-        arg.lifetime_received_maximum.as_ref(),
-        &arg.label,
-    )?;
-    if let Some(limits) = &arg.rate_limits {
-        rate_windows::validate_rate_limits(limits)?;
-    }
-    Ok(())
-}
-
-/// Validates a complete [`ReserveConfig`] (used after applying partial
-/// updates).  Checks balance invariants *and* rate-limit progressivity.
-pub(crate) fn validate_reserve_config(config: &ReserveConfig) -> Result<(), MinterError> {
-    validate_balance_invariants(
-        &config.min_balance,
-        &config.target_balance,
-        config.max_balance.as_ref(),
-        config.lifetime_received_minimum.as_ref(),
-        config.lifetime_received_maximum.as_ref(),
-        &config.label,
-    )?;
     if let Some(limits) = &config.rate_limits {
         rate_windows::validate_rate_limits(limits)?;
     }
@@ -233,7 +193,7 @@ pub(crate) mod tests {
     use candid::{Nat, Principal};
     use icrc_ledger_types::icrc1::account::Account;
 
-    use super::{compute_rebalance, validate_balance_invariants};
+    use super::{compute_rebalance, validate_reserve_config};
     use crate::model::{ComputedRebalance, GlobalPolicy, RebalanceAction, ReserveConfig};
 
     pub(crate) fn sample_config() -> ReserveConfig {
@@ -268,80 +228,46 @@ pub(crate) mod tests {
 
     #[test]
     fn valid_invariants_accepted() {
-        let r = validate_balance_invariants(
-            &Nat::from(100_u64),
-            &Nat::from(1000_u64),
-            Some(&Nat::from(5000_u64)),
-            None,
-            None,
-            "ok",
-        );
-        assert!(r.is_ok());
+        let mut c = sample_config();
+        c.max_balance = Some(Nat::from(5000_u64));
+        assert!(validate_reserve_config(&c).is_ok());
     }
 
     #[test]
     fn rejects_min_greater_than_target() {
-        let r = validate_balance_invariants(
-            &Nat::from(2000_u64),
-            &Nat::from(1000_u64),
-            None,
-            None,
-            None,
-            "ok",
-        );
-        assert!(r.is_err());
+        let mut c = sample_config();
+        c.min_balance = Nat::from(2000_u64);
+        assert!(validate_reserve_config(&c).is_err());
     }
 
     #[test]
     fn rejects_target_greater_than_max() {
-        let r = validate_balance_invariants(
-            &Nat::from(100_u64),
-            &Nat::from(1000_u64),
-            Some(&Nat::from(500_u64)),
-            None,
-            None,
-            "ok",
-        );
-        assert!(r.is_err());
+        let mut c = sample_config();
+        c.max_balance = Some(Nat::from(500_u64));
+        assert!(validate_reserve_config(&c).is_err());
     }
 
     #[test]
     fn rejects_empty_label() {
-        let r = validate_balance_invariants(
-            &Nat::from(100_u64),
-            &Nat::from(1000_u64),
-            None,
-            None,
-            None,
-            "",
-        );
-        assert!(r.is_err());
+        let mut c = sample_config();
+        c.label = String::new();
+        assert!(validate_reserve_config(&c).is_err());
     }
 
     #[test]
     fn valid_lifetime_min_max_pair() {
-        let r = validate_balance_invariants(
-            &Nat::from(100_u64),
-            &Nat::from(1000_u64),
-            None,
-            Some(&Nat::from(500_u64)),
-            Some(&Nat::from(5000_u64)),
-            "ok",
-        );
-        assert!(r.is_ok());
+        let mut c = sample_config();
+        c.lifetime_received_minimum = Some(Nat::from(500_u64));
+        c.lifetime_received_maximum = Some(Nat::from(5000_u64));
+        assert!(validate_reserve_config(&c).is_ok());
     }
 
     #[test]
     fn rejects_lifetime_max_below_min() {
-        let r = validate_balance_invariants(
-            &Nat::from(100_u64),
-            &Nat::from(1000_u64),
-            None,
-            Some(&Nat::from(5000_u64)),
-            Some(&Nat::from(1000_u64)),
-            "ok",
-        );
-        assert!(r.is_err());
+        let mut c = sample_config();
+        c.lifetime_received_minimum = Some(Nat::from(5000_u64));
+        c.lifetime_received_maximum = Some(Nat::from(1000_u64));
+        assert!(validate_reserve_config(&c).is_err());
     }
 
     // -- compute_rebalance (cyclical only) -----------------------------------

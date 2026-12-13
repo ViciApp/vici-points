@@ -27,7 +27,6 @@ BASELINE="
 src/minter/src/api/admin/api.rs validate_manual_topup_inputs too_many_arguments 6
 src/minter/src/api/admin/api.rs manual_topup_reserve_impl too_many_lines 118
 src/minter/src/services/rebalance.rs rebalance_one too_many_lines 103
-src/minter/src/services/reserve.rs validate_balance_invariants too_many_arguments 6
 "
 
 # Measure with every size threshold at 1 so clippy reports each function's value.
