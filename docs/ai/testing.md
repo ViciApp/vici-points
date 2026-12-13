@@ -5,7 +5,8 @@
 - **Unit tests** sit in a `#[cfg(test)] mod tests` at the bottom of the file
   they test. Today that is `src/minter/src/services/reserve.rs:245`
   (reserve validation, `compute_rebalance`), `rate_windows.rs:96` (the windows
-  and their validation) and `rate_limit.rs:99` (budget, checks, pruning).
+  and their validation), `rate_limit.rs:99` (budget, checks, pruning) and
+  `api/admin/params.rs:98` (`UpdateReserveArg::apply_to`).
 - **No integration tests yet.** `pocket-ic` is a dev-dependency of the minter,
   but no test uses it. Flows that lock, call the ledger and commit
   (`services/rebalance.rs`, the manual top-up in `api/admin/api.rs`) have no
@@ -20,7 +21,8 @@ Copy the style of `services/reserve.rs`:
   `caps_at_max_topup_per_rebalance`, `rejects_empty_label`.
 - Fixtures are small builder functions in the test module (`sample_config`,
   `sample_policy`, `services/reserve.rs:253-279`); a test mutates the field it
-  is about.
+  is about. Another module's tests reuse `sample_config` from
+  `services::reserve::tests` rather than writing a second one.
 - Time is a parameter: pass `now_ns` built from the window constants
   (`NANOS_PER_HOUR * 2`, or the `NANOS_PER_DAY` and `NANOS_PER_WEEK` of the
   test module in `rate_limit.rs`), never call `time()`.

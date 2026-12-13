@@ -77,83 +77,28 @@ fn add_reserve(arg: AddReserveArg) -> AddReserveResult {
     add_reserve_impl(arg).into()
 }
 
-#[expect(
-    clippy::too_many_lines,
-    clippy::cognitive_complexity,
-    reason = "baseline, pinned in scripts/lint.fn-size.sh"
-)]
 fn update_reserve_impl(arg: UpdateReserveArg) -> Result<(), MinterError> {
+    let id = arg.id;
     STATE.with_borrow_mut(|s| {
         let record = s
             .reserves
-            .get(&arg.id)
-            .ok_or(MinterError::ReserveNotFound { id: arg.id })?;
-
-        let mut updated = record.config.clone();
-        let lifetime_minted = record.lifetime_minted.clone();
-        let mint_events = record.mint_events.clone();
-
-        if let Some(v) = arg.min_balance {
-            updated.min_balance = v;
-        }
-        if let Some(v) = arg.target_balance {
-            updated.target_balance = v;
-        }
-        if let Some(v) = arg.max_balance {
-            updated.max_balance = v;
-        }
-        if let Some(v) = arg.max_topup_per_rebalance {
-            updated.max_topup_per_rebalance = v;
-        }
-        if let Some(v) = arg.enabled {
-            updated.enabled = v;
-        }
-        if let Some(v) = arg.allow_manual_topup {
-            updated.allow_manual_topup = v;
-        }
-        if let Some(v) = arg.allow_auto_rebalance {
-            updated.allow_auto_rebalance = v;
-        }
-        if let Some(v) = arg.purpose {
-            updated.purpose = v;
-        }
-        if let Some(v) = arg.label {
-            updated.label = v;
-        }
-
-        if let Some(new_min) = arg.lifetime_received_minimum {
-            match &record.config.lifetime_received_minimum {
-                Some(current) if &new_min < current => {
-                    return Err(MinterError::InvalidConfig {
-                        reason: String::from(
-                            "lifetime_received_minimum can only increase, not decrease",
-                        ),
-                    });
-                }
-                _ => {
-                    updated.lifetime_received_minimum = Some(new_min);
-                }
+            .get_mut(&id)
+            .ok_or(MinterError::ReserveNotFound { id })?;
+        if let (Some(current), Some(new_min)) = (
+            &record.config.lifetime_received_minimum,
+            &arg.lifetime_received_minimum,
+        ) {
+            if new_min < current {
+                return Err(MinterError::InvalidConfig {
+                    reason: String::from(
+                        "lifetime_received_minimum can only increase, not decrease",
+                    ),
+                });
             }
         }
-
-        if let Some(v) = arg.lifetime_received_maximum {
-            updated.lifetime_received_maximum = v;
-        }
-
-        if let Some(v) = arg.rate_limits {
-            updated.rate_limits = v;
-        }
-
+        let updated = arg.apply_to(record.config.clone());
         reserve::validate_reserve_config(&updated)?;
-
-        s.reserves.insert(
-            arg.id,
-            ReserveRecord {
-                config: updated,
-                lifetime_minted,
-                mint_events,
-            },
-        );
+        record.config = updated;
         Ok(())
     })
 }
