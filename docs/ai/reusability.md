@@ -32,6 +32,7 @@ that adds a shared piece adds its row. Paths are relative to
 | Name                                      | What it does                                                              |
 | ----------------------------------------- | ------------------------------------------------------------------------- |
 | `reserve_config::validate_reserve_config` | Balance invariants plus rate-limit progressivity, new or updated reserve  |
+| `reserve_config::validate_reserve_update` | The lifetime minimum may only rise, then `validate_reserve_config`        |
 | `reserve::compute_rebalance`              | Mint amount from cyclical and lifetime deficits, after every cap          |
 | `reserve::skipped`                        | A `ComputedRebalance` that mints nothing, with its reason (private)       |
 | `reserve::shortfall`                      | How far a value is below an upper bound, zero at or above                 |
@@ -56,7 +57,7 @@ that adds a shared piece adds its row. Paths are relative to
 Private helpers worth reusing inside their file: `release_mint_lock`
 (`services/rebalance.rs:10`), `pending_for` (is an idempotency record a
 top-up in flight for this reserve), `rollback_manual_mint_begin` and
-`validate_manual_topup_inputs` (`api/admin/api.rs:109`, `:191`, `:251`).
+`validate_manual_topup_inputs` (`api/admin/api.rs:97`, `:179`, `:239`).
 
 ## Types (`model.rs`)
 

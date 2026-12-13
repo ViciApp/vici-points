@@ -51,6 +51,25 @@ pub(crate) fn validate_reserve_config(config: &ReserveConfig) -> Result<(), Mint
     Ok(())
 }
 
+/// Validates the config a partial update produces from `current`: the
+/// lifetime minimum may only rise, then every check of a full config.
+pub(crate) fn validate_reserve_update(
+    current: &ReserveConfig,
+    updated: &ReserveConfig,
+) -> Result<(), MinterError> {
+    if let (Some(old), Some(new)) = (
+        &current.lifetime_received_minimum,
+        &updated.lifetime_received_minimum,
+    ) {
+        if new < old {
+            return Err(MinterError::InvalidConfig {
+                reason: String::from("lifetime_received_minimum can only increase, not decrease"),
+            });
+        }
+    }
+    validate_reserve_config(updated)
+}
+
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
@@ -59,7 +78,7 @@ pub(crate) fn validate_reserve_config(config: &ReserveConfig) -> Result<(), Mint
 mod tests {
     use candid::Nat;
 
-    use super::validate_reserve_config;
+    use super::{validate_reserve_config, validate_reserve_update};
     use crate::services::reserve::tests::sample_config;
 
     #[test]
@@ -104,5 +123,39 @@ mod tests {
         c.lifetime_received_minimum = Some(Nat::from(5000_u64));
         c.lifetime_received_maximum = Some(Nat::from(1000_u64));
         assert!(validate_reserve_config(&c).is_err());
+    }
+
+    #[test]
+    fn update_raises_lifetime_minimum() {
+        let mut current = sample_config();
+        current.lifetime_received_minimum = Some(Nat::from(500_u64));
+        let mut updated = current.clone();
+        updated.lifetime_received_minimum = Some(Nat::from(600_u64));
+        assert!(validate_reserve_update(&current, &updated).is_ok());
+    }
+
+    #[test]
+    fn update_rejects_lower_lifetime_minimum() {
+        let mut current = sample_config();
+        current.lifetime_received_minimum = Some(Nat::from(500_u64));
+        let mut updated = current.clone();
+        updated.lifetime_received_minimum = Some(Nat::from(400_u64));
+        assert!(validate_reserve_update(&current, &updated).is_err());
+    }
+
+    #[test]
+    fn update_sets_a_first_lifetime_minimum() {
+        let current = sample_config();
+        let mut updated = current.clone();
+        updated.lifetime_received_minimum = Some(Nat::from(400_u64));
+        assert!(validate_reserve_update(&current, &updated).is_ok());
+    }
+
+    #[test]
+    fn update_rejects_an_invalid_config() {
+        let current = sample_config();
+        let mut updated = current.clone();
+        updated.label = String::new();
+        assert!(validate_reserve_update(&current, &updated).is_err());
     }
 }
