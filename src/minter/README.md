@@ -95,15 +95,16 @@ Manual top-ups accept an optional `idempotency_key`. If a mint with the same key
 
 ### Update methods (controller only)
 
-| Method                                 | Description                                          |
-| -------------------------------------- | ---------------------------------------------------- |
-| `add_reserve(AddReserveArg)`           | Registers a new reserve. Returns the assigned id.    |
-| `update_reserve(UpdateReserveArg)`     | Partially updates an existing reserve's config.      |
-| `remove_reserve(id)`                   | Removes a reserve and returns its config.            |
-| `set_global_policy(GlobalPolicy)`      | Replaces the canister-wide minting policy.           |
-| `rebalance_reserve(id)`                | Triggers a rebalance for a single reserve.           |
-| `rebalance_all_reserves()`             | Triggers a rebalance for every reserve sequentially. |
-| `manual_topup_reserve(ManualTopupArg)` | Mints a specific amount to a reserve.                |
+| Method                                          | Description                                                                      |
+| ----------------------------------------------- | -------------------------------------------------------------------------------- |
+| `add_reserve(AddReserveArg)`                    | Registers a new reserve. Returns the assigned id.                                |
+| `update_reserve(UpdateReserveArg)`              | Partially updates an existing reserve's config.                                  |
+| `remove_reserve(id)`                            | Removes a reserve and returns its config.                                        |
+| `set_global_policy(GlobalPolicy)`               | Replaces the canister-wide minting policy.                                       |
+| `rebalance_reserve(id)`                         | Triggers a rebalance for a single reserve.                                       |
+| `rebalance_all_reserves()`                      | Triggers a rebalance for every reserve sequentially.                             |
+| `manual_topup_reserve(ManualTopupArg)`          | Mints a specific amount to a reserve.                                            |
+| `release_stuck_mint_state(ReleaseStuckMintArg)` | Clears a reserve's stuck mint lock and, optionally, its pending idempotency key. |
 
 ### Update methods (any authenticated caller)
 

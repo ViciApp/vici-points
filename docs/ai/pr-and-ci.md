@@ -15,7 +15,7 @@ Conventional commits, as in the history: `type(scope): description`,
 lowercase, imperative, no trailing period. The scope is required: the
 `pr-checks` title check rejects a title without one.
 
-- Types seen: `feat`, `fix`, `chore`, `docs`, `ci`.
+- Types seen: `feat`, `fix`, `refactor`, `test`, `chore`, `docs`, `ci`.
 - Scopes seen: `deps` for security bumps, and Dependabot's `cargo-deps`,
   `cargo-deps-dev`, `npm-deps-dev`, `rust`, `github-actions`. Use `minter` for
   canister code, `scripts` for scripts, `ai` for agent docs.
