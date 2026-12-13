@@ -16,7 +16,7 @@ protected change: ask first.
 3. **Arguments.** If callers set the field, add it to `AddReserveArg` (and
    copy it in `From<AddReserveArg> for ReserveConfig`, `model.rs`) and to
    `UpdateReserveArg` as `Option<T>`, or `Option<Option<T>>` when it can be
-   cleared, applied in `update_reserve_impl`.
+   cleared, applied in `UpdateReserveArg::apply_to`.
 4. **Validation.** Any invariant involving the field goes in
    `validate_reserve_config` in `services/reserve.rs`, with a
    unit test for the accept and the reject case.

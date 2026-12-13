@@ -24,17 +24,19 @@ the root.
   `#[update(guard = "caller_is_controller")]` for anything that writes or
   mints, `caller_is_not_anonymous` for reads and previews (`guards.rs:5`,
   `guards.rs:15`). Authorization failures are guard rejections, not
-  `MinterError` values (`model.rs:240-244`).
+  `MinterError` values (`model.rs:241-245`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
-  `api/admin/api.rs:515-565`.
+  `api/admin/api.rs:460-510`.
 - **Partial updates use `Option<Option<T>>`**: omit keeps, `null` clears, a
   value sets. The struct carries `#[expect(clippy::option_option)]` with the
-  reason: `api/admin/params.rs:13`.
+  reason: `api/admin/params.rs:13`. `UpdateReserveArg::apply_to` merges it
+  into the current config in one place (`api/admin/params.rs:43`), and the
+  endpoint validates the result before storing it.
 
 ## Errors
 
 - Every failure a caller can act on is a `MinterError` variant with the data
-  needed to act (`model.rs:246`). Add a variant rather than a free-text
+  needed to act (`model.rs:247`). Add a variant rather than a free-text
   `InvalidConfig` when callers need to branch on it.
 - Ledger call failures are mapped once, in the client, to
   `MinterError::LedgerError` with the context in the message:
@@ -50,7 +52,7 @@ the root.
   `STATE.with_borrow` / `with_borrow_mut`: `state.rs:45-48`.
 - **No `await` inside a borrow.** Read a snapshot (clone what the flow needs),
   drop the borrow, await, then commit in a new borrow. The section header
-  `api/admin/api.rs:249` says it; `services/rebalance.rs:27-43` and `:97-114`
+  `api/admin/api.rs:194` says it; `services/rebalance.rs:27-43` and `:97-114`
   show it.
 
 ### Stable state
@@ -83,12 +85,12 @@ Every mint, automatic or manual, follows the same five steps:
    push a `MintEvent`, `prune_old_events` (`services/rebalance.rs:97-114`).
 5. **Release the lock on every early exit**: `release_mint_lock`
    (`services/rebalance.rs:10`) or `rollback_manual_mint_begin`
-   (`api/admin/api.rs:252`). A lock left behind blocks the reserve until a
+   (`api/admin/api.rs:197`). A lock left behind blocks the reserve until a
    controller calls `release_stuck_mint_state`.
 
 Manual top-ups add **idempotency**: a key is reserved as `Pending` in the same
 borrow as the lock, replayed from `Completed`, and rejected while pending
-(`api/admin/api.rs:370-414`).
+(`api/admin/api.rs:315-359`).
 
 ## Pure rules
 
@@ -114,7 +116,7 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 ## Lints
 
 - A lint that must stay off at one site gets `#[expect(clippy::lint)]` plus a
-  comment saying why (`model.rs:37`, `api/admin/api.rs:299`, `state.rs:68`).
+  comment saying why (`model.rs:37`, `api/admin/api.rs:244`, `state.rs:68`).
   `#[allow]` is denied by `allow_attributes`.
 - Imports go through `use`, never absolute paths (`absolute_paths`), and from
   `core` before `std` (`std_instead_of_core`).
@@ -131,15 +133,15 @@ Do not copy these. Each is a follow-up of its own; fix one only in a PR whose
 purpose it is (rule 2, scoped).
 
 - **A flow in the API layer.** The manual top-up flow, with its own
-  validation, lock, ledger call and commit, lives in `api/admin/api.rs:315-495`
+  validation, lock, ledger call and commit, lives in `api/admin/api.rs:260-440`
   while the rebalance flow lives in `services/rebalance.rs`. New flows go in
   `services/`.
 - **Copy-paste around the mint.** The lock-and-snapshot tuple
-  (`services/rebalance.rs:27-43`, `api/admin/api.rs:370-414`; the preview at
-  `api/admin/api.rs:522-534` takes the same snapshot without the lock), the
+  (`services/rebalance.rs:27-43`, `api/admin/api.rs:315-359`; the preview at
+  `api/admin/api.rs:467-479` takes the same snapshot without the lock), the
   release-on-error `match` (`services/rebalance.rs:45-59`, `:87-95`,
-  `api/admin/api.rs:426-456`) and the post-mint commit
-  (`services/rebalance.rs:97-114`, `api/admin/api.rs:458-486`) are written
+  `api/admin/api.rs:371-401`) and the post-mint commit
+  (`services/rebalance.rs:97-114`, `api/admin/api.rs:403-431`) are written
   twice or more. Extend them into one helper before adding a third caller.
 - **Twin structs.** `AddReserveArg` and `ReserveConfig` hold the same fields,
   kept apart for the Candid interface; the one copy between them is

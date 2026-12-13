@@ -55,7 +55,7 @@ that adds a shared piece adds its row. Paths are relative to
 
 Private helpers worth reusing inside their file: `release_mint_lock`
 (`services/rebalance.rs:10`), `rollback_manual_mint_begin` and
-`validate_manual_topup_inputs` (`api/admin/api.rs:252`, `:315`).
+`validate_manual_topup_inputs` (`api/admin/api.rs:197`, `:260`).
 
 ## Types (`model.rs`)
 
@@ -74,8 +74,9 @@ Private helpers worth reusing inside their file: `release_mint_lock`
 | `RebalanceResponse`                     | Result of one rebalance, shared by api and services                     |
 | `ComputedRebalance`                     | Internal output of `compute_rebalance` (not in Candid)                  |
 
-Endpoint-only types: `UpdateReserveArg`, `ReleaseStuckMintArg`,
-`ManualTopupArg` (`api/admin/params.rs`); `ManualTopupResponse`,
+Endpoint-only types: `UpdateReserveArg` (merged into a config with
+`apply_to`), `ReleaseStuckMintArg`, `ManualTopupArg`
+(`api/admin/params.rs`); `ManualTopupResponse`,
 `PreviewRebalanceResponse` and the `*Result` enums (`api/admin/results.rs`);
 `ReserveInfo` (built from a stored record with `ReserveInfo::new`),
 `GetReserveResult` (`api/query/results.rs`).
