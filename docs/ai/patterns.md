@@ -22,8 +22,8 @@ the root.
   the `.did`.
 - **A guard on every endpoint**, in the attribute:
   `#[update(guard = "caller_is_controller")]` for anything that writes or
-  mints, `caller_is_not_anonymous` for reads and previews (`guards.rs:5`,
-  `guards.rs:15`). Authorization failures are guard rejections, not
+  mints, `caller_is_not_anonymous` for reads and previews (`guards.rs:15`,
+  `guards.rs:5`). Authorization failures are guard rejections, not
   `MinterError` values (`model.rs:220-224`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
   `api/admin/api.rs:472-522`.
