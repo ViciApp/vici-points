@@ -337,85 +337,65 @@ async fn manual_topup_reserve_impl(
         })
     })?;
 
-    match begin {
-        ManualTopupBegin::Cached(r) => Ok(r),
+    let (ledger_id, config, lifetime_minted, mint_events, policy) = match begin {
+        ManualTopupBegin::Cached(r) => return Ok(r),
         ManualTopupBegin::Started {
             ledger_id,
             config,
             lifetime_minted,
             mint_events,
             policy,
-        } => {
-            let now = time();
-            if let Err(e) = validate_manual_topup_inputs(
-                &arg,
-                &policy,
-                &config,
-                &lifetime_minted,
-                &mint_events,
-                now,
-            ) {
-                rollback_manual_mint_begin(arg.reserve_id, idempotency_key);
-                return Err(e);
+        } => (ledger_id, config, lifetime_minted, mint_events, policy),
+    };
+
+    let now = time();
+    validate_manual_topup_inputs(&arg, &policy, &config, &lifetime_minted, &mint_events, now)
+        .inspect_err(|_| rollback_manual_mint_begin(arg.reserve_id, idempotency_key))?;
+
+    let memo = match idempotency_key {
+        Some(key) => format!("topup:{}:{key}", arg.reserve_id),
+        None => format!("topup:{}", arg.reserve_id),
+    };
+
+    let block_index = ledger::mint_to(ledger_id, &config.account, arg.amount.clone(), &memo)
+        .await
+        .inspect_err(|_| rollback_manual_mint_begin(arg.reserve_id, idempotency_key))?;
+
+    STATE.with_borrow_mut(|s| -> Result<(), MinterError> {
+        s.reserve_mint_inflight.remove(&arg.reserve_id);
+        let record = s.reserves.get_mut(&arg.reserve_id).ok_or_else(|| {
+            MinterError::InternalInvariantViolated {
+                reason: String::from(
+                    "reserve missing after successful ledger mint; call release_stuck_mint_state if needed",
+                ),
             }
+        })?;
+        record.lifetime_minted += arg.amount.clone();
+        record.mint_events.push(MintEvent {
+            timestamp_ns: now,
+            amount: arg.amount.clone(),
+        });
+        rate_limit::prune_old_events(&mut record.mint_events, now);
 
-            let memo = match idempotency_key {
-                Some(key) => format!("topup:{}:{key}", arg.reserve_id),
-                None => format!("topup:{}", arg.reserve_id),
-            };
-
-            let block_index = match ledger::mint_to(
-                ledger_id,
-                &config.account,
-                arg.amount.clone(),
-                &memo,
-            )
-            .await
-            {
-                Ok(b) => b,
-                Err(e) => {
-                    rollback_manual_mint_begin(arg.reserve_id, idempotency_key);
-                    return Err(e);
-                }
-            };
-
-            STATE.with_borrow_mut(|s| -> Result<(), MinterError> {
-                s.reserve_mint_inflight.remove(&arg.reserve_id);
-                let record = s.reserves.get_mut(&arg.reserve_id).ok_or_else(|| {
-                    MinterError::InternalInvariantViolated {
-                        reason: String::from(
-                            "reserve missing after successful ledger mint; call release_stuck_mint_state if needed",
-                        ),
-                    }
-                })?;
-                record.lifetime_minted += arg.amount.clone();
-                record.mint_events.push(MintEvent {
-                    timestamp_ns: now,
-                    amount: arg.amount.clone(),
-                });
-                rate_limit::prune_old_events(&mut record.mint_events, now);
-
-                if let Some(k) = idempotency_key {
-                    s.idempotency.insert(
-                        String::from(k),
-                        IdempotencyRecord::Completed(IdempotencyEntry {
-                            ledger_block_index: block_index.clone(),
-                            minted_amount: arg.amount.clone(),
-                            reserve_id: arg.reserve_id,
-                            executed_at_ns: now,
-                        }),
-                    );
-                }
-                Ok(())
-            })?;
-
-            Ok(ManualTopupResponse {
-                reserve_id: arg.reserve_id,
-                minted_amount: arg.amount,
-                ledger_block_index: block_index,
-            })
+        if let Some(k) = idempotency_key {
+            s.idempotency.insert(
+                String::from(k),
+                IdempotencyRecord::Completed(IdempotencyEntry {
+                    ledger_block_index: block_index.clone(),
+                    minted_amount: arg.amount.clone(),
+                    reserve_id: arg.reserve_id,
+                    executed_at_ns: now,
+                }),
+            );
         }
-    }
+        Ok(())
+    })?;
+
+    Ok(ManualTopupResponse {
+        reserve_id: arg.reserve_id,
+        minted_amount: arg.amount,
+        ledger_block_index: block_index,
+    })
 }
 
 /// Mints a specific amount to a reserve as an ad-hoc (manual) top-up.
