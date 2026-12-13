@@ -26,7 +26,7 @@ the root.
   `guards.rs:5`). Authorization failures are guard rejections, not
   `MinterError` values (`model.rs:241-245`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
-  `api/admin/api.rs:451-512`.
+  `api/admin/api.rs:451-510`.
 - **Partial updates use `Option<Option<T>>`**: omit keeps, `null` clears, a
   value sets. The struct carries `#[expect(clippy::option_option)]` with the
   reason: `api/admin/params.rs:13`. `UpdateReserveArg::apply_to` merges it
