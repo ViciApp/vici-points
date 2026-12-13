@@ -4,11 +4,11 @@
 
 - **Unit tests** sit in a `#[cfg(test)] mod tests` at the bottom of the file
   they test. Today that is `src/minter/src/services/reserve.rs:140`
-  (`compute_rebalance`), `reserve_config.rs:58` (config validation),
+  (`compute_rebalance`), `reserve_config.rs:77` (config validation),
   `rate_windows.rs:96` (the windows
   and their validation), `rate_limit.rs:86` (budget, checks, pruning),
   `api/admin/params.rs:98` (`UpdateReserveArg::apply_to`) and
-  `api/admin/api.rs:512` (`update_reserve_impl` and `remove_reserve_impl`
+  `api/admin/api.rs:500` (`update_reserve_impl` and `remove_reserve_impl`
   against `STATE`).
 - **No integration tests yet.** `pocket-ic` is a dev-dependency of the minter,
   but no test uses it. Flows that lock, call the ledger and commit

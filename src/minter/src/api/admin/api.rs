@@ -72,20 +72,8 @@ fn update_reserve_impl(arg: UpdateReserveArg) -> Result<(), MinterError> {
             .reserves
             .get_mut(&id)
             .ok_or(MinterError::ReserveNotFound { id })?;
-        if let (Some(current), Some(new_min)) = (
-            &record.config.lifetime_received_minimum,
-            &arg.lifetime_received_minimum,
-        ) {
-            if new_min < current {
-                return Err(MinterError::InvalidConfig {
-                    reason: String::from(
-                        "lifetime_received_minimum can only increase, not decrease",
-                    ),
-                });
-            }
-        }
         let updated = arg.apply_to(record.config.clone());
-        reserve_config::validate_reserve_config(&updated)?;
+        reserve_config::validate_reserve_update(&record.config, &updated)?;
         record.config = updated;
         Ok(())
     })
