@@ -45,7 +45,7 @@ src/minter/src/lib.rs        lifecycle hooks (init, pre/post upgrade), export_ca
 src/minter/src/api/          Candid endpoints: admin/ (updates), query/ (queries)
 src/minter/src/services/     reserve.rs, reserve_config.rs, rate_windows.rs,
                              rate_limit.rs pure rules;
-                             rebalance.rs, ledger.rs, timer.rs
+                             mint.rs, rebalance.rs, ledger.rs, timer.rs
 src/minter/src/model.rs      domain and Candid types, MinterError
 src/minter/src/state.rs      the one STATE and its stable-memory save/restore
 src/minter/src/guards.rs     caller guards

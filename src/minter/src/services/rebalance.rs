@@ -2,16 +2,14 @@ use candid::Nat;
 use ic_cdk::api::time;
 
 use crate::{
-    model::{MintEvent, MinterError, RebalanceAction, RebalanceResponse},
-    services::{ledger, rate_limit, reserve},
+    model::{MinterError, RebalanceAction, RebalanceResponse},
+    services::{
+        ledger,
+        mint::{self, release_mint_lock, MintSnapshot},
+        rate_limit, reserve,
+    },
     state::STATE,
 };
-
-fn release_mint_lock(reserve_id: u64) {
-    STATE.with_borrow_mut(|s| {
-        s.reserve_mint_inflight.remove(&reserve_id);
-    });
-}
 
 /// Rebalances a single reserve: queries its ledger balance, computes the
 /// deficit, applies all caps and rate limits, and mints if needed.
@@ -19,28 +17,14 @@ fn release_mint_lock(reserve_id: u64) {
 /// Takes a per-reserve mint lock for the duration of the call.  If another
 /// update is already minting to this reserve, returns
 /// [`MinterError::ReserveOperationInProgress`].
-#[expect(
-    clippy::too_many_lines,
-    reason = "baseline, pinned in scripts/lint.fn-size.sh"
-)]
 pub(crate) async fn rebalance_one(id: u64) -> Result<RebalanceResponse, MinterError> {
-    let (ledger_id, config, lifetime_minted, mint_events, policy) =
-        STATE.with_borrow_mut(|s| -> Result<_, MinterError> {
-            let record = s
-                .reserves
-                .get(&id)
-                .ok_or(MinterError::ReserveNotFound { id })?;
-            if !s.reserve_mint_inflight.insert(id) {
-                return Err(MinterError::ReserveOperationInProgress { id });
-            }
-            Ok((
-                s.ledger_id,
-                record.config.clone(),
-                record.lifetime_minted.clone(),
-                record.mint_events.clone(),
-                s.global_policy.clone(),
-            ))
-        })?;
+    let MintSnapshot {
+        ledger_id,
+        config,
+        lifetime_minted,
+        mint_events,
+        policy,
+    } = STATE.with_borrow_mut(|s| MintSnapshot::lock(s, id))?;
 
     let balance = ledger::get_balance(ledger_id, &config.account)
         .await
@@ -84,25 +68,7 @@ pub(crate) async fn rebalance_one(id: u64) -> Result<RebalanceResponse, MinterEr
         .await
         .inspect_err(|_| release_mint_lock(id))?;
 
-    STATE.with_borrow_mut(|s| -> Result<(), MinterError> {
-        s.reserve_mint_inflight.remove(&id);
-        let record =
-            s.reserves
-                .get_mut(&id)
-                .ok_or_else(|| MinterError::InternalInvariantViolated {
-                    reason: String::from(
-                        "reserve missing after successful ledger mint; \
-                         call release_stuck_mint_state if needed",
-                    ),
-                })?;
-        record.lifetime_minted += mint_amount.clone();
-        record.mint_events.push(MintEvent {
-            timestamp_ns: now,
-            amount: mint_amount.clone(),
-        });
-        rate_limit::prune_old_events(&mut record.mint_events, now);
-        Ok(())
-    })?;
+    STATE.with_borrow_mut(|s| mint::commit_mint(s, id, &mint_amount, now))?;
 
     Ok(RebalanceResponse {
         reserve_id: id,

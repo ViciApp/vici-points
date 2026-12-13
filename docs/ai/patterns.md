@@ -9,8 +9,8 @@ the root.
 
 - **`*_impl` plus a thin endpoint.** The logic is a private function returning
   `Result<T, MinterError>`, so it can use `?`; the `#[update]` / `#[query]`
-  function only converts it with `.into()`: `api/admin/api.rs:26` and
-  `api/admin/api.rs:63-66`.
+  function only converts it with `.into()`: `api/admin/api.rs:30` and
+  `api/admin/api.rs:67-70`.
 - **One named result enum per fallible endpoint**, `Ok(T)` /
   `Err(MinterError)`, and `from_result!(<Enum>, T)` next to it for its
   `From<Result<T, MinterError>>` (`api/admin/results.rs:51-58`, the macro at
@@ -26,7 +26,7 @@ the root.
   `guards.rs:5`). Authorization failures are guard rejections, not
   `MinterError` values (`model.rs:241-245`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
-  `api/admin/api.rs:419-478`.
+  `api/admin/api.rs:390-443`.
 - **Partial updates use `Option<Option<T>>`**: omit keeps, `null` clears, a
   value sets. The struct carries `#[expect(clippy::option_option)]` with the
   reason: `api/admin/params.rs:13`. `UpdateReserveArg::apply_to` merges it
@@ -46,7 +46,7 @@ the root.
 - `TransferError::Duplicate` is a success that returns the original block:
   `services/ledger.rs:66-72`.
 - After a successful mint, a missing reserve is
-  `InternalInvariantViolated`, never a panic: `services/rebalance.rs:89-97`.
+  `InternalInvariantViolated`, never a panic: `services/mint.rs:60-77`.
 
 ## State
 
@@ -54,8 +54,8 @@ the root.
   `STATE.with_borrow` / `with_borrow_mut`: `state.rs:45-48`.
 - **No `await` inside a borrow.** Read a snapshot (clone what the flow needs),
   drop the borrow, await, then commit in a new borrow. The section header
-  `api/admin/api.rs:176` says it; `services/rebalance.rs:27-43` and `:87-105`
-  show it.
+  `api/admin/api.rs:179` says it; `services/mint.rs` holds the snapshot
+  (`MintSnapshot`) and the commit (`commit_mint`) every mint uses.
 
 ### Stable state
 
@@ -74,21 +74,23 @@ the root.
 
 Every mint, automatic or manual, follows the same five steps:
 
-1. **Lock and snapshot** in one `with_borrow_mut`: insert the id into
-   `reserve_mint_inflight`, fail with `ReserveOperationInProgress` if it was
-   there, clone config, counters, events and policy
-   (`services/rebalance.rs:27-43`).
+1. **Lock and snapshot** in one `with_borrow_mut` with `MintSnapshot::lock`:
+   insert the id into `reserve_mint_inflight`, fail with
+   `ReserveOperationInProgress` if it was there, clone config, counters,
+   events and policy (`services/mint.rs:41`). A read without the lock, as the
+   preview does, is `MintSnapshot::read` (`services/mint.rs:24`).
 2. **Check** with the pure functions of `services/reserve.rs`
    (`compute_rebalance`) and `services/rate_limit.rs`
    (`available_mint_budget`, `check_rate_limits`).
 3. **Mint** through `ledger::mint_to` with a memo naming the operation
    (`rebalance:{id}`, `topup:{id}:{key}`).
-4. **Commit** in a new borrow: release the lock, add to `lifetime_minted`,
-   push a `MintEvent`, `prune_old_events` (`services/rebalance.rs:87-105`).
+4. **Commit** in a new borrow with `commit_mint`: release the lock, add to
+   `lifetime_minted`, push a `MintEvent`, `prune_old_events`
+   (`services/mint.rs:62`).
 5. **Release the lock on every early exit**: `release_mint_lock`
-   (`services/rebalance.rs:10`) or `rollback_manual_mint_begin`
-   (`api/admin/api.rs:179`), chained on the fallible step as
-   `.inspect_err(|_| release_mint_lock(id))?` (`services/rebalance.rs:47`). A
+   (`services/mint.rs:51`) or, with an idempotency key, `release_mint_claim`
+   (`api/admin/api.rs:184`), chained on the fallible step as
+   `.inspect_err(|_| release_mint_lock(id))?` (`services/rebalance.rs:31`). A
    lock left behind blocks the reserve until a controller calls
    `release_stuck_mint_state`.
 
@@ -121,7 +123,7 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 ## Lints
 
 - A lint that must stay off at one site gets `#[expect(clippy::lint)]` plus a
-  comment saying why (`model.rs:37`, `api/admin/api.rs:223`, `state.rs:68`).
+  comment saying why (`model.rs:37`, `api/admin/api.rs:228`, `state.rs:68`).
   `#[allow]` is denied by `allow_attributes`.
 - Imports go through `use`, never absolute paths (`absolute_paths`), and from
   `core` before `std` (`std_instead_of_core`).
@@ -129,7 +131,7 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 - A function over a size limit today carries
   `#[expect(clippy::too_many_lines, reason = "baseline, ...")]` and the like,
   with its size pinned in `scripts/lint.fn-size.sh`
-  (`services/rebalance.rs:22-25`). Those pins only shrink; never add one to
+  (`api/admin/api.rs:284-287`). Those pins only shrink; never add one to
   new code. See [the quality gate](./pr-and-ci.md#quality-gate).
 
 ## Anti-patterns in the code today
@@ -138,15 +140,9 @@ Do not copy these. Each is a follow-up of its own; fix one only in a PR whose
 purpose it is (rule 2, scoped).
 
 - **A flow in the API layer.** The manual top-up flow, with its own
-  validation, lock, ledger call and commit, lives in `api/admin/api.rs:239-399`
+  validation, lock, ledger call and commit, lives in `api/admin/api.rs:234-370`
   while the rebalance flow lives in `services/rebalance.rs`. New flows go in
   `services/`.
-- **Copy-paste around the mint.** The lock-and-snapshot tuple
-  (`services/rebalance.rs:27-43`, `api/admin/api.rs:294-338`; the preview at
-  `api/admin/api.rs:426-438` takes the same snapshot without the lock) and the
-  post-mint commit (`services/rebalance.rs:87-105`, `api/admin/api.rs:364-392`)
-  are written twice or more. Extend them into one helper before adding a third
-  caller.
 - **Twin structs.** `AddReserveArg` and `ReserveConfig` hold the same fields,
   kept apart for the Candid interface; the one copy between them is
   `From<AddReserveArg> for ReserveConfig` (`model.rs:162`).

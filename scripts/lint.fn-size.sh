@@ -24,9 +24,7 @@ print_help() {
 
 # Baseline: "path function lint value", one per line. Only lower these values.
 BASELINE="
-src/minter/src/api/admin/api.rs validate_manual_topup_inputs too_many_arguments 6
-src/minter/src/api/admin/api.rs manual_topup_reserve_impl too_many_lines 97
-src/minter/src/services/rebalance.rs rebalance_one too_many_lines 83
+src/minter/src/api/admin/api.rs manual_topup_reserve_impl too_many_lines 71
 "
 
 # Measure with every size threshold at 1 so clippy reports each function's value.

@@ -154,6 +154,7 @@ src/minter/src/
     query/           Query methods (list/get reserves, policy, ledger id)
   services/
     ledger.rs        ICRC-1 ledger client (balance queries, mint transfers)
+    mint.rs          Steps every mint shares (lock and snapshot, commit)
     rebalance.rs     Core rebalance execution (single + all reserves)
     rate_limit.rs    Pure business logic (rate-limit budget, checks, event pruning)
     rate_windows.rs  Pure business logic (the rate-limit windows and their validation)

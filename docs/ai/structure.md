@@ -34,6 +34,7 @@ src/minter/
       reserve_config.rs    pure rules: validation of a reserve's config, new or updated (+ unit tests)
       rate_windows.rs      pure rules: the rate-limit windows and their validation (+ unit tests)
       rate_limit.rs        pure rules: mint events against the windows: budget, check, prune (+ unit tests)
+      mint.rs              the steps every mint shares: MintSnapshot (lock and snapshot), commit_mint (+ unit tests)
       rebalance.rs         rebalance_one / rebalance_all: lock, ledger, commit
       ledger.rs            ICRC-1 client: get_balance, mint_to
       timer.rs             the hourly rebalance timer
