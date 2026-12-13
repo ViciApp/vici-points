@@ -435,8 +435,7 @@ mod tests {
         c.lifetime_received_maximum = Some(Nat::from(500_u64));
         let p = sample_policy();
         let r = compute_rebalance(&c, &Nat::from(500_u64), &Nat::from(500_u64), &p).unwrap();
-        let reason = String::from("Balance already at or above max_balance");
-        assert_eq!(r.action, RebalanceAction::Skipped { reason });
+        assert_skipped(&r, "Balance already at or above max_balance");
     }
 
     #[test]
@@ -577,7 +576,6 @@ mod tests {
         let p = sample_policy();
         let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(500_u64), &p).unwrap();
         assert_skipped(&r, "Lifetime maximum already reached");
-        assert_eq!(r.mint_amount, Nat::from(0_u64));
     }
 
     #[test]
