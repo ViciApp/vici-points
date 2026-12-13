@@ -96,7 +96,7 @@ Every mint, automatic or manual, follows the same five steps:
 
 Manual top-ups add **idempotency**: a key is reserved as `Pending` in the same
 borrow as the lock, replayed from `Completed`, and rejected while pending
-(`api/admin/api.rs:294-338`).
+(`api/admin/api.rs:293-324`).
 
 ## Pure rules
 
