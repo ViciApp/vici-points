@@ -6,7 +6,7 @@ FIX_ARGS=()
 CLIPPY_RUSTFLAGS=(-W deprecated)
 
 # On native targets, ic_cdk print macros expand to their std:: equivalents
-# (the wasm32 run above already enforces disallowed_macros on production code).
+# (the wasm32 run below already enforces disallowed_macros on production code).
 DISALLOWED_MACROS_ALLOW=(-- -A clippy::disallowed_macros)
 
 [[ "${1:-}" != "--help" ]] || {

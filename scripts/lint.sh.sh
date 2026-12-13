@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-cd "$(dirname "$(realpath "$0")")/.." || exit
+cd "$(dirname "$(realpath "$0")")/.."
 
 print_help() {
   cat <<-EOF

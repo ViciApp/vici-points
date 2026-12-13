@@ -1,12 +1,23 @@
 #!/usr/bin/env bash
-cd "$(dirname "$(realpath "$0")")/.." || exit
+set -euo pipefail
+
+cd "$(dirname "$(realpath "$0")")/.."
 
 print_help() {
   cat <<-EOF
 
 	Formats bash scripts.
+
+	Usage: $0 [--list | --check | --modified | [--] FILE...]
+
+	Options:
+	  --list, -l      Print the files that count as shell scripts.
+	  --check, -c     Show the diff shfmt would apply, without writing.
+	  --modified, -m  Format only the modified files.
+	  --help          Show this help message and exit.
+
+	With no option, every shell script is formatted in place.
 	EOF
-  # TODO: Consider using clap for argument parsing.  If not, describe the flags here.
 }
 
 # Lists all files that should be formatted. lint.sh.sh reads this list too,
@@ -19,7 +30,7 @@ list_files() {
 
 # Selects eligible files; filenames are read from stdin, one line per filename.
 filter() {
-  while read -r line; do if [[ "$line" = *.sh ]] || file "$line" | grep -qw Bourne; then echo "$line"; fi; done
+  while read -r line; do if [[ "$line" = *.sh ]] || grep -qw Bourne <<<"$(file "$line")"; then echo "$line"; fi; done
 }
 
 # Formatting options
