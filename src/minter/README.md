@@ -157,6 +157,7 @@ src/minter/src/
     rebalance.rs     Core rebalance execution (single + all reserves)
     rate_limit.rs    Pure business logic (rate-limit budget, checks, event pruning)
     rate_windows.rs  Pure business logic (the rate-limit windows and their validation)
-    reserve.rs       Pure business logic (reserve validation, rebalance computation)
+    reserve.rs       Pure business logic (rebalance computation and its caps)
+    reserve_config.rs Pure business logic (reserve config validation)
     timer.rs         Recurring auto-rebalance timer (1-hour interval)
 ```

@@ -18,7 +18,7 @@ protected change: ask first.
    `UpdateReserveArg` as `Option<T>`, or `Option<Option<T>>` when it can be
    cleared, applied in `UpdateReserveArg::apply_to`.
 4. **Validation.** Any invariant involving the field goes in
-   `validate_reserve_config` in `services/reserve.rs`, with a
+   `validate_reserve_config` in `services/reserve_config.rs`, with a
    unit test for the accept and the reject case.
 5. **Candid and docs.** `npm run did`; describe the field in
    `src/minter/README.md`; add it to [reusability.md](../reusability.md) if it
