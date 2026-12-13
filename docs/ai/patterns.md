@@ -97,15 +97,15 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 - Validation and amount computation take plain values and return
   `Result<_, MinterError>` or a value: `services/rate_windows.rs:66`
   (`validate_rate_limits`), `services/rate_limit.rs:28`
-  (`available_mint_budget`), `services/reserve.rs:70`
+  (`available_mint_budget`), `services/reserve.rs:19`
   (`compute_rebalance`). `now_ns` is a parameter, never `time()` inside.
 - A rebalance that mints nothing is built by `skipped`, with its reason and
-  the deficits found so far (`services/reserve.rs:176`).
+  the deficits found so far (`services/reserve.rs:125`).
 - Amounts are `candid::Nat` end to end, compared and subtracted only after a
   `>` check, so they never underflow (`services/rate_limit.rs:41-45`,
-  `shortfall` at `services/reserve.rs:127`).
+  `shortfall` at `services/reserve.rs:76`).
 - `compute_rebalance` takes the larger deficit and hands it to `cap_amount`
-  (`services/reserve.rs:144`), which applies every cap in a fixed order and
+  (`services/reserve.rs:93`), which applies every cap in a fixed order and
   returns the skip reason when a cap leaves no room.
 - Larger rate-limit windows must be strictly more restrictive; compared by
   cross-multiplying, never dividing `Nat` (`services/rate_windows.rs:50-90`).
