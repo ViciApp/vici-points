@@ -9,9 +9,12 @@ print_help() {
   # TODO: Consider using clap for argument parsing.  If not, describe the flags here.
 }
 
-# Lists all files that should be formatted.
+# Lists all files that should be formatted. lint.sh.sh reads this list too,
+# so a failing git ls-files must fail the call instead of yielding no files.
 list_files() {
-  git ls-files | filter
+  local files
+  files="$(git ls-files)" || return
+  filter <<<"$files"
 }
 
 # Selects eligible files; filenames are read from stdin, one line per filename.

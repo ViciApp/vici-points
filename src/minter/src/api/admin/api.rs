@@ -442,7 +442,7 @@ async fn manual_topup_reserve(arg: ManualTopupArg) -> ManualTopupReserveResult {
 
 /// Computes what a rebalance would do for a single reserve **without**
 /// actually minting.
-async fn preview_inner(id: u64) -> Result<PreviewRebalanceResponse, MinterError> {
+async fn preview_rebalance_reserve_impl(id: u64) -> Result<PreviewRebalanceResponse, MinterError> {
     let (ledger_id, config, lifetime_minted, mint_events, policy) = STATE.with_borrow(|s| {
         let record = s
             .reserves
@@ -463,12 +463,10 @@ async fn preview_inner(id: u64) -> Result<PreviewRebalanceResponse, MinterError>
     let now = time();
     let budget = rate_limit::available_mint_budget(config.rate_limits.as_ref(), &mint_events, now);
 
-    let mut would_mint = computed.mint_amount;
-    if let Some(b) = &budget {
-        if &would_mint > b {
-            would_mint = b.clone();
-        }
-    }
+    let would_mint = match &budget {
+        Some(b) => computed.mint_amount.min(b.clone()),
+        None => computed.mint_amount,
+    };
 
     Ok(PreviewRebalanceResponse {
         reserve_id: id,
@@ -485,7 +483,7 @@ async fn preview_inner(id: u64) -> Result<PreviewRebalanceResponse, MinterError>
 /// Previews the rebalance outcome for a single reserve.
 #[update(guard = "caller_is_not_anonymous")]
 async fn preview_rebalance_reserve(id: u64) -> PreviewRebalanceReserveResult {
-    preview_inner(id).await.into()
+    preview_rebalance_reserve_impl(id).await.into()
 }
 
 /// Previews the rebalance outcome for every registered reserve.
@@ -494,7 +492,7 @@ async fn preview_rebalance_all_reserves() -> Vec<PreviewRebalanceReserveResult> 
     let ids: Vec<u64> = STATE.with_borrow(|s| s.reserves.keys().copied().collect());
     let mut results = Vec::with_capacity(ids.len());
     for id in ids {
-        results.push(preview_inner(id).await.into());
+        results.push(preview_rebalance_reserve_impl(id).await.into());
     }
     results
 }
