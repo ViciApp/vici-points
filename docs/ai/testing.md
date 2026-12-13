@@ -5,7 +5,7 @@
 - **Unit tests** sit in a `#[cfg(test)] mod tests` at the bottom of the file
   they test. Today that is `src/minter/src/services/reserve.rs:191`
   (reserve validation, `compute_rebalance`), `rate_windows.rs:96` (the windows
-  and their validation), `rate_limit.rs:99` (budget, checks, pruning),
+  and their validation), `rate_limit.rs:93` (budget, checks, pruning),
   `api/admin/params.rs:98` (`UpdateReserveArg::apply_to`) and
   `api/admin/api.rs:523` (`update_reserve_impl` against `STATE`).
 - **No integration tests yet.** `pocket-ic` is a dev-dependency of the minter,

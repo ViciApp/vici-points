@@ -34,7 +34,7 @@ that adds a shared piece adds its row. Paths are relative to
 | `reserve::validate_reserve_config`   | Balance invariants plus rate-limit progressivity, new or updated reserve  |
 | `reserve::compute_rebalance`         | Mint amount from cyclical and lifetime deficits, after every cap          |
 | `reserve::skipped`                   | A `ComputedRebalance` that mints nothing, with its reason (private)       |
-| `reserve::shortfall`                 | How far a value is below an upper bound, zero at or above (private)       |
+| `reserve::shortfall`                 | How far a value is below an upper bound, zero at or above                 |
 | `reserve::cap_amount`                | Lowers a mint amount under every cap, or the skip reason (private)        |
 | `rate_windows::WINDOWS`              | Every rate-limit window: name, length in hours, its cap                   |
 | `rate_windows::NANOS_PER_HOUR`       | The unit window lengths are counted in                                    |
