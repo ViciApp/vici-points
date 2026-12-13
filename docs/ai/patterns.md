@@ -42,9 +42,9 @@ the root.
   `InvalidConfig` when callers need to branch on it.
 - Ledger call failures are mapped once, in the client, to
   `MinterError::LedgerError` with the context in the message:
-  `services/ledger.rs:17-27`.
+  `services/ledger.rs:14-33`.
 - `TransferError::Duplicate` is a success that returns the original block:
-  `services/ledger.rs:66-72`.
+  `services/ledger.rs:83-89`.
 - After a successful mint, a missing reserve is
   `InternalInvariantViolated`, never a panic: `services/rebalance.rs:89-97`.
 

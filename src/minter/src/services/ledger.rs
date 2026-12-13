@@ -1,11 +1,36 @@
-use candid::{Nat, Principal};
+use candid::{CandidType, Nat, Principal};
 use ic_cdk::{api::time, call::Call};
 use icrc_ledger_types::icrc1::{
     account::Account,
     transfer::{Memo, TransferArg, TransferError},
 };
+use serde::de::DeserializeOwned;
 
 use crate::model::MinterError;
+
+/// Calls `method` on the ledger with one argument and decodes its one result.
+/// Each failure becomes a [`MinterError::LedgerError`] whose message starts
+/// with the caller's own words, so a log line still says which call failed.
+async fn call_ledger<A: CandidType, R: CandidType + DeserializeOwned>(
+    ledger_id: Principal,
+    method: &str,
+    arg: A,
+    call_failed: &str,
+    decode_failed: &str,
+) -> Result<R, MinterError> {
+    let response = Call::bounded_wait(ledger_id, method)
+        .with_arg(arg)
+        .await
+        .map_err(|e| MinterError::LedgerError {
+            message: format!("{call_failed}: {e:?}"),
+        })?;
+    let (result,) = response
+        .candid_tuple()
+        .map_err(|e| MinterError::LedgerError {
+            message: format!("{decode_failed}: {e:?}"),
+        })?;
+    Ok(result)
+}
 
 /// Queries the ledger for the current balance of `account`.
 ///
@@ -14,18 +39,14 @@ pub(crate) async fn get_balance(
     ledger_id: Principal,
     account: &Account,
 ) -> Result<Nat, MinterError> {
-    let response = Call::bounded_wait(ledger_id, "icrc1_balance_of")
-        .with_args(&(account,))
-        .await
-        .map_err(|e| MinterError::LedgerError {
-            message: format!("Balance query failed: {e:?}"),
-        })?;
-    let (balance,) = response
-        .candid_tuple()
-        .map_err(|e| MinterError::LedgerError {
-            message: format!("Balance query response decode failed: {e:?}"),
-        })?;
-    Ok(balance)
+    call_ledger(
+        ledger_id,
+        "icrc1_balance_of",
+        account,
+        "Balance query failed",
+        "Balance query response decode failed",
+    )
+    .await
 }
 
 /// Mints `amount` tokens to `to` by calling `icrc1_transfer` on the ledger.
@@ -51,18 +72,14 @@ pub(crate) async fn mint_to(
         created_at_time: Some(time()),
     };
 
-    let response = Call::bounded_wait(ledger_id, "icrc1_transfer")
-        .with_arg(arg)
-        .await
-        .map_err(|e| MinterError::LedgerError {
-            message: format!("Transfer call failed: {e:?}"),
-        })?;
-    let (result,) = response
-        .candid_tuple()
-        .map_err(|e| MinterError::LedgerError {
-            message: format!("Transfer response decode failed: {e:?}"),
-        })?;
-
+    let result: Result<Nat, TransferError> = call_ledger(
+        ledger_id,
+        "icrc1_transfer",
+        arg,
+        "Transfer call failed",
+        "Transfer response decode failed",
+    )
+    .await?;
     match result {
         Ok(block_index) => Ok(block_index),
         Err(TransferError::Duplicate { duplicate_of }) => Ok(duplicate_of),
