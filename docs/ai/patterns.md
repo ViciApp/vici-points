@@ -22,11 +22,11 @@ the root.
   the `.did`.
 - **A guard on every endpoint**, in the attribute:
   `#[update(guard = "caller_is_controller")]` for anything that writes or
-  mints, `caller_is_not_anonymous` for reads and previews (`guards.rs:15`,
+  mints, `caller_is_not_anonymous` for reads and previews (`guards.rs:13`,
   `guards.rs:5`). Authorization failures are guard rejections, not
   `MinterError` values (`model.rs:241-245`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
-  `api/admin/api.rs:460-510`.
+  `api/admin/api.rs:451-501`.
 - **Partial updates use `Option<Option<T>>`**: omit keeps, `null` clears, a
   value sets. The struct carries `#[expect(clippy::option_option)]` with the
   reason: `api/admin/params.rs:13`. `UpdateReserveArg::apply_to` merges it
@@ -52,7 +52,7 @@ the root.
   `STATE.with_borrow` / `with_borrow_mut`: `state.rs:45-48`.
 - **No `await` inside a borrow.** Read a snapshot (clone what the flow needs),
   drop the borrow, await, then commit in a new borrow. The section header
-  `api/admin/api.rs:194` says it; `services/rebalance.rs:27-43` and `:97-114`
+  `api/admin/api.rs:188` says it; `services/rebalance.rs:27-43` and `:97-114`
   show it.
 
 ### Stable state
@@ -85,28 +85,28 @@ Every mint, automatic or manual, follows the same five steps:
    push a `MintEvent`, `prune_old_events` (`services/rebalance.rs:97-114`).
 5. **Release the lock on every early exit**: `release_mint_lock`
    (`services/rebalance.rs:10`) or `rollback_manual_mint_begin`
-   (`api/admin/api.rs:197`). A lock left behind blocks the reserve until a
+   (`api/admin/api.rs:191`). A lock left behind blocks the reserve until a
    controller calls `release_stuck_mint_state`.
 
 Manual top-ups add **idempotency**: a key is reserved as `Pending` in the same
 borrow as the lock, replayed from `Completed`, and rejected while pending
-(`api/admin/api.rs:315-359`).
+(`api/admin/api.rs:306-350`).
 
 ## Pure rules
 
 - Validation and amount computation take plain values and return
   `Result<_, MinterError>` or a value: `services/rate_windows.rs:66`
   (`validate_rate_limits`), `services/rate_limit.rs:28`
-  (`available_mint_budget`), `services/reserve.rs:70`
+  (`available_mint_budget`), `services/reserve.rs:19`
   (`compute_rebalance`). `now_ns` is a parameter, never `time()` inside.
 - A rebalance that mints nothing is built by `skipped`, with its reason and
-  the deficits found so far (`services/reserve.rs:176`).
+  the deficits found so far (`services/reserve.rs:125`).
 - Amounts are `candid::Nat` end to end, and a bounded difference goes
-  through `shortfall` (`services/reserve.rs:127`), which compares before it
+  through `shortfall` (`services/reserve.rs:76`), which compares before it
   subtracts, so it never underflows: the deficits, the room under each cap
   and the rate-limit budget all use it.
 - `compute_rebalance` takes the larger deficit and hands it to `cap_amount`
-  (`services/reserve.rs:144`), which applies every cap in a fixed order and
+  (`services/reserve.rs:93`), which applies every cap in a fixed order and
   returns the skip reason when a cap leaves no room.
 - Larger rate-limit windows must be strictly more restrictive; compared by
   cross-multiplying, never dividing `Nat` (`services/rate_windows.rs:50-90`).
@@ -117,7 +117,7 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 ## Lints
 
 - A lint that must stay off at one site gets `#[expect(clippy::lint)]` plus a
-  comment saying why (`model.rs:37`, `api/admin/api.rs:244`, `state.rs:68`).
+  comment saying why (`model.rs:37`, `api/admin/api.rs:235`, `state.rs:68`).
   `#[allow]` is denied by `allow_attributes`.
 - Imports go through `use`, never absolute paths (`absolute_paths`), and from
   `core` before `std` (`std_instead_of_core`).
@@ -134,15 +134,15 @@ Do not copy these. Each is a follow-up of its own; fix one only in a PR whose
 purpose it is (rule 2, scoped).
 
 - **A flow in the API layer.** The manual top-up flow, with its own
-  validation, lock, ledger call and commit, lives in `api/admin/api.rs:260-440`
+  validation, lock, ledger call and commit, lives in `api/admin/api.rs:251-431`
   while the rebalance flow lives in `services/rebalance.rs`. New flows go in
   `services/`.
 - **Copy-paste around the mint.** The lock-and-snapshot tuple
-  (`services/rebalance.rs:27-43`, `api/admin/api.rs:315-359`; the preview at
-  `api/admin/api.rs:467-479` takes the same snapshot without the lock), the
+  (`services/rebalance.rs:27-43`, `api/admin/api.rs:306-350`; the preview at
+  `api/admin/api.rs:458-470` takes the same snapshot without the lock), the
   release-on-error `match` (`services/rebalance.rs:45-59`, `:87-95`,
-  `api/admin/api.rs:371-401`) and the post-mint commit
-  (`services/rebalance.rs:97-114`, `api/admin/api.rs:403-431`) are written
+  `api/admin/api.rs:362-392`) and the post-mint commit
+  (`services/rebalance.rs:97-114`, `api/admin/api.rs:394-422`) are written
   twice or more. Extend them into one helper before adding a third caller.
 - **Twin structs.** `AddReserveArg` and `ReserveConfig` hold the same fields,
   kept apart for the Candid interface; the one copy between them is
