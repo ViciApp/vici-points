@@ -7,7 +7,8 @@
   (reserve validation, `compute_rebalance`), `rate_windows.rs:96` (the windows
   and their validation), `rate_limit.rs:93` (budget, checks, pruning),
   `api/admin/params.rs:98` (`UpdateReserveArg::apply_to`) and
-  `api/admin/api.rs:523` (`update_reserve_impl` against `STATE`).
+  `api/admin/api.rs:514` (`update_reserve_impl` and `remove_reserve_impl`
+  against `STATE`).
 - **No integration tests yet.** `pocket-ic` is a dev-dependency of the minter,
   but no test uses it. Flows that lock, call the ledger and commit
   (`services/rebalance.rs`, the manual top-up in `api/admin/api.rs`) have no
