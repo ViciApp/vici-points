@@ -16,10 +16,11 @@ Agent docs for `vici-points`. Start from [`AGENTS.md`](../../AGENTS.md); the rul
 
 Workflows:
 
-* [`new-endpoint.md`](./workflows/new-endpoint.md): a new or changed Candid method on the minter.
-- [`change-persisted-type.md`](./workflows/change-persisted-type.md): a field on a reserve, the global policy or `State`.
-- [`canister-args.md`](./workflows/canister-args.md): ledger, index or minter init and upgrade arguments.
-- [`dependency-bump.md`](./workflows/dependency-bump.md): a crate, the Rust toolchain, an npm package or a GitHub Action.
+- [`new-endpoint.md`](./workflows/new-endpoint.md): a new or changed Candid method on the minter.
+
+* [`change-persisted-type.md`](./workflows/change-persisted-type.md): a field on a reserve, the global policy or `State`.
+* [`canister-args.md`](./workflows/canister-args.md): ledger, index or minter init and upgrade arguments.
+* [`dependency-bump.md`](./workflows/dependency-bump.md): a crate, the Rust toolchain, an npm package or a GitHub Action.
 
 Product docs stay where they are and are linked, not restated:
 [`README.md`](../../README.md) (architecture, standards, local deploy),
