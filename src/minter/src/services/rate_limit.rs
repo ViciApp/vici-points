@@ -2,7 +2,7 @@ use candid::Nat;
 
 use crate::{
     model::{MintEvent, MinterError, RateLimits},
-    services::rate_windows::WINDOWS,
+    services::{rate_windows::WINDOWS, reserve::shortfall},
 };
 
 // ---------------------------------------------------------------------------
@@ -31,18 +31,12 @@ pub(crate) fn available_mint_budget(
     now_ns: u64,
 ) -> Option<Nat> {
     let limits = rate_limits?;
-    let zero = Nat::from(0_u64);
 
     let mut budget: Option<Nat> = None;
 
     for window in &WINDOWS {
         if let Some(limit) = (window.limit)(limits) {
-            let used = usage_in_window(events, now_ns, window.nanos());
-            let remaining = if limit > &used {
-                limit.clone() - used
-            } else {
-                zero.clone()
-            };
+            let remaining = shortfall(limit, &usage_in_window(events, now_ns, window.nanos()));
             budget = Some(match budget {
                 Some(b) if remaining < b => remaining,
                 Some(b) => b,
