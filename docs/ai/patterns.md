@@ -94,12 +94,16 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 - Validation and amount computation take plain values and return
   `Result<_, MinterError>` or a value: `services/rate_windows.rs:66`
   (`validate_rate_limits`), `services/rate_limit.rs:28`
-  (`available_mint_budget`), `services/reserve.rs:80`
+  (`available_mint_budget`), `services/reserve.rs:70`
   (`compute_rebalance`). `now_ns` is a parameter, never `time()` inside.
 - A rebalance that mints nothing is built by `skipped`, with its reason and
-  the deficits found so far (`services/reserve.rs:190`).
+  the deficits found so far (`services/reserve.rs:176`).
 - Amounts are `candid::Nat` end to end, compared and subtracted only after a
-  `>` check, so they never underflow (`services/rate_limit.rs:41-45`).
+  `>` check, so they never underflow (`services/rate_limit.rs:41-45`,
+  `shortfall` at `services/reserve.rs:127`).
+- `compute_rebalance` takes the larger deficit and hands it to `cap_amount`
+  (`services/reserve.rs:144`), which applies every cap in a fixed order and
+  returns the skip reason when a cap leaves no room.
 - Larger rate-limit windows must be strictly more restrictive; compared by
   cross-multiplying, never dividing `Nat` (`services/rate_windows.rs:50-90`).
 - Every rate-limit window (its name, length and cap) is one row of `WINDOWS`
@@ -117,7 +121,7 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 - A function over a size limit today carries
   `#[expect(clippy::too_many_lines, reason = "baseline, ...")]` and the like,
   with its size pinned in `scripts/lint.fn-size.sh`
-  (`services/reserve.rs:75-79`). Those pins only shrink; never add one to
+  (`services/rebalance.rs:22-25`). Those pins only shrink; never add one to
   new code. See [the quality gate](./pr-and-ci.md#quality-gate).
 
 ## Anti-patterns in the code today

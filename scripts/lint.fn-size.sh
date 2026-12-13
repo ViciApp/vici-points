@@ -29,8 +29,6 @@ src/minter/src/api/admin/api.rs update_reserve_impl cognitive_complexity 14
 src/minter/src/api/admin/api.rs validate_manual_topup_inputs too_many_arguments 6
 src/minter/src/api/admin/api.rs manual_topup_reserve_impl too_many_lines 118
 src/minter/src/services/rebalance.rs rebalance_one too_many_lines 103
-src/minter/src/services/reserve.rs compute_rebalance too_many_lines 87
-src/minter/src/services/reserve.rs compute_rebalance cognitive_complexity 13
 "
 
 # Measure with every size threshold at 1 so clippy reports each function's value.
