@@ -1,8 +1,8 @@
 # Workflow: bump a dependency
 
 Most PRs here are Dependabot bumps (`.github/dependabot.yml`: weekly, 30-day
-cooldown; the commit prefixes are its `prefix` keys). Adding a new dependency
-is an ask first (rule 12).
+cooldown; the commit prefixes are its `prefix` and `prefix-development` keys).
+Adding a new dependency is an ask first (rule 12).
 
 ## Crates
 

@@ -17,7 +17,8 @@ lowercase, imperative, no trailing period. The scope is required: the
 
 - Types seen: `feat`, `fix`, `refactor`, `test`, `chore`, `docs`, `ci`.
 - Scopes seen: `deps` for security bumps, and Dependabot's own, set by the
-  `prefix` keys in [`.github/dependabot.yml`](../../.github/dependabot.yml).
+  `prefix` and `prefix-development` keys in
+  [`.github/dependabot.yml`](../../.github/dependabot.yml).
   Use `minter` for canister code, `scripts` for scripts, `ai` for agent docs.
 - Examples: `chore(ai): point repo cross-links at the ViciApp org`,
   `fix(deps): bump rustls-webpki, quinn-proto and rand past security advisories`.
