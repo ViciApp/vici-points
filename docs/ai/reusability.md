@@ -54,8 +54,9 @@ that adds a shared piece adds its row. Paths are relative to
 | `timer::start_rebalance_timer` | Arms the serial hourly rebalance (`REBALANCE_INTERVAL`)                                       |
 
 Private helpers worth reusing inside their file: `release_mint_lock`
-(`services/rebalance.rs:10`), `rollback_manual_mint_begin` and
-`validate_manual_topup_inputs` (`api/admin/api.rs:197`, `:260`).
+(`services/rebalance.rs:10`), `pending_for` (is an idempotency record a
+top-up in flight for this reserve), `rollback_manual_mint_begin` and
+`validate_manual_topup_inputs` (`api/admin/api.rs:109`, `:191`, `:251`).
 
 ## Types (`model.rs`)
 
