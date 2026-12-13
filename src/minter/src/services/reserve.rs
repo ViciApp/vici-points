@@ -104,19 +104,9 @@ pub(crate) fn validate_reserve_config(config: &ReserveConfig) -> Result<(), Mint
 /// * **cyclical** = `max(0, target_balance − current_balance)`
 /// * **lifetime** = `max(0, lifetime_received_minimum − lifetime_minted)`
 ///
-/// The raw amount is then successively capped by:
-///
-/// 1. `max_topup_per_rebalance` (per-reserve cap per operation)
-/// 2. Remaining `max_balance` room
-/// 3. Remaining `lifetime_received_maximum` budget
-/// 4. `max_mint_per_operation` (global policy cap)
+/// The raw amount is then capped by [`cap_amount`].
 ///
 /// Rate-limit capping is applied *outside* this function by the caller.
-#[expect(
-    clippy::too_many_lines,
-    clippy::cognitive_complexity,
-    reason = "baseline, pinned in scripts/lint.fn-size.sh"
-)]
 pub(crate) fn compute_rebalance(
     config: &ReserveConfig,
     current_balance: &Nat,
@@ -141,88 +131,84 @@ pub(crate) fn compute_rebalance(
         ));
     }
 
-    let cyclical_deficit = if current_balance >= &config.target_balance {
-        zero.clone()
-    } else {
-        config.target_balance.clone() - current_balance.clone()
-    };
+    let cyclical_deficit = shortfall(&config.target_balance, current_balance);
+    let lifetime_deficit = config
+        .lifetime_received_minimum
+        .as_ref()
+        .map_or(zero, |min| shortfall(min, lifetime_minted));
+    let wanted = cyclical_deficit.clone().max(lifetime_deficit.clone());
 
-    let lifetime_deficit = match &config.lifetime_received_minimum {
-        Some(min) if min > lifetime_minted => min.clone() - lifetime_minted.clone(),
-        _ => zero.clone(),
-    };
-
-    let mut amount = if lifetime_deficit > cyclical_deficit {
-        lifetime_deficit.clone()
-    } else {
-        cyclical_deficit.clone()
-    };
-
-    if amount == 0_u64 {
+    if wanted == 0_u64 {
         return Ok(ComputedRebalance {
             action: RebalanceAction::AlreadyFunded,
-            mint_amount: zero,
+            mint_amount: wanted,
             cyclical_deficit,
             lifetime_deficit,
         });
     }
 
-    if let Some(max_topup) = &config.max_topup_per_rebalance {
-        if &amount > max_topup {
-            amount = max_topup.clone();
-        }
-    }
-
-    if let Some(max_balance) = &config.max_balance {
-        if max_balance > current_balance {
-            let room = max_balance.clone() - current_balance.clone();
-            if amount > room {
-                amount = room;
-            }
-        } else {
-            return Ok(skipped(
-                "Balance already at or above max_balance",
-                cyclical_deficit,
-                lifetime_deficit,
-            ));
-        }
-    }
-
-    if let Some(max_lifetime) = &config.lifetime_received_maximum {
-        if max_lifetime > lifetime_minted {
-            let remaining = max_lifetime.clone() - lifetime_minted.clone();
-            if amount > remaining {
-                amount = remaining;
-            }
-        } else {
-            return Ok(skipped(
-                "Lifetime maximum already reached",
-                cyclical_deficit,
-                lifetime_deficit,
-            ));
-        }
-    }
-
-    if let Some(max_per_op) = &policy.max_mint_per_operation {
-        if &amount > max_per_op {
-            amount = max_per_op.clone();
-        }
-    }
-
-    if amount == 0_u64 {
-        return Ok(skipped(
+    match cap_amount(wanted, config, current_balance, lifetime_minted, policy) {
+        Err(reason) => Ok(skipped(reason, cyclical_deficit, lifetime_deficit)),
+        Ok(amount) if amount == 0_u64 => Ok(skipped(
             "Amount capped to zero by policy or config limits",
             cyclical_deficit,
             lifetime_deficit,
-        ));
+        )),
+        Ok(amount) => Ok(ComputedRebalance {
+            action: RebalanceAction::Minted,
+            mint_amount: amount,
+            cyclical_deficit,
+            lifetime_deficit,
+        }),
     }
+}
 
-    Ok(ComputedRebalance {
-        action: RebalanceAction::Minted,
-        mint_amount: amount,
-        cyclical_deficit,
-        lifetime_deficit,
-    })
+/// How far `value` is below `upper`, or zero when it is at or above it.
+fn shortfall(upper: &Nat, value: &Nat) -> Nat {
+    if value >= upper {
+        Nat::from(0_u64)
+    } else {
+        upper.clone() - value.clone()
+    }
+}
+
+/// Lowers `amount` under every cap, in this order:
+///
+/// 1. `max_topup_per_rebalance` (per-reserve cap per operation)
+/// 2. Remaining `max_balance` room
+/// 3. Remaining `lifetime_received_maximum` budget
+/// 4. `max_mint_per_operation` (global policy cap)
+///
+/// Fails with the skip reason when the balance or the lifetime cap leaves no
+/// room at all.
+fn cap_amount(
+    mut amount: Nat,
+    config: &ReserveConfig,
+    current_balance: &Nat,
+    lifetime_minted: &Nat,
+    policy: &GlobalPolicy,
+) -> Result<Nat, &'static str> {
+    if let Some(max_topup) = &config.max_topup_per_rebalance {
+        amount = amount.min(max_topup.clone());
+    }
+    if let Some(max_balance) = &config.max_balance {
+        let room = shortfall(max_balance, current_balance);
+        if room == 0_u64 {
+            return Err("Balance already at or above max_balance");
+        }
+        amount = amount.min(room);
+    }
+    if let Some(max_lifetime) = &config.lifetime_received_maximum {
+        let remaining = shortfall(max_lifetime, lifetime_minted);
+        if remaining == 0_u64 {
+            return Err("Lifetime maximum already reached");
+        }
+        amount = amount.min(remaining);
+    }
+    if let Some(max_per_op) = &policy.max_mint_per_operation {
+        amount = amount.min(max_per_op.clone());
+    }
+    Ok(amount)
 }
 
 /// A [`ComputedRebalance`] that mints nothing, with the reason and the
@@ -423,6 +409,34 @@ mod tests {
         };
         assert_eq!(r.action, skipped);
         assert_eq!(r.mint_amount, Nat::from(0_u64));
+    }
+
+    #[test]
+    fn smallest_of_every_cap_wins() {
+        let p = sample_policy();
+        for smallest in 0..4_u64 {
+            let cap = |i: u64| Some(Nat::from(if i == smallest { 400_u64 } else { 900_u64 }));
+            let mut c = sample_config();
+            c.max_topup_per_rebalance = cap(0);
+            c.max_balance = cap(1);
+            c.lifetime_received_maximum = cap(2);
+            let mut p = p.clone();
+            p.max_mint_per_operation = cap(3);
+            let r = compute_rebalance(&c, &Nat::from(0_u64), &Nat::from(0_u64), &p).unwrap();
+            assert_eq!(r.action, RebalanceAction::Minted, "cap {smallest}");
+            assert_eq!(r.mint_amount, Nat::from(400_u64), "cap {smallest}");
+        }
+    }
+
+    #[test]
+    fn max_balance_skip_comes_before_lifetime_max_skip() {
+        let mut c = sample_config();
+        c.max_balance = Some(Nat::from(500_u64));
+        c.lifetime_received_maximum = Some(Nat::from(500_u64));
+        let p = sample_policy();
+        let r = compute_rebalance(&c, &Nat::from(500_u64), &Nat::from(500_u64), &p).unwrap();
+        let reason = String::from("Balance already at or above max_balance");
+        assert_eq!(r.action, RebalanceAction::Skipped { reason });
     }
 
     #[test]

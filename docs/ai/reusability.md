@@ -21,6 +21,12 @@ that adds a shared piece adds its row. Paths are relative to
 | `save_state`        | Candid-encodes `State` into stable memory (pre_upgrade)                  |
 | `try_restore_state` | Decodes `State` from stable memory, `false` if empty or invalid          |
 
+## Endpoints (`api/`)
+
+| Name          | What it does                                                           |
+| ------------- | ---------------------------------------------------------------------- |
+| `from_result` | Macro: `From<Result<T, MinterError>>` for a result enum (`api/mod.rs`) |
+
 ## Pure rules (`services/`)
 
 | Name                                 | What it does                                                              |
@@ -29,6 +35,8 @@ that adds a shared piece adds its row. Paths are relative to
 | `reserve::validate_reserve_config`   | Same checks on a full config after a partial update                       |
 | `reserve::compute_rebalance`         | Mint amount from cyclical and lifetime deficits, after every cap          |
 | `reserve::skipped`                   | A `ComputedRebalance` that mints nothing, with its reason (private)       |
+| `reserve::shortfall`                 | How far a value is below an upper bound, zero at or above (private)       |
+| `reserve::cap_amount`                | Lowers a mint amount under every cap, or the skip reason (private)        |
 | `rate_windows::WINDOWS`              | Every rate-limit window: name, length in hours, its cap                   |
 | `rate_windows::NANOS_PER_HOUR`       | The unit window lengths are counted in                                    |
 | `rate_windows::validate_rate_limits` | Larger windows must be strictly more restrictive                          |
