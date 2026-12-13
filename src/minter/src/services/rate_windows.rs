@@ -64,17 +64,17 @@ pub(crate) const WINDOWS: [Window; 5] = [
 ///
 /// Returns `Err(MinterError::InvalidConfig)` if the constraint is violated.
 pub(crate) fn validate_rate_limits(limits: &RateLimits) -> Result<(), MinterError> {
-    let windows: Vec<(u64, Nat)> = WINDOWS
+    let windows: Vec<(u64, &Nat)> = WINDOWS
         .iter()
-        .filter_map(|w| (w.limit)(limits).clone().map(|l| (w.hours, l)))
+        .filter_map(|w| (w.limit)(limits).as_ref().map(|l| (w.hours, l)))
         .collect();
 
     for pair in windows.windows(2) {
-        let (d_small, l_small) = &pair[0];
-        let (d_large, l_large) = &pair[1];
+        let (d_small, l_small) = pair[0];
+        let (d_large, l_large) = pair[1];
 
-        let lhs = l_large.clone() * Nat::from(*d_small);
-        let rhs = l_small.clone() * Nat::from(*d_large);
+        let lhs = l_large.clone() * Nat::from(d_small);
+        let rhs = l_small.clone() * Nat::from(d_large);
 
         if lhs >= rhs {
             return Err(MinterError::InvalidConfig {
