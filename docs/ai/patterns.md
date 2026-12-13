@@ -26,11 +26,11 @@ the root.
   `guards.rs:5`). Authorization failures are guard rejections, not
   `MinterError` values (`model.rs:241-245`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
-  `api/admin/api.rs:439-487`.
+  `api/admin/api.rs:439-498`.
 - **Partial updates use `Option<Option<T>>`**: omit keeps, `null` clears, a
   value sets. The struct carries `#[expect(clippy::option_option)]` with the
   reason: `api/admin/params.rs:13`. `UpdateReserveArg::apply_to` merges it
-  into the current config in one place (`api/admin/params.rs:43`), and the
+  into the current config in one place (`api/admin/params.rs:45`), and the
   endpoint checks the result with `reserve_config::validate_reserve_update`
   (the lifetime minimum may only rise, then every full-config check) before
   storing it.
