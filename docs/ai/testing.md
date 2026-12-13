@@ -3,11 +3,13 @@
 ## Where tests live
 
 - **Unit tests** sit in a `#[cfg(test)] mod tests` at the bottom of the file
-  they test. Today that is `src/minter/src/services/reserve.rs:191`
-  (reserve validation, `compute_rebalance`), `rate_windows.rs:96` (the windows
+  they test. Today that is `src/minter/src/services/reserve.rs:140`
+  (`compute_rebalance`), `reserve_config.rs:58` (config validation),
+  `rate_windows.rs:96` (the windows
   and their validation), `rate_limit.rs:93` (budget, checks, pruning),
   `api/admin/params.rs:98` (`UpdateReserveArg::apply_to`) and
-  `api/admin/api.rs:521` (`update_reserve_impl` against `STATE`).
+  `api/admin/api.rs:512` (`update_reserve_impl` and `remove_reserve_impl`
+  against `STATE`).
 - **No integration tests yet.** `pocket-ic` is a dev-dependency of the minter,
   but no test uses it. Flows that lock, call the ledger and commit
   (`services/rebalance.rs`, the manual top-up in `api/admin/api.rs`) have no
@@ -21,7 +23,7 @@ Copy the style of `services/reserve.rs`:
   `test_` prefix (`redundant_test_prefix` is denied):
   `caps_at_max_topup_per_rebalance`, `rejects_empty_label`.
 - Fixtures are small builder functions in the test module (`sample_config`,
-  `sample_policy`, `services/reserve.rs:199-225`); a test mutates the field it
+  `sample_policy`, `services/reserve.rs:148-174`); a test mutates the field it
   is about. Another module's tests reuse `sample_config` from
   `services::reserve::tests` and `no_changes` from
   `api::admin::params::tests` rather than writing a second one.
