@@ -18,4 +18,9 @@ case "${1:-}" in
   # format.sh.sh owns which files count as shell scripts, so lint and format
   # always look at the same set.
 "") ./scripts/format.sh.sh --list | xargs -P8 -I{} shellcheck "${options[@]}" "{}" ;;
+  # Fail on an unknown argument rather than lint nothing and pass.
+*)
+  print_help >&2
+  exit 1
+  ;;
 esac
