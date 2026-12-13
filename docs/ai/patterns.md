@@ -12,11 +12,12 @@ the root.
   function only converts it with `.into()`: `api/admin/api.rs:26` and
   `api/admin/api.rs:63-66`.
 - **One named result enum per fallible endpoint**, `Ok(T)` /
-  `Err(MinterError)`, with a `From<Result<T, MinterError>>` impl next to it:
-  `api/admin/results.rs:47-63`. Endpoints that cannot fail return the payload
+  `Err(MinterError)`, and `from_result!(<Enum>, T)` next to it for its
+  `From<Result<T, MinterError>>` (`api/admin/results.rs:51-58`, the macro at
+  `api/mod.rs:7`). Endpoints that cannot fail return the payload
   directly (`list_reserves`, `get_global_policy`, `get_ledger_id`,
   `api/query/api.rs:14`, `:43`, `:50`).
-  Large payloads go in a `Box` (`api/query/results.rs:32`).
+  Large payloads go in a `Box` (`api/query/results.rs:35`).
   `scripts/lint.did.sh` fails the build if `Result` or `Result_N` shows up in
   the `.did`.
 - **A guard on every endpoint**, in the attribute:

@@ -21,6 +21,12 @@ that adds a shared piece adds its row. Paths are relative to
 | `save_state`        | Candid-encodes `State` into stable memory (pre_upgrade)                  |
 | `try_restore_state` | Decodes `State` from stable memory, `false` if empty or invalid          |
 
+## Endpoints (`api/`)
+
+| Name          | What it does                                                           |
+| ------------- | ---------------------------------------------------------------------- |
+| `from_result` | Macro: `From<Result<T, MinterError>>` for a result enum (`api/mod.rs`) |
+
 ## Pure rules (`services/`)
 
 | Name                                 | What it does                                                              |
