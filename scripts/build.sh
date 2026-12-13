@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-cargo build --locked --target wasm32-unknown-unknown --release -p minter
+wasm="$(./scripts/build.wasm.sh minter)"
 
-gzip -c target/wasm32-unknown-unknown/release/minter.wasm >target/wasm32-unknown-unknown/release/minter.wasm.gz
+gzip -c "$wasm" >"$wasm.gz"
 
 ./scripts/download.ledger.sh
