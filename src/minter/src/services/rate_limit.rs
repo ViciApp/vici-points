@@ -31,21 +31,14 @@ pub(crate) fn available_mint_budget(
     now_ns: u64,
 ) -> Option<Nat> {
     let limits = rate_limits?;
-
-    let mut budget: Option<Nat> = None;
-
-    for window in &WINDOWS {
-        if let Some(limit) = (window.limit)(limits) {
-            let remaining = shortfall(limit, &usage_in_window(events, now_ns, window.nanos()));
-            budget = Some(match budget {
-                Some(b) if remaining < b => remaining,
-                Some(b) => b,
-                None => remaining,
-            });
-        }
-    }
-
-    budget
+    WINDOWS
+        .iter()
+        .filter_map(|window| {
+            (window.limit)(limits)
+                .as_ref()
+                .map(|limit| shortfall(limit, &usage_in_window(events, now_ns, window.nanos())))
+        })
+        .min()
 }
 
 /// Hard check used by manual top-ups: returns an error if minting `amount`
