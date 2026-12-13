@@ -87,10 +87,14 @@ down:
 
 ## CI
 
-- `.github/workflows/checks.yml` on every PR, push to `main`, tag and merge
-  group:
+- `.github/workflows/checks.yml` on every PR, push to `main` and merge group.
+  Not on tags: a tag points at a commit `main` already checked, and a run on
+  a tag must not restore a cache (zizmor's cache-poisoning audit).
   - `format`: runs `npm run format`; on a PR where the release bot token is available it commits what changed (`🤖 Apply formatting changes`); without the token (fork PRs, missing variable or secret) or outside a PR it fails if any file changed.
-  - `lint`: runs `npm run lint`.
+  - `lint`: runs `npm run lint`, with `~/.cargo/registry`, `~/.cargo/git`
+    and `target` cached (key: `Cargo.lock` and `rust-toolchain.toml`), so
+    clippy does not rebuild every dependency. The cache lives in the job, not
+    in `Prepare`, which `release.yml` also uses.
   - `checks-pass`: fails unless both jobs succeeded.
 - `.github/workflows/pr-checks.yml` on every PR and merge group: calls the
   org-wide pull request rules in `ViciApp/.github`
