@@ -42,9 +42,8 @@ case "${1:-}" in
 --check | -c) list_files | xargs -P8 -I{} shfmt "${options[@]}" -d "{}" ;;
 --modified | -m) git ls-files --modified | filter | xargs -P8 -I{} shfmt -l -w "${options[@]}" "{}" ;;
 "") list_files | xargs -P8 -I{} shfmt -l -w "${options[@]}" "{}" ;;
---)
-  shift 1
+*)
+  [[ "$1" != "--" ]] || shift
   for file in "$@"; do shfmt -l -w "${options[@]}" "$file"; done
   ;;
-*) for file in "$@"; do shfmt -l -w "${options[@]}" "$file"; done ;;
 esac
