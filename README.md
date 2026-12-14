@@ -87,54 +87,21 @@ XP uses a gameplay-focused reserve structure with **6 reserves** (forecast, onbo
 
 ## Project structure
 
-```
-vici-points/
-  dfx.json                   Canister declarations (minter, ledger, index)
-  Cargo.toml                 Rust workspace root
-  TOKENOMICS.md              XP gameplay economics and reserve allocation
-  src/
-    minter/                  Minter canister (Rust)
-      Cargo.toml
-      minter.did             Auto-generated Candid interface
-      README.md              Minter documentation
-      src/                   Source code
-  scripts/
-    build.ledger.args.sh              Generates ledger init/upgrade arguments
-    build.index.args.sh               Generates index init arguments
-    init.reserves.sh                  Register minter reserves (6 gameplay reserves)
-    init.reserves.config.example.sh   Copy to init.reserves.config.sh (6 principals, gitignored)
-    did.sh                            Regenerates .did files from compiled WASM
-    format.sh                         Code formatting
-    lint.sh                           Linting
-```
+What lives where in the code, the scripts and the configuration (a taxonomy,
+not a list of every file): [`docs/ai/structure.md`](docs/ai/structure.md).
 
 ## Development
 
-### Prerequisites
-
-- [dfx](https://internetcomputer.org/docs/building-apps/getting-started/install) (Internet Computer SDK)
-- [Rust](https://rustup.rs/) with the `wasm32-unknown-unknown` target
-- [candid-extractor](https://crates.io/crates/candid-extractor) (for `.did` generation)
-
-### Local deployment
+You need [dfx](https://internetcomputer.org/docs/building-apps/getting-started/install)
+to run the canisters locally:
 
 ```bash
 dfx start --background
-dfx deploy
+npm run deploy
 ```
 
-### Regenerate Candid interface
-
-```bash
-bash scripts/did.sh
-```
-
-### Lint and format
-
-```bash
-bash scripts/lint.sh
-bash scripts/format.sh
-```
+The commands to format, lint, test, regenerate `minter.did` and build, and
+the tools each needs, are in [`AGENTS.md`](AGENTS.md#2-commands).
 
 ## Links
 
