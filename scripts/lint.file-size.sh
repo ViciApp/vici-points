@@ -28,6 +28,11 @@ src/minter/src/services/reserve.rs 450
 src/minter/src/api/admin/api.rs 500
 "
 
+# wc pads its count with spaces on macOS.
+line_count() {
+  wc -l <"$1" | tr -d ' '
+}
+
 cap_for() {
   local file=$1
   local cap
@@ -38,7 +43,7 @@ cap_for() {
 errors=0
 
 while IFS= read -r file; do
-  lines="$(wc -l <"$file" | tr -d ' ')"
+  lines="$(line_count "$file")"
   cap="$(cap_for "$file")"
   if ((lines > cap)); then
     echo "ERROR: $file has $lines lines, over its cap of $cap. Split it."
@@ -53,7 +58,7 @@ while read -r file cap; do
     errors=$((errors + 1))
     continue
   fi
-  lines="$(wc -l <"$file" | tr -d ' ')"
+  lines="$(line_count "$file")"
   if ((lines <= MAX_LINES)); then
     echo "ERROR: $file is down to $lines lines, under $MAX_LINES. Remove its baseline entry from $0."
     errors=$((errors + 1))
