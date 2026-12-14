@@ -64,8 +64,8 @@ the root.
   `post_upgrade` restores it and traps if it cannot: `state.rs:58`,
   `state.rs:90`, `lib.rs:55`.
 - So every type reachable from `State` (`ReserveRecord`, `ReserveConfig`,
-  `RateLimits`, `MintEvent`, `GlobalPolicy`, `IdempotencyRecord`) is a stored
-  format. A new field is `Option<T>` (Candid decodes a missing `opt` field as
+  `RateLimits`, `MintEvent`, `GlobalPolicy`, `IdempotencyRecord`,
+  `IdempotencyEntry`) is a stored format. A new field is `Option<T>` (Candid decodes a missing `opt` field as
   `null`); a removed or renamed field or variant needs a migration. Recipe:
   [change-persisted-type](./workflows/change-persisted-type.md).
 - Timers do not survive an upgrade: `init` and `post_upgrade` both call
