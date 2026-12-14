@@ -2,7 +2,7 @@ use candid::Nat;
 use ic_cdk::{api::time, update};
 
 use super::{
-    params::{AddReserveArg, ManualTopupArg, ReleaseStuckMintArg, UpdateReserveArg},
+    params::{ManualTopupArg, ReleaseStuckMintArg, UpdateReserveArg},
     results::{
         AddReserveResult, ManualTopupReserveResult, ManualTopupResponse,
         PreviewRebalanceReserveResult, PreviewRebalanceResponse, RebalanceReserveResult,
@@ -12,8 +12,8 @@ use super::{
 use crate::{
     guards::{caller_is_controller, caller_is_not_anonymous},
     model::{
-        GlobalPolicy, IdempotencyEntry, IdempotencyRecord, MinterError, ReserveConfig,
-        ReserveRecord,
+        AddReserveArg, GlobalPolicy, IdempotencyEntry, IdempotencyRecord, MinterError,
+        ReserveConfig, ReserveRecord,
     },
     services::{
         ledger,

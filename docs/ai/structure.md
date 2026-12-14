@@ -80,5 +80,3 @@ services/ledger.rs                 -> model only (+ ic_cdk call)
   `model`, each other and `candid::Nat`: no `STATE`, no `time()`, no
   `ic_cdk`.
 - `model.rs` imports nothing from the crate.
-- `api/admin/params.rs` re-exports `AddReserveArg` from `model` so the
-  endpoint signatures read from one place.

@@ -1,7 +1,6 @@
 use candid::{CandidType, Nat};
 use serde::{Deserialize, Serialize};
 
-pub use crate::model::AddReserveArg;
 use crate::model::{RateLimits, ReserveConfig};
 
 /// Arguments for partially updating an existing reserve's configuration.
