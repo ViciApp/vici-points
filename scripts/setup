@@ -30,10 +30,6 @@ for tool in "${@}"; do
     version="$(field version)"
     version="$version" "$0-$tool"
     ;;
-  "cargo-install")
-    version="$(field version)"
-    cargo install "$tool@$version"
-    ;;
   "cargo-binstall")
     version="$(field version)"
     cargo binstall --force --no-confirm "${tool}@$version"
@@ -42,9 +38,6 @@ for tool in "${@}"; do
     version="$(field version)"
     source="$(field source)"
     GOBIN="$HOME/.local/bin" go install "$source@$version"
-    ;;
-  "snap")
-    sudo snap install "$tool"
     ;;
   *)
     echo "ERROR: Unsupported install method '$install_method'"
