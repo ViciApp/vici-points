@@ -87,8 +87,8 @@ XP uses a gameplay-focused reserve structure with **6 reserves** (forecast, onbo
 
 ## Project structure
 
-Every folder and file, and what lives in each:
-[`docs/ai/structure.md`](docs/ai/structure.md).
+What lives where in the code, the scripts and the configuration (a taxonomy,
+not a list of every file): [`docs/ai/structure.md`](docs/ai/structure.md).
 
 ## Development
 
