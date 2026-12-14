@@ -95,8 +95,8 @@ pub(crate) async fn preview_one(id: u64) -> Result<PreviewRebalanceResponse, Min
 
     let balance = ledger::get_balance(ledger_id, &config.account).await?;
     let computed = reserve::compute_rebalance(&config, &balance, &lifetime_minted, &policy)?;
-    let budget =
-        rate_limit::available_mint_budget(config.rate_limits.as_ref(), &mint_events, time());
+    let now = time();
+    let budget = rate_limit::available_mint_budget(config.rate_limits.as_ref(), &mint_events, now);
 
     Ok(PreviewRebalanceResponse {
         reserve_id: id,
