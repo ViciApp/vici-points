@@ -94,11 +94,22 @@ pub(crate) fn validate_rate_limits(limits: &RateLimits) -> Result<(), MinterErro
 // ---------------------------------------------------------------------------
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use candid::Nat;
 
     use super::{validate_rate_limits, WINDOWS};
     use crate::model::RateLimits;
+
+    /// Rate limits with only an hourly cap, the shape most tests need.
+    pub(crate) fn per_hour(cap: u64) -> RateLimits {
+        RateLimits {
+            max_amount_per_hour: Some(Nat::from(cap)),
+            max_amount_per_day: None,
+            max_amount_per_week: None,
+            max_amount_per_month: None,
+            max_amount_per_year: None,
+        }
+    }
 
     // -- rate-limit validation -----------------------------------------------
 
@@ -117,11 +128,8 @@ mod tests {
     #[test]
     fn rejects_non_decreasing_rate_limits() {
         let limits = RateLimits {
-            max_amount_per_hour: Some(Nat::from(100_u64)),
             max_amount_per_day: Some(Nat::from(2400_u64)), // 2400/24 = 100, not strictly less
-            max_amount_per_week: None,
-            max_amount_per_month: None,
-            max_amount_per_year: None,
+            ..per_hour(100)
         };
         assert!(validate_rate_limits(&limits).is_err());
     }

@@ -136,27 +136,31 @@ pub(crate) fn commit_mint(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use candid::Nat;
 
     use super::{check_manual_topup, commit_mint, MintSnapshot};
     use crate::{
-        model::{MintEvent, MinterError, RateLimits, ReserveRecord},
-        services::reserve::tests::sample_config,
+        model::{MintEvent, MinterError, ReserveRecord},
+        services::{rate_windows::tests::per_hour, reserve::tests::sample_config},
         state::State,
     };
 
-    fn state_with_reserve() -> State {
-        let mut s = State::default();
-        let record = ReserveRecord {
+    /// A reserve that has received one mint of 300.
+    pub(crate) fn sample_record() -> ReserveRecord {
+        ReserveRecord {
             config: sample_config(),
             lifetime_minted: Nat::from(300_u64),
             mint_events: vec![MintEvent {
                 timestamp_ns: 1,
                 amount: Nat::from(300_u64),
             }],
-        };
-        s.reserves.insert(0, record);
+        }
+    }
+
+    fn state_with_reserve() -> State {
+        let mut s = State::default();
+        s.reserves.insert(0, sample_record());
         s
     }
 
@@ -279,13 +283,7 @@ mod tests {
     #[test]
     fn top_up_over_a_rate_limit_is_refused() {
         let mut snapshot = snapshot();
-        snapshot.config.rate_limits = Some(RateLimits {
-            max_amount_per_hour: Some(Nat::from(400_u64)),
-            max_amount_per_day: None,
-            max_amount_per_week: None,
-            max_amount_per_month: None,
-            max_amount_per_year: None,
-        });
+        snapshot.config.rate_limits = Some(per_hour(400));
         assert!(matches!(
             top_up(&snapshot, 101),
             Err(MinterError::RateLimitExceeded { .. })

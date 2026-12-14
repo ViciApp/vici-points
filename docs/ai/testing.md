@@ -27,7 +27,9 @@ Copy the style of `services/reserve.rs`:
 - Fixtures are small builder functions in the test module (`sample_config`,
   `sample_policy`, `services/reserve.rs:148-174`); a test mutates the field it
   is about. Another module's tests reuse `sample_config` from
-  `services::reserve::tests` and `no_changes` from
+  `services::reserve::tests`, `per_hour` (rate limits with only an hourly cap)
+  from `services::rate_windows::tests`, `sample_record` (a reserve with one
+  mint of 300) from `services::mint::tests` and `no_changes` from
   `api::admin::params::tests` rather than writing a second one.
 - Time is a parameter: pass `now_ns` built from the window constants
   (`NANOS_PER_HOUR * 2`, or the `NANOS_PER_DAY` and `NANOS_PER_WEEK` of the
