@@ -4,7 +4,7 @@ set -euo pipefail
 
 cd "$(mktemp -d)"
 
-base_url="https://github.com/cargo-bins/cargo-binstall/releases/download/${version:+v}${version:-latest}/cargo-binstall-"
+base_url="https://github.com/cargo-bins/cargo-binstall/releases/download/v${version:?run it through scripts/setup, which passes the pinned version}/cargo-binstall-"
 
 os="$(uname -s)"
 machine="$(uname -m)"
