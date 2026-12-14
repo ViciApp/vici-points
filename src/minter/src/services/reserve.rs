@@ -133,10 +133,6 @@ fn skipped(reason: &str, cyclical_deficit: Nat, lifetime_deficit: Nat) -> Comput
     }
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 #[cfg(test)]
 pub(crate) mod tests {
     use candid::{Nat, Principal};

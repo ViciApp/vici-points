@@ -3,10 +3,10 @@
 ## Where tests live
 
 - **Unit tests** sit in a `#[cfg(test)] mod tests` at the bottom of the file
-  they test. Today that is `src/minter/src/services/reserve.rs:140`
-  (`compute_rebalance`), `reserve_config.rs:77` (config validation),
-  `rate_windows.rs:96` (the windows
-  and their validation), `rate_limit.rs:94` (budget, cap, checks, pruning),
+  they test. Today that is `src/minter/src/services/reserve.rs:136`
+  (`compute_rebalance`), `reserve_config.rs:73` (config validation),
+  `rate_windows.rs:92` (the windows
+  and their validation), `rate_limit.rs:90` (budget, cap, checks, pruning),
   `api/admin/params.rs:97` (`UpdateReserveArg::apply_to`),
   `services/mint.rs:138` (the mint lock, the top-up check and the commit, on a
   plain `State`) and
@@ -25,7 +25,7 @@ Copy the style of `services/reserve.rs`:
   `test_` prefix (`redundant_test_prefix` is denied):
   `caps_at_max_topup_per_rebalance`, `rejects_empty_label`.
 - Fixtures are small builder functions in the test module (`sample_config`,
-  `sample_policy`, `services/reserve.rs:148-174`); a test mutates the field it
+  `sample_policy`, `services/reserve.rs:144-170`); a test mutates the field it
   is about. Another module's tests reuse `sample_config` from
   `services::reserve::tests`, `per_hour` (rate limits with only an hourly cap)
   from `services::rate_windows::tests`, `sample_record` (a reserve with one
