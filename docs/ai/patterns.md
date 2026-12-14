@@ -26,7 +26,7 @@ the root.
   `guards.rs:5`). Authorization failures are guard rejections, not
   `MinterError` values (`model.rs:241-245`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
-  `api/admin/api.rs:390-443`.
+  `api/admin/api.rs:342-395`.
 - **Partial updates use `Option<Option<T>>`**: omit keeps, `null` clears, a
   value sets. The struct carries `#[expect(clippy::option_option)]` with the
   reason: `api/admin/params.rs:13`. `UpdateReserveArg::apply_to` merges it
@@ -46,7 +46,7 @@ the root.
 - `TransferError::Duplicate` is a success that returns the original block:
   `services/ledger.rs:83-89`.
 - After a successful mint, a missing reserve is
-  `InternalInvariantViolated`, never a panic: `services/mint.rs:63-80`.
+  `InternalInvariantViolated`, never a panic: `services/mint.rs:111-128`.
 
 ## State
 
@@ -77,18 +77,19 @@ Every mint, automatic or manual, follows the same five steps:
 1. **Lock and snapshot** in one `with_borrow_mut` with `MintSnapshot::lock`:
    insert the id into `reserve_mint_inflight`, fail with
    `ReserveOperationInProgress` if it was there, clone config, counters,
-   events and policy (`services/mint.rs:42`). A read without the lock, as the
-   preview does, is `MintSnapshot::read` (`services/mint.rs:24`).
+   events and policy (`services/mint.rs:43`). A read without the lock, as the
+   preview does, is `MintSnapshot::read` (`services/mint.rs:25`).
 2. **Check** with the pure functions of `services/reserve.rs`
    (`compute_rebalance`) and `services/rate_limit.rs`
-   (`available_mint_budget`, `check_rate_limits`).
+   (`available_mint_budget`, `check_rate_limits`); a manual top-up checks
+   its snapshot with `check_manual_topup` (`services/mint.rs:57`).
 3. **Mint** through `ledger::mint_to` with a memo naming the operation
    (`rebalance:{id}`, `topup:{id}:{key}`).
 4. **Commit** in a new borrow with `commit_mint`: release the lock, add to
    `lifetime_minted`, push a `MintEvent`, `prune_old_events`
-   (`services/mint.rs:65`).
+   (`services/mint.rs:113`).
 5. **Release the lock on every early exit**: `release_mint_lock`
-   (`services/mint.rs:54`) or, with an idempotency key, `release_mint_claim`
+   (`services/mint.rs:102`) or, with an idempotency key, `release_mint_claim`
    (`api/admin/api.rs:184`), chained on the fallible step as
    `.inspect_err(|_| release_mint_lock(id))?` (`services/rebalance.rs:31`). A
    lock left behind blocks the reserve until a controller calls
@@ -96,7 +97,7 @@ Every mint, automatic or manual, follows the same five steps:
 
 Manual top-ups add **idempotency**: a key is reserved as `Pending` in the same
 borrow as the lock, replayed from `Completed`, and rejected while pending
-(`api/admin/api.rs:293-324`).
+(`api/admin/api.rs:245-276`).
 
 ## Pure rules
 
@@ -131,7 +132,7 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 - A function over a size limit today carries
   `#[expect(clippy::too_many_lines, reason = "baseline, ...")]` and the like,
   with its size pinned in `scripts/lint.fn-size.sh`
-  (`api/admin/api.rs:284-287`). Those pins only shrink; never add one to
+  (`api/admin/api.rs:236-239`). Those pins only shrink; never add one to
   new code. See [the quality gate](./pr-and-ci.md#quality-gate).
 
 ## Anti-patterns in the code today
@@ -140,7 +141,7 @@ Do not copy these. Each is a follow-up of its own; fix one only in a PR whose
 purpose it is (rule 2, scoped).
 
 - **A flow in the API layer.** The manual top-up flow, with its own
-  validation, lock, ledger call and commit, lives in `api/admin/api.rs:234-370`
+  idempotency, lock, ledger call and commit, lives in `api/admin/api.rs:228-322`
   while the rebalance flow lives in `services/rebalance.rs`. New flows go in
   `services/`.
 - **Twin structs.** `AddReserveArg` and `ReserveConfig` hold the same fields,
