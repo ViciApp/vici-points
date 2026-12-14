@@ -24,7 +24,7 @@ the root.
   `#[update(guard = "caller_is_controller")]` for anything that writes or
   mints, `caller_is_not_anonymous` for reads and previews (`guards.rs:13`,
   `guards.rs:5`). Authorization failures are guard rejections, not
-  `MinterError` values (`model.rs:241-245`).
+  `MinterError` values (`model.rs:243-244`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
   `api/admin/api.rs:342-360`. The preview itself is a flow, next to the
   rebalance it previews (`services/rebalance.rs:87`).
@@ -39,7 +39,7 @@ the root.
 ## Errors
 
 - Every failure a caller can act on is a `MinterError` variant with the data
-  needed to act (`model.rs:249`). Add a variant rather than a free-text
+  needed to act (`model.rs:246`). Add a variant rather than a free-text
   `InvalidConfig` when callers need to branch on it.
 - Ledger call failures are mapped once, in the client, to
   `MinterError::LedgerError` with the context in the message:

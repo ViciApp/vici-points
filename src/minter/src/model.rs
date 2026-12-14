@@ -242,9 +242,6 @@ pub enum IdempotencyRecord {
 ///
 /// Controller and anonymity checks are enforced by `ic_cdk` update/query guards and reject the
 /// call with a textual message before the handler runs; they do **not** map to these variants.
-/// [`MinterError::NotAuthorized`], [`MinterError::AutoRebalanceNotAllowed`] and
-/// [`MinterError::IdempotencyKeyAlreadyUsed`] are kept for the Candid interface; nothing
-/// returns them.
 #[derive(CandidType, Serialize, Deserialize, Clone, Debug)]
 pub enum MinterError {
     /// Reserved for the Candid interface; authorization failures use guard rejections instead.
