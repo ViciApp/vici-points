@@ -34,5 +34,5 @@ the same PR (they are the bump's purpose), never relax `[workspace.lints]`.
 
 ## Gates
 
-The commands in [`AGENTS.md`](../../AGENTS.md#2-commands). A crate bump changes
+The commands in [`AGENTS.md`](../../../AGENTS.md#2-commands). A crate bump changes
 `Cargo.lock`, so `npm run build` is one of them.
