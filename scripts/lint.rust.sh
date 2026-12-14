@@ -7,10 +7,10 @@ FIX_ARGS=()
 # (the wasm32 run below already enforces disallowed_macros on production code).
 DISALLOWED_MACROS_ALLOW=(-- -A clippy::disallowed_macros)
 
-[[ "${1:-}" != "--help" ]] || {
+print_help() {
   cat <<-EOF
 
-  Runs Clippy lint checks for the Rust canister crates.
+	Runs Clippy lint checks for the Rust canister crates.
 
 	Usage: $0 [--fix]
 
@@ -19,6 +19,10 @@ DISALLOWED_MACROS_ALLOW=(-- -A clippy::disallowed_macros)
 	  --help    Show this help message and exit.
 
 	EOF
+}
+
+[[ "${1:-}" != "--help" ]] || {
+  print_help
   exit 0
 }
 
