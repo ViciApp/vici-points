@@ -83,7 +83,7 @@ See the [minter README](src/minter/README.md) for a detailed description of its 
 
 ## Tokenomics
 
-XP uses a gameplay-focused reserve structure with **6 reserves** (forecast, onboarding, streaks, leaderboard, campaign, buffer), with no corporate allocations. The full design is described in the [Tokenomics](TOKENOMICS.md) document.
+XP uses a gameplay-focused reserve structure with **6 reserves** and no corporate allocations. The full design is described in the [Tokenomics](TOKENOMICS.md) document.
 
 ## Project structure
 

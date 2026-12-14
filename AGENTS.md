@@ -101,7 +101,6 @@ Every change follows the code standard in
   and what each level is in this repo in
   [`docs/ai/governance.md`](./docs/ai/governance.md#truth-hierarchy). On a
   contradiction, stop and ask.
-- **Meta-update rule.** A PR that adds a pattern, a shared helper, a constant,
-  an endpoint, a persisted field, a script, a policy or a workflow updates the
-  matching `docs/ai/**` page in the same PR. The map of which page owns what is
-  in [`docs/ai/governance.md`](./docs/ai/governance.md#meta-update-map).
+- **Meta-update rule.** A PR that makes a change listed in
+  [the meta-update map](./docs/ai/governance.md#meta-update-map) updates the
+  page the map names, in the same PR.
