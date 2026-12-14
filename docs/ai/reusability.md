@@ -90,8 +90,9 @@ Endpoint-only types: `UpdateReserveArg` (merged into a config with
 
 | Script                                           | What it does                                                                              |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `build.sh`                                       | Release wasm of the minter, gzipped, plus `download.ledger.sh`                            |
-| `did.sh`                                         | Builds the wasm and extracts `minter.did` with candid-extractor                           |
+| `build.sh`                                       | Release wasm of the minter (`build.wasm.sh`), gzipped, plus `download.ledger.sh`          |
+| `did.sh`                                         | Builds the wasm (`build.wasm.sh`) and extracts `minter.did` with candid-extractor         |
+| `build.wasm.sh`                                  | Release wasm32 build of one crate with `--locked`; prints the wasm path                   |
 | `build.minter.args.sh`                           | Writes the minter `Arg` (Init or Upgrade) for `DFX_NETWORK`                               |
 | `build.ledger.args.sh`                           | Writes the ledger init or upgrade argument (name, symbol, decimals, fee, minting account) |
 | `build.index.args.sh`                            | Writes the index-ng init or upgrade argument (`RETRIEVE_BLOCKS_INTERVAL_SECONDS`)         |

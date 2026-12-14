@@ -5,15 +5,10 @@ set -euo pipefail
 function generate_did() {
   local canister=$1
 
-  local crate_name="${canister//-/_}"
+  local wasm
+  wasm="$(./scripts/build.wasm.sh "$canister")"
 
-  canister_root="src/$canister"
-
-  cargo build --manifest-path="$canister_root/Cargo.toml" \
-    --target wasm32-unknown-unknown \
-    --release --package "$canister"
-
-  candid-extractor "target/wasm32-unknown-unknown/release/$crate_name.wasm" >"$canister_root/$canister.did"
+  candid-extractor "$wasm" >"src/$canister/$canister.did"
 }
 
 generate_did minter
