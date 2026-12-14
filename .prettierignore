@@ -1,15 +1,3 @@
-.DS_Store
-node_modules
-/build
-/package
-.env
-.env.*
-
-# Ignore files for PNPM, NPM and YARN
-pnpm-lock.yaml
+# Prettier 3 also reads .gitignore; this file lists only what git tracks but
+# prettier must leave alone.
 package-lock.json
-yarn.lock
-
-/target
-
-.dfx
