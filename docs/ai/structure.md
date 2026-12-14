@@ -35,7 +35,7 @@ src/minter/
       rate_windows.rs      pure rules: the rate-limit windows and their validation (+ unit tests)
       rate_limit.rs        pure rules: mint events against the windows: budget, check, prune (+ unit tests)
       mint.rs              the steps of a mint: MintSnapshot (lock and snapshot), check_manual_topup, commit_mint (+ unit tests)
-      rebalance.rs         rebalance_one / rebalance_all: lock, ledger, commit
+      rebalance.rs         rebalance_one / rebalance_all: lock, ledger, commit; preview_one / preview_all
       ledger.rs            ICRC-1 client: get_balance, mint_to
       timer.rs             the hourly rebalance timer
 scripts/                   one script per job; see reusability.md
