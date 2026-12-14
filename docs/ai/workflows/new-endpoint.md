@@ -33,5 +33,5 @@ variant is an ask first: vici-app and vici-maker call the minter.
 8. **Docs.** Add the method to the API reference in
    `src/minter/README.md`, and new shared types to
    [reusability.md](../reusability.md).
-9. **Gates.** `npm run format`, `npm run lint`, `cargo test --locked -p minter`.
+9. **Gates.** The commands in [`AGENTS.md`](../../../AGENTS.md#2-commands).
    PR title `feat(minter): ...`.

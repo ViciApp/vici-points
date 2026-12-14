@@ -34,5 +34,5 @@ protected change: ask first.
    branch and check it reads back unchanged: `list_reserves`,
    `get_global_policy`, or the same top-up replayed with its key. Put the
    commands and output in the PR's Evidence section.
-7. **Gates.** `npm run format`, `npm run lint`, `cargo test --locked -p minter`.
+7. **Gates.** The commands in [`AGENTS.md`](../../../AGENTS.md#2-commands).
    Mark the PR High risk.

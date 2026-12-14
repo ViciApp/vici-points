@@ -19,12 +19,12 @@ first.
 3. **Per network.** Values that differ between `ic`, `staging` and `local`
    live in the script's `DFX_NETWORK` `case`; canister ids come from
    `canister_ids.json`, never a literal.
-4. **One value, one place.** Decimals are also the default `DECIMALS` in
-   `scripts/init.reserves.sh`, and the ledger-suite release is in `dfx.json`
-   and `scripts/download.ledger.sh`: change every copy in the same PR, or
-   better, make them read one source (rule 5).
+4. **One value, one place.** Some of these values have copies in other files,
+   listed under Scripts in
+   [the anti-patterns](../patterns.md#anti-patterns-in-the-code-today): change
+   every copy in the same PR, or better, make them read one source (rule 5).
 5. **Check the output.** Run the script with `DFX_NETWORK=local` and each mode,
    and read the generated `.did` argument; then `npm run deploy` on a local
    replica. Paste the generated argument in the PR.
-6. **Gates.** `npm run format` (shfmt), `npm run lint` (shellcheck). Never run
-   a script against `ic`; the owner deploys.
+6. **Gates.** The commands in [`AGENTS.md`](../../../AGENTS.md#2-commands).
+   Never run a script against `ic`; the owner deploys.
