@@ -231,54 +231,6 @@ enum ManualTopupBegin {
     Started(MintSnapshot),
 }
 
-fn validate_manual_topup_inputs(
-    arg: &ManualTopupArg,
-    snapshot: &MintSnapshot,
-    now_ns: u64,
-) -> Result<(), MinterError> {
-    let MintSnapshot {
-        config,
-        lifetime_minted,
-        mint_events,
-        policy,
-        ..
-    } = snapshot;
-    if !policy.minting_enabled {
-        return Err(MinterError::MintingDisabled);
-    }
-    if !config.enabled {
-        return Err(MinterError::ReserveDisabled { id: arg.reserve_id });
-    }
-    if !config.allow_manual_topup {
-        return Err(MinterError::ManualTopupNotAllowed { id: arg.reserve_id });
-    }
-
-    if let Some(max) = &policy.max_mint_per_operation {
-        if &arg.amount > max {
-            return Err(MinterError::AmountExceedsLimit {
-                requested: arg.amount.clone(),
-                limit: max.clone(),
-            });
-        }
-    }
-
-    if let Some(max_lifetime) = &config.lifetime_received_maximum {
-        let projected = lifetime_minted.clone() + arg.amount.clone();
-        if &projected > max_lifetime {
-            return Err(MinterError::AmountExceedsLimit {
-                requested: arg.amount.clone(),
-                limit: max_lifetime.clone(),
-            });
-        }
-    }
-
-    if let Some(limits) = &config.rate_limits {
-        rate_limit::check_rate_limits(limits, mint_events, &arg.amount, now_ns)?;
-    }
-
-    Ok(())
-}
-
 /// Core manual top-up logic, returning a standard `Result` for ergonomic
 /// use of `?` internally.
 #[expect(
@@ -329,7 +281,7 @@ async fn manual_topup_reserve_impl(
     };
 
     let now = time();
-    validate_manual_topup_inputs(&arg, &snapshot, now)
+    mint::check_manual_topup(&snapshot, arg.reserve_id, &arg.amount, now)
         .inspect_err(|_| release_mint_claim(arg.reserve_id, idempotency_key))?;
 
     let memo = match idempotency_key {

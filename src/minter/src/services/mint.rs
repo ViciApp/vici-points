@@ -1,5 +1,6 @@
-//! The steps every mint shares, automatic (`services::rebalance`) or manual
-//! (the top-up in `api::admin`): lock and snapshot, release, commit.
+//! The steps of a mint, automatic (`services::rebalance`) or manual (the
+//! top-up in `api::admin`): lock and snapshot, the top-up check, release,
+//! commit.
 
 use candid::{Nat, Principal};
 
@@ -50,6 +51,53 @@ impl MintSnapshot {
     }
 }
 
+/// Checks that a manual top-up of `amount` to reserve `id` may mint: minting
+/// on, the reserve enabled and open to top-ups, under the per-operation and
+/// lifetime caps and the rate limits.
+pub(crate) fn check_manual_topup(
+    snapshot: &MintSnapshot,
+    id: u64,
+    amount: &Nat,
+    now_ns: u64,
+) -> Result<(), MinterError> {
+    let MintSnapshot {
+        config,
+        lifetime_minted,
+        mint_events,
+        policy,
+        ..
+    } = snapshot;
+    if !policy.minting_enabled {
+        return Err(MinterError::MintingDisabled);
+    }
+    if !config.enabled {
+        return Err(MinterError::ReserveDisabled { id });
+    }
+    if !config.allow_manual_topup {
+        return Err(MinterError::ManualTopupNotAllowed { id });
+    }
+    if let Some(max) = &policy.max_mint_per_operation {
+        if amount > max {
+            return Err(MinterError::AmountExceedsLimit {
+                requested: amount.clone(),
+                limit: max.clone(),
+            });
+        }
+    }
+    if let Some(max_lifetime) = &config.lifetime_received_maximum {
+        if &(lifetime_minted.clone() + amount.clone()) > max_lifetime {
+            return Err(MinterError::AmountExceedsLimit {
+                requested: amount.clone(),
+                limit: max_lifetime.clone(),
+            });
+        }
+    }
+    if let Some(limits) = &config.rate_limits {
+        rate_limit::check_rate_limits(limits, mint_events, amount, now_ns)?;
+    }
+    Ok(())
+}
+
 /// Releases the mint lock of a reserve whose mint did not happen.
 pub(crate) fn release_mint_lock(reserve_id: u64) {
     STATE.with_borrow_mut(|s| {
@@ -91,9 +139,9 @@ pub(crate) fn commit_mint(
 mod tests {
     use candid::Nat;
 
-    use super::{commit_mint, MintSnapshot};
+    use super::{check_manual_topup, commit_mint, MintSnapshot};
     use crate::{
-        model::{MintEvent, MinterError, ReserveRecord},
+        model::{MintEvent, MinterError, RateLimits, ReserveRecord},
         services::reserve::tests::sample_config,
         state::State,
     };
@@ -161,5 +209,87 @@ mod tests {
             Err(MinterError::InternalInvariantViolated { .. })
         ));
         assert!(s.reserve_mint_inflight.is_empty());
+    }
+
+    fn snapshot() -> MintSnapshot {
+        MintSnapshot::read(&state_with_reserve(), 0).unwrap()
+    }
+
+    fn top_up(snapshot: &MintSnapshot, amount: u64) -> Result<(), MinterError> {
+        check_manual_topup(snapshot, 0, &Nat::from(amount), 2)
+    }
+
+    #[test]
+    fn top_up_within_every_cap_passes() {
+        assert!(top_up(&snapshot(), 200).is_ok());
+    }
+
+    #[test]
+    fn top_up_refused_while_minting_is_off() {
+        let mut snapshot = snapshot();
+        snapshot.policy.minting_enabled = false;
+        assert!(matches!(
+            top_up(&snapshot, 200),
+            Err(MinterError::MintingDisabled)
+        ));
+    }
+
+    #[test]
+    fn top_up_refused_on_a_disabled_reserve() {
+        let mut snapshot = snapshot();
+        snapshot.config.enabled = false;
+        assert!(matches!(
+            top_up(&snapshot, 200),
+            Err(MinterError::ReserveDisabled { id: 0 })
+        ));
+    }
+
+    #[test]
+    fn top_up_refused_when_the_reserve_does_not_allow_it() {
+        let mut snapshot = snapshot();
+        snapshot.config.allow_manual_topup = false;
+        assert!(matches!(
+            top_up(&snapshot, 200),
+            Err(MinterError::ManualTopupNotAllowed { id: 0 })
+        ));
+    }
+
+    #[test]
+    fn top_up_above_the_per_operation_cap_is_refused() {
+        let mut snapshot = snapshot();
+        snapshot.policy.max_mint_per_operation = Some(Nat::from(100_u64));
+        assert!(matches!(
+            top_up(&snapshot, 101),
+            Err(MinterError::AmountExceedsLimit { limit, .. }) if limit == 100_u64
+        ));
+        assert!(top_up(&snapshot, 100).is_ok());
+    }
+
+    #[test]
+    fn top_up_past_the_lifetime_maximum_is_refused() {
+        let mut snapshot = snapshot();
+        snapshot.config.lifetime_received_maximum = Some(Nat::from(500_u64));
+        assert!(matches!(
+            top_up(&snapshot, 201),
+            Err(MinterError::AmountExceedsLimit { limit, .. }) if limit == 500_u64
+        ));
+        assert!(top_up(&snapshot, 200).is_ok());
+    }
+
+    #[test]
+    fn top_up_over_a_rate_limit_is_refused() {
+        let mut snapshot = snapshot();
+        snapshot.config.rate_limits = Some(RateLimits {
+            max_amount_per_hour: Some(Nat::from(400_u64)),
+            max_amount_per_day: None,
+            max_amount_per_week: None,
+            max_amount_per_month: None,
+            max_amount_per_year: None,
+        });
+        assert!(matches!(
+            top_up(&snapshot, 101),
+            Err(MinterError::RateLimitExceeded { .. })
+        ));
+        assert!(top_up(&snapshot, 100).is_ok());
     }
 }
