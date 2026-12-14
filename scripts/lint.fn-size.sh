@@ -27,7 +27,8 @@ BASELINE="
 src/minter/src/api/admin/api.rs manual_topup_reserve_impl too_many_lines 71
 "
 
-# Each size lint that clippy.toml limits, with the words clippy reports it with.
+# Each per-function lint that clippy.toml limits, with the words clippy reports
+# it with. excessive-nesting is per block, so no function value to pin.
 SIZE_LINTS=(
   "too_many_lines|this function has too many lines"
   "cognitive_complexity|the function has a cognitive complexity of"
