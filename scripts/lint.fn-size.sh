@@ -27,28 +27,37 @@ BASELINE="
 src/minter/src/api/admin/api.rs manual_topup_reserve_impl too_many_lines 71
 "
 
+# Each size lint that clippy.toml limits, with the words clippy reports it with.
+SIZE_LINTS=(
+  "too_many_lines|this function has too many lines"
+  "cognitive_complexity|the function has a cognitive complexity of"
+  "too_many_arguments|this function has too many arguments"
+)
+threshold_names=""
+force_warn=()
+patterns=()
+for entry in "${SIZE_LINTS[@]}"; do
+  name="${entry%%|*}"
+  message="${entry#*|}"
+  threshold_names+="${threshold_names:+|}${name//_/-}"
+  force_warn+=(--force-warn "clippy::$name")
+  patterns+=(-e "s/^([^:]+):([0-9]+):[0-9]+: (warning|error): $message \\(([0-9]+)\\/1\\).*/\\1 \\2 $name \\4/p")
+done
+
 # Measure with every size threshold at 1 so clippy reports each function's value.
 conf_dir="$(mktemp -d)"
 trap 'rm -rf "$conf_dir"' EXIT
-sed -E 's/^(too-many-lines|cognitive-complexity|too-many-arguments)-threshold = .*/\1-threshold = 1/' \
+sed -E "s/^($threshold_names)-threshold = .*/\\1-threshold = 1/" \
   clippy.toml >"$conf_dir/clippy.toml"
 
 report="$(
   CLIPPY_CONF_DIR="$conf_dir" cargo clippy --locked -p minter \
     --target wasm32-unknown-unknown --message-format short -- \
-    --force-warn clippy::too_many_lines \
-    --force-warn clippy::cognitive_complexity \
-    --force-warn clippy::too_many_arguments 2>&1 || true
+    "${force_warn[@]}" 2>&1 || true
 )"
 
 # One line per measurement: "path line lint value".
-measurements="$(
-  sed -nE \
-    -e 's/^([^:]+):([0-9]+):[0-9]+: (warning|error): this function has too many lines \(([0-9]+)\/1\).*/\1 \2 too_many_lines \4/p' \
-    -e 's/^([^:]+):([0-9]+):[0-9]+: (warning|error): the function has a cognitive complexity of \(([0-9]+)\/1\).*/\1 \2 cognitive_complexity \4/p' \
-    -e 's/^([^:]+):([0-9]+):[0-9]+: (warning|error): this function has too many arguments \(([0-9]+)\/1\).*/\1 \2 too_many_arguments \4/p' \
-    <<<"$report"
-)"
+measurements="$(sed -nE "${patterns[@]}" <<<"$report")"
 
 [[ -n "$measurements" ]] || {
   echo "ERROR: clippy reported no function sizes; output was:"
