@@ -38,20 +38,9 @@ Summary, Risk Classification, Checklist, Evidence of Verification.
 
 ## Local gates
 
-Run before opening a PR:
-
-```bash
-npm ci
-npm run format                  # then commit what it changed
-npm run lint                    # prettier check, then every check in scripts/lint.sh
-cargo test --locked -p minter   # not in CI
-npm run did                     # when an endpoint or a Candid type changed; commit minter.did
-npm run build                   # when Cargo.toml, Cargo.lock or the build scripts changed
-```
-
-`npm run format` needs the nightly in `dev-tools.json` (rustfmt runs with
-unstable options), cargo-sort and shfmt; `npm run lint` needs yq, zizmor and
-shellcheck. `scripts/setup <tool>` installs each at its pinned version.
+The commands to run before opening a PR, and the tools each needs, are in
+[`AGENTS.md`](../../AGENTS.md#2-commands). `npm run format` needs the nightly
+rustfmt because `rustfmt.toml` uses unstable options.
 
 ## Quality gate
 

@@ -25,43 +25,38 @@ of reserve accounts topped up under caps and rate limits. The why is in
 
 ## 2. Commands
 
+Run these before opening a PR:
+
 ```bash
 npm ci                         # prettier and plugins
-npm run format                 # prettier, cargo sort, cargo fmt (nightly), shfmt
-npm run lint                   # prettier check + scripts/lint.sh (what CI runs)
+npm run format                 # prettier, cargo sort, cargo fmt (nightly), shfmt; commit what it changed
+npm run lint                   # prettier check, then every check in scripts/lint.sh (what CI runs)
 cargo test --locked -p minter  # unit tests; CI does not run them, you must
-npm run did                    # rebuild minter.did after an API change
-npm run build                  # minter wasm + downloaded ledger/index wasm
+npm run did                    # when an endpoint or a Candid type changed; commit minter.did
+npm run build                  # when Cargo.toml, Cargo.lock or the build scripts changed
 ```
 
-Tool versions and the tools `lint` and `format` need (cargo-sort, shfmt,
-shellcheck, zizmor, yq, candid-extractor) are pinned in
-[`dev-tools.json`](./dev-tools.json); `scripts/setup <tool>` installs one.
+`npm run format` and `npm run lint` need jq, the nightly rustfmt, cargo-sort,
+shfmt, shellcheck, zizmor and yq; `npm run did` also needs candid-extractor.
+Their versions are pinned in [`dev-tools.json`](./dev-tools.json), and
+`scripts/setup <tool>` installs any tool listed there. jq is not listed (the
+scripts and `setup` itself read the file with it), and shellcheck is the
+distribution's, installed with apt.
 
 ## 3. Layout
 
-```
-src/minter/src/lib.rs        lifecycle hooks (init, pre/post upgrade), export_candid!
-src/minter/src/api/          Candid endpoints: admin/ (updates), query/ (queries)
-src/minter/src/services/     reserve.rs, reserve_config.rs, rate_windows.rs,
-                             rate_limit.rs pure rules;
-                             mint.rs, rebalance.rs, ledger.rs, timer.rs
-src/minter/src/model.rs      domain and Candid types, MinterError
-src/minter/src/state.rs      the one STATE and its stable-memory save/restore
-src/minter/src/guards.rs     caller guards
-scripts/                     build, lint, format, canister init args, reserve setup
-```
-
-Full taxonomy and dependency direction: [`docs/ai/structure.md`](./docs/ai/structure.md).
+The minter's code is under `src/minter/src/`, the scripts under `scripts/`.
+Every folder and file, what lives in each and the dependency direction:
+[`docs/ai/structure.md`](./docs/ai/structure.md).
 
 ## 4. The standard
 
 Every change follows the code standard in
 [`docs/ai/code-standard.md`](./docs/ai/code-standard.md). What this repo adds:
 
-1. **Pure rules stay pure.** Validation and amount computation live in
-   `services/reserve.rs`, `reserve_config.rs`, `rate_windows.rs` and
-   `rate_limit.rs` and take plain
+1. **Pure rules stay pure.** Validation and amount computation live in the
+   pure modules of `services/` (marked _pure rules_ in
+   [the taxonomy](./docs/ai/structure.md#folder-taxonomy)) and take plain
    values: no `STATE`, no `time()`, no ledger calls. That is what the unit
    tests cover.
 2. **Never hold a `STATE` borrow across an `await`.** Read a snapshot, release,
@@ -100,10 +95,11 @@ Every change follows the code standard in
 
 ## 6. Governance
 
-- **Truth hierarchy**, highest wins: the code, then CI
-  (`.github/workflows/**`), then [CODEOWNERS](./.github/CODEOWNERS), then
-  `docs/ai/**`, then this file, then tool layers (`CLAUDE.md`,
-  `.cursor/rules`, copilot instructions). On a contradiction, stop and ask.
+- **Truth hierarchy**: the order is in
+  [`docs/ai/code-standard.md`](./docs/ai/code-standard.md#truth-hierarchy),
+  and what each level is in this repo in
+  [`docs/ai/governance.md`](./docs/ai/governance.md#truth-hierarchy). On a
+  contradiction, stop and ask.
 - **Meta-update rule.** A PR that adds a pattern, a shared helper, a constant,
   an endpoint, a persisted field, a script, a policy or a workflow updates the
   matching `docs/ai/**` page in the same PR. The map of which page owns what is
