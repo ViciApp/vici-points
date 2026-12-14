@@ -34,13 +34,7 @@ pub(crate) async fn rebalance_one(id: u64) -> Result<RebalanceResponse, MinterEr
 
     if computed.action != RebalanceAction::Minted {
         release_mint_lock(id);
-        return Ok(RebalanceResponse {
-            reserve_id: id,
-            action: computed.action,
-            balance_before: balance,
-            minted_amount: Nat::from(0_u64),
-            ledger_block_index: None,
-        });
+        return Ok(not_minted(id, computed.action, balance));
     }
 
     let now = time();
@@ -50,15 +44,8 @@ pub(crate) async fn rebalance_one(id: u64) -> Result<RebalanceResponse, MinterEr
     {
         if budget == 0_u64 {
             release_mint_lock(id);
-            return Ok(RebalanceResponse {
-                reserve_id: id,
-                action: RebalanceAction::Skipped {
-                    reason: String::from("Rate limit budget exhausted"),
-                },
-                balance_before: balance,
-                minted_amount: Nat::from(0_u64),
-                ledger_block_index: None,
-            });
+            let reason = String::from("Rate limit budget exhausted");
+            return Ok(not_minted(id, RebalanceAction::Skipped { reason }, balance));
         }
         mint_amount = mint_amount.min(budget);
     }
@@ -77,6 +64,18 @@ pub(crate) async fn rebalance_one(id: u64) -> Result<RebalanceResponse, MinterEr
         minted_amount: mint_amount,
         ledger_block_index: Some(block_index),
     })
+}
+
+/// The response for a rebalance that ends before the ledger call, so it
+/// reports nothing minted and no block.
+fn not_minted(id: u64, action: RebalanceAction, balance: Nat) -> RebalanceResponse {
+    RebalanceResponse {
+        reserve_id: id,
+        action,
+        balance_before: balance,
+        minted_amount: Nat::from(0_u64),
+        ledger_block_index: None,
+    }
 }
 
 /// Rebalances every registered reserve sequentially.
