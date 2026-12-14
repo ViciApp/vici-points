@@ -25,9 +25,9 @@ protected change: ask first.
    `validate_reserve_config` in `services/reserve_config.rs`; on another type,
    in the pure module that owns its rule. Either way, with a unit test for the
    accept and the reject case.
-5. **Candid and docs.** `npm run did`; describe the field in
-   `src/minter/README.md`; add it to [reusability.md](../reusability.md) if it
-   is a new type.
+5. **Candid and docs.** `npm run did`, then update the pages
+   [the meta-update map](../governance.md#meta-update-map) names for the
+   change.
 6. **Prove the upgrade.** Deploy the current `main` wasm to a local replica
    (`npm run deploy`) and store a value of the changed type: a reserve, a
    policy, or a manual top-up with an idempotency key. Then deploy your

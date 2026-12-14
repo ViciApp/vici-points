@@ -65,9 +65,9 @@ the root.
   `state.rs:90`, `lib.rs:55`.
 - So every type reachable from `State` (`ReserveRecord`, `ReserveConfig`,
   `RateLimits`, `MintEvent`, `GlobalPolicy`, `IdempotencyRecord`,
-  `IdempotencyEntry`) is a stored format. A new field is `Option<T>` (Candid decodes a missing `opt` field as
-  `null`); a removed or renamed field or variant needs a migration. Recipe:
-  [change-persisted-type](./workflows/change-persisted-type.md).
+  `IdempotencyEntry`) is a stored format. Changing one follows
+  [change-persisted-type](./workflows/change-persisted-type.md), which says
+  what a new field must be and what needs a migration.
 - Timers do not survive an upgrade: `init` and `post_upgrade` both call
   `start_rebalance_timer` (`services/timer.rs:18`).
 
