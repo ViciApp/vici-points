@@ -273,7 +273,9 @@ pub enum MinterError {
         /// The amount that was requested.
         requested: Nat,
     },
-    /// The reserve or rate-limit configuration is invalid.
+    /// An argument is invalid: a reserve or rate-limit configuration, or an
+    /// idempotency key that `release_stuck_mint_state` finds pending for
+    /// another reserve.
     InvalidConfig { reason: String },
     /// An error occurred while communicating with the ICRC-1 ledger.
     LedgerError { message: String },
