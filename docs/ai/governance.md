@@ -5,16 +5,11 @@ which page to update for which kind of change.
 
 ## Truth hierarchy
 
-Highest wins on a conflict:
-
-1. The code (`src/**`, `scripts/**`, `Cargo.toml`, `dfx.json`).
-2. CI (`.github/workflows/**`).
-3. [CODEOWNERS](../../.github/CODEOWNERS): `@antonioventilii` owns everything.
-4. `docs/ai/**`.
-5. [`AGENTS.md`](../../AGENTS.md).
-6. Tool layers (`CLAUDE.md`, `.cursor/rules`, copilot instructions).
-
-On a contradiction, stop and ask instead of guessing.
+The order is the one in
+[`code-standard.md`](./code-standard.md#truth-hierarchy). In this repo the
+code is `src/**`, `scripts/**`, `Cargo.toml` and `dfx.json`; CI is
+`.github/workflows/**`; [CODEOWNERS](../../.github/CODEOWNERS) has
+`@antonioventilii` owning everything.
 
 ## Why this repo is sensitive
 
