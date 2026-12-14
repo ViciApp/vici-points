@@ -71,9 +71,10 @@ A PR that changes one of these updates the matching page in the same PR.
 | New shared function, constant, type or script    | [`reusability.md`](./reusability.md)                                                   |
 | New pattern, or an anti-pattern removed or found | [`patterns.md`](./patterns.md)                                                         |
 | New file, module or dependency direction         | [`structure.md`](./structure.md)                                                       |
+| New type reachable from `State`                  | the list in [the stable-state pattern](./patterns.md#stable-state)                     |
 | New or changed endpoint                          | `src/minter/README.md` API reference, and `minter.did` via `npm run did`               |
 | New or changed reserve concept, cap or policy    | `src/minter/README.md` concepts; `TOKENOMICS.md` if the economics change               |
 | New test location, helper or command             | [`testing.md`](./testing.md)                                                           |
-| New CI job, gate, script or PR convention        | [`pr-and-ci.md`](./pr-and-ci.md)                                                       |
+| New CI job, gate or PR convention                | [`pr-and-ci.md`](./pr-and-ci.md)                                                       |
 | A recurring kind of change with no recipe yet    | a new page in [`workflows/`](./workflows/) and the index in [`README.md`](./README.md) |
 | A policy here                                    | this page, and `AGENTS.md` if the summary changes                                      |
