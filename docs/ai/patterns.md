@@ -13,7 +13,7 @@ the root.
   `api/admin/api.rs:67-70`.
 - **One named result enum per fallible endpoint**, `Ok(T)` /
   `Err(MinterError)`, and `from_result!(<Enum>, T)` next to it for its
-  `From<Result<T, MinterError>>` (`api/admin/results.rs:30-37`, the macro at
+  `From<Result<T, MinterError>>` (`api/admin/results.rs:26-33`, the macro at
   `api/mod.rs:7`). Endpoints that cannot fail return the payload
   directly (`list_reserves`, `get_global_policy`, `get_ledger_id`,
   `api/query/api.rs:14`, `:43`, `:50`).

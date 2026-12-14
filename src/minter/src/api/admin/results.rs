@@ -6,10 +6,6 @@ use crate::{
     model::{MinterError, PreviewRebalanceResponse, RebalanceResponse, ReserveConfig},
 };
 
-// ---------------------------------------------------------------------------
-// Response structs (success payloads)
-// ---------------------------------------------------------------------------
-
 /// Successful response from a manual top-up operation.
 #[derive(CandidType, Serialize, Deserialize, Clone, Debug)]
 pub struct ManualTopupResponse {

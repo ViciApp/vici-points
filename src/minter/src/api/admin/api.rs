@@ -24,7 +24,7 @@ use crate::{
 };
 
 // ---------------------------------------------------------------------------
-// Reserve CRUD
+// Reserves and global policy
 // ---------------------------------------------------------------------------
 
 fn add_reserve_impl(arg: AddReserveArg) -> Result<u64, MinterError> {
@@ -137,6 +137,10 @@ fn set_global_policy(policy: GlobalPolicy) -> SetGlobalPolicyResult {
     set_global_policy_impl(policy).into()
 }
 
+// ---------------------------------------------------------------------------
+// Stuck mint release
+// ---------------------------------------------------------------------------
+
 fn release_stuck_mint_state_impl(
     reserve_id: u64,
     idempotency_key: Option<&str>,
@@ -174,10 +178,6 @@ fn release_stuck_mint_state(
 ) -> ReleaseStuckMintResult {
     release_stuck_mint_state_impl(reserve_id, idempotency_key.as_deref()).into()
 }
-
-// ---------------------------------------------------------------------------
-// Mint claim release
-// ---------------------------------------------------------------------------
 
 /// Releases the mint lock of a reserve and, when `idempotency_key` is still
 /// pending for that reserve, the key too.

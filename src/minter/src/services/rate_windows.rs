@@ -107,6 +107,34 @@ pub(crate) mod tests {
         }
     }
 
+    // -- WINDOWS -------------------------------------------------------------
+
+    #[test]
+    fn windows_are_an_hour_a_day_a_week_30_and_365_days_each_with_its_cap() {
+        let limits = RateLimits {
+            max_amount_per_hour: Some(Nat::from(1_u64)),
+            max_amount_per_day: Some(Nat::from(2_u64)),
+            max_amount_per_week: Some(Nat::from(3_u64)),
+            max_amount_per_month: Some(Nat::from(4_u64)),
+            max_amount_per_year: Some(Nat::from(5_u64)),
+        };
+        let windows: Vec<(&str, u64, Option<Nat>)> = WINDOWS
+            .iter()
+            .map(|w| (w.label, w.nanos(), (w.limit)(&limits).clone()))
+            .collect();
+        let cap = |n: u64| Some(Nat::from(n));
+        assert_eq!(
+            windows,
+            vec![
+                ("hour", 3_600_000_000_000, cap(1)),
+                ("day", 86_400_000_000_000, cap(2)),
+                ("week", 604_800_000_000_000, cap(3)),
+                ("month", 2_592_000_000_000_000, cap(4)),
+                ("year", 31_536_000_000_000_000, cap(5)),
+            ]
+        );
+    }
+
     // -- rate-limit validation -----------------------------------------------
 
     #[test]
@@ -158,31 +186,5 @@ pub(crate) mod tests {
             ..per_hour(100)
         };
         assert!(validate_rate_limits(&limits).is_ok());
-    }
-
-    #[test]
-    fn windows_are_an_hour_a_day_a_week_30_and_365_days_each_with_its_cap() {
-        let limits = RateLimits {
-            max_amount_per_hour: Some(Nat::from(1_u64)),
-            max_amount_per_day: Some(Nat::from(2_u64)),
-            max_amount_per_week: Some(Nat::from(3_u64)),
-            max_amount_per_month: Some(Nat::from(4_u64)),
-            max_amount_per_year: Some(Nat::from(5_u64)),
-        };
-        let windows: Vec<(&str, u64, Option<Nat>)> = WINDOWS
-            .iter()
-            .map(|w| (w.label, w.nanos(), (w.limit)(&limits).clone()))
-            .collect();
-        let cap = |n: u64| Some(Nat::from(n));
-        assert_eq!(
-            windows,
-            vec![
-                ("hour", 3_600_000_000_000, cap(1)),
-                ("day", 86_400_000_000_000, cap(2)),
-                ("week", 604_800_000_000_000, cap(3)),
-                ("month", 2_592_000_000_000_000, cap(4)),
-                ("year", 31_536_000_000_000_000, cap(5)),
-            ]
-        );
     }
 }
