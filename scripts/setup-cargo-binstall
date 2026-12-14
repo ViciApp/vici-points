@@ -8,14 +8,14 @@ base_url="https://github.com/cargo-bins/cargo-binstall/releases/download/v${vers
 
 os="$(uname -s)"
 machine="$(uname -m)"
-if [ "$os" == "Darwin" ]; then
+if [[ "$os" == "Darwin" ]]; then
   archive="universal-apple-darwin.zip"
-elif [ "$os" == "Linux" ]; then
+elif [[ "$os" == "Linux" ]]; then
   case "$machine" in
   armv7l | armv7) archive="armv7-unknown-linux-musleabihf.tgz" ;;
   *) archive="${machine}-unknown-linux-musl.tgz" ;;
   esac
-elif [ "${OS-}" = "Windows_NT" ]; then
+elif [[ "${OS-}" == "Windows_NT" ]]; then
   archive="${machine}-pc-windows-msvc.zip"
 else
   echo "Unsupported OS ${os}"
@@ -33,7 +33,7 @@ esac
 CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
 
 if ! [[ ":$PATH:" == *":$CARGO_HOME/bin:"* ]]; then
-  if [ -n "${CI:-}" ] && [ -n "${GITHUB_PATH:-}" ]; then
+  if [[ -n "${CI:-}" && -n "${GITHUB_PATH:-}" ]]; then
     echo "$CARGO_HOME/bin" >>"$GITHUB_PATH"
   else
     echo
