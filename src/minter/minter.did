@@ -109,7 +109,9 @@ type ManualTopupResponse = record {
 type MinterError = variant {
 	// Another update is already minting to this reserve; wait and retry.
 	ReserveOperationInProgress : record { id : nat64 };
-	// The reserve or rate-limit configuration is invalid.
+	// An argument is invalid: a reserve or rate-limit configuration, or an
+	// idempotency key that `release_stuck_mint_state` finds pending for
+	// another reserve.
 	InvalidConfig : record { reason : text };
 	// The global policy has minting disabled.
 	MintingDisabled;

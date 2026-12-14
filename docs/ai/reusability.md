@@ -92,26 +92,28 @@ Endpoint-only types: `UpdateReserveArg` (merged into a config with
 
 ## Scripts (`scripts/`)
 
-| Script                                           | What it does                                                                              |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `build.sh`                                       | Release wasm of the minter (`build.wasm.sh`), gzipped, plus `download.ledger.sh`          |
-| `did.sh`                                         | Builds the wasm (`build.wasm.sh`) and extracts `minter.did` with candid-extractor         |
-| `build.wasm.sh`                                  | Release wasm32 build of one crate with `--locked`; prints the wasm path                   |
-| `build.minter.args.sh`                           | Writes the minter `Arg` (Init or Upgrade) for `DFX_NETWORK`                               |
-| `build.ledger.args.sh`                           | Writes the ledger init or upgrade argument (name, symbol, decimals, fee, minting account) |
-| `build.index.args.sh`                            | Writes the index-ng init or upgrade argument (`RETRIEVE_BLOCKS_INTERVAL_SECONDS`)         |
-| `check.canister.installed.sh`                    | Exit 0 if a canister has a module; picks Init vs Upgrade                                  |
-| `download.ledger.sh`, `download-immutable.sh`    | Fetch ledger and index wasm and did into `target/ic/`, skipping repeats                   |
-| `init.reserves.sh`                               | Registers the six gameplay reserves (`DRY_RUN=1` prints the calls)                        |
-| `init.reserves.config.example.sh`                | Template for the gitignored reserve principals                                            |
-| `lint.sh`                                        | Runs every `lint.*.sh`                                                                    |
-| `lint.rust.sh`                                   | Clippy on wasm32, tests, examples and benches                                             |
-| `lint.file-size.sh`                              | Line cap per `.rs` file, with a shrink-only baseline                                      |
-| `lint.fn-size.sh`                                | Measures each function pinned with `#[expect]` and fails if it grew or shrank             |
-| `lint.did.sh`                                    | No `Result` or `Result_N` in a `.did`                                                     |
-| `lint.cargo-workspace-dependencies.sh`           | Every crate dependency comes from the workspace                                           |
-| `lint.github.sh`                                 | zizmor, pedantic, on `.github`                                                            |
-| `lint.sh.sh`, `format.sh.sh`                     | shellcheck and shfmt on every shell script; `format.sh.sh --list` is the one list of them |
-| `format.sh`, `format.rust.sh`, `format.cargo.sh` | cargo fmt (nightly from `dev-tools.json`), cargo sort, shfmt                              |
-| `reinstall.prod.sh`                              | Reinstalls one canister on mainnet with fresh init arguments (`npm run reinstall:*:prod`) |
-| `setup`, `setup-rust`, `setup-cargo-binstall`    | Install a tool pinned in `dev-tools.json`                                                 |
+| Script                                        | What it does                                                                              |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `build.sh`                                    | Release wasm of the minter (`build.wasm.sh`), gzipped, plus `download.ledger.sh`          |
+| `did.sh`                                      | Builds the wasm (`build.wasm.sh`) and extracts `minter.did` with candid-extractor         |
+| `build.wasm.sh`                               | Release wasm32 build of one crate with `--locked`; prints the wasm path                   |
+| `build.minter.args.sh`                        | Writes the minter `Arg` (Init or Upgrade) for `DFX_NETWORK`                               |
+| `build.ledger.args.sh`                        | Writes the ledger init or upgrade argument (name, symbol, decimals, fee, minting account) |
+| `build.index.args.sh`                         | Writes the index-ng init or upgrade argument (`RETRIEVE_BLOCKS_INTERVAL_SECONDS`)         |
+| `check.canister.installed.sh`                 | Exit 0 if a canister has a module; picks Init vs Upgrade                                  |
+| `download.ledger.sh`, `download-immutable.sh` | Fetch ledger and index wasm and did into `target/ic/`, skipping repeats                   |
+| `init.reserves.sh`                            | Registers the six gameplay reserves (`DRY_RUN=1` prints the calls)                        |
+| `init.reserves.config.example.sh`             | Template for the gitignored reserve principals                                            |
+| `lint.sh`                                     | Runs every `lint.*.sh`                                                                    |
+| `lint.rust.sh`                                | Clippy on wasm32, tests, examples and benches                                             |
+| `lint.file-size.sh`                           | Line cap per `.rs` file, with a shrink-only baseline                                      |
+| `lint.fn-size.sh`                             | Measures each function pinned with `#[expect]` and fails if it grew or shrank             |
+| `lint.did.sh`                                 | No `Result` or `Result_N` in a `.did`                                                     |
+| `lint.cargo-workspace-dependencies.sh`        | Every crate dependency comes from the workspace                                           |
+| `lint.github.sh`                              | zizmor, pedantic, on `.github`                                                            |
+| `lint.sh.sh`, `format.sh.sh`                  | shellcheck and shfmt on every shell script; `format.sh.sh --list` is the one list of them |
+| `format.sh`                                   | Runs every `format.*.sh` in parallel                                                      |
+| `format.rust.sh`                              | cargo fmt with the nightly from `dev-tools.json`                                          |
+| `format.cargo.sh`                             | cargo sort                                                                                |
+| `reinstall.prod.sh`                           | Reinstalls one canister on mainnet with fresh init arguments (`npm run reinstall:*:prod`) |
+| `setup`, `setup-rust`, `setup-cargo-binstall` | Install a tool pinned in `dev-tools.json`                                                 |

@@ -176,7 +176,7 @@ fn release_stuck_mint_state(
 }
 
 // ---------------------------------------------------------------------------
-// Mint coordination (no `await` inside these closures)
+// Mint claim release
 // ---------------------------------------------------------------------------
 
 /// Releases the mint lock of a reserve and, when `idempotency_key` is still

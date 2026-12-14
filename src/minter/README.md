@@ -143,5 +143,5 @@ The `init.reserves.sh` script also validates uniqueness before making any `dfx` 
 
 ## Code structure
 
-What each file of `src/minter/src/` holds, and the direction its imports go:
-[`docs/ai/structure.md`](../../docs/ai/structure.md).
+What lives where in `src/minter/src/` (a taxonomy, not a list of every file),
+and the direction its imports go: [`docs/ai/structure.md`](../../docs/ai/structure.md).

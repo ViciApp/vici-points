@@ -54,9 +54,9 @@ the root.
 - One `State`, in one `thread_local!` `RefCell`, reached only with
   `STATE.with_borrow` / `with_borrow_mut`: `state.rs:45-48`.
 - **No `await` inside a borrow.** Read a snapshot (clone what the flow needs),
-  drop the borrow, await, then commit in a new borrow. The section header
-  `api/admin/api.rs:179` says it; `services/mint.rs` holds the snapshot
-  (`MintSnapshot`) and the commit (`commit_mint`) every mint uses.
+  drop the borrow, await, then commit in a new borrow. `services/mint.rs`
+  holds the snapshot (`MintSnapshot`, `services/mint.rs:13-14` says why it is
+  a copy) and the commit (`commit_mint`) every mint uses.
 
 ### Stable state
 
