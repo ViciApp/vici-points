@@ -16,7 +16,6 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Gameplay reserves (each needs a unique principal)
 export VXP_RESERVE_PRINCIPAL_FORECAST=""
 export VXP_RESERVE_PRINCIPAL_ONBOARDING=""
 export VXP_RESERVE_PRINCIPAL_STREAKS=""
