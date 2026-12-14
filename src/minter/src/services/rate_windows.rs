@@ -133,11 +133,8 @@ pub(crate) mod tests {
     #[test]
     fn rejects_increasing_rate_limits() {
         let limits = RateLimits {
-            max_amount_per_hour: Some(Nat::from(100_u64)),
             max_amount_per_day: Some(Nat::from(3000_u64)), // 3000/24 = 125 > 100
-            max_amount_per_week: None,
-            max_amount_per_month: None,
-            max_amount_per_year: None,
+            ..per_hour(100)
         };
         assert!(validate_rate_limits(&limits).is_err());
     }
@@ -157,11 +154,8 @@ pub(crate) mod tests {
     #[test]
     fn non_adjacent_windows_validated() {
         let limits = RateLimits {
-            max_amount_per_hour: Some(Nat::from(100_u64)),
-            max_amount_per_day: None,
-            max_amount_per_week: None,
-            max_amount_per_month: None,
             max_amount_per_year: Some(Nat::from(800_u64)), // 800/8760 ≈ 0.09 < 100
+            ..per_hour(100)
         };
         assert!(validate_rate_limits(&limits).is_ok());
     }
