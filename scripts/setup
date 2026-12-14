@@ -20,7 +20,9 @@ for tool in "${@}"; do
     sudo apt-get install -yy "${tool}"
     ;;
   "curl")
-    url="$(jq -re '.[env.tool].version as $version | .[env.tool].url | gsub("[$]{VERSION}"; $version)' dev-tools.json)"
+    version="$(field version)"
+    url="$(field url)"
+    url="${url//\$\{VERSION\}/$version}"
     mapfile -t pipe < <(jq -r '.[env.tool].pipe // "cat"' dev-tools.json)
     target="$HOME/.local/bin/$tool"
     mkdir -p "$(dirname "$target")"
