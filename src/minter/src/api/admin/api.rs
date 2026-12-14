@@ -1,4 +1,4 @@
-use candid::{Nat, Principal};
+use candid::Nat;
 use ic_cdk::{api::time, update};
 
 use super::{
@@ -12,10 +12,14 @@ use super::{
 use crate::{
     guards::{caller_is_controller, caller_is_not_anonymous},
     model::{
-        GlobalPolicy, IdempotencyEntry, IdempotencyRecord, MintEvent, MinterError, ReserveConfig,
+        GlobalPolicy, IdempotencyEntry, IdempotencyRecord, MinterError, ReserveConfig,
         ReserveRecord,
     },
-    services::{ledger, rate_limit, rebalance, reserve, reserve_config},
+    services::{
+        ledger,
+        mint::{self, MintSnapshot},
+        rate_limit, rebalance, reserve, reserve_config,
+    },
     state::STATE,
 };
 
@@ -137,23 +141,22 @@ fn release_stuck_mint_state_impl(
     reserve_id: u64,
     idempotency_key: Option<&str>,
 ) -> Result<(), MinterError> {
-    STATE.with_borrow_mut(|s| {
-        s.reserve_mint_inflight.remove(&reserve_id);
-        if let Some(k) = idempotency_key {
-            match s.idempotency.get(k) {
-                Some(rec) if pending_for(rec, reserve_id) => {
-                    s.idempotency.remove(k);
-                }
-                Some(IdempotencyRecord::Pending { .. }) => {
-                    return Err(MinterError::InvalidConfig {
-                        reason: String::from("idempotency key is pending for a different reserve"),
-                    });
-                }
-                Some(IdempotencyRecord::Completed(_)) | None => {}
-            }
-        }
-        Ok(())
-    })
+    release_mint_claim(reserve_id, idempotency_key);
+    // Whatever is still pending under the key belongs to another reserve.
+    let pending_elsewhere = idempotency_key.is_some_and(|k| {
+        STATE.with_borrow(|s| {
+            matches!(
+                s.idempotency.get(k),
+                Some(IdempotencyRecord::Pending { .. })
+            )
+        })
+    });
+    if pending_elsewhere {
+        return Err(MinterError::InvalidConfig {
+            reason: String::from("idempotency key is pending for a different reserve"),
+        });
+    }
+    Ok(())
 }
 
 /// Clears a stuck per-reserve mint lock and optionally removes a matching **pending**
@@ -176,7 +179,9 @@ fn release_stuck_mint_state(
 // Mint coordination (no `await` inside these closures)
 // ---------------------------------------------------------------------------
 
-fn rollback_manual_mint_begin(reserve_id: u64, idempotency_key: Option<&str>) {
+/// Releases the mint lock of a reserve and, when `idempotency_key` is still
+/// pending for that reserve, the key too.
+fn release_mint_claim(reserve_id: u64, idempotency_key: Option<&str>) {
     STATE.with_borrow_mut(|s| {
         s.reserve_mint_inflight.remove(&reserve_id);
         if let Some(k) = idempotency_key {
@@ -223,27 +228,21 @@ async fn rebalance_all_reserves() -> Vec<RebalanceReserveResult> {
 #[expect(clippy::large_enum_variant)] // `Started` is the hot path; boxing would add noise for an internal enum
 enum ManualTopupBegin {
     Cached(ManualTopupResponse),
-    Started {
-        ledger_id: Principal,
-        config: ReserveConfig,
-        lifetime_minted: Nat,
-        mint_events: Vec<MintEvent>,
-        policy: GlobalPolicy,
-    },
+    Started(MintSnapshot),
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "baseline, pinned in scripts/lint.fn-size.sh"
-)]
 fn validate_manual_topup_inputs(
     arg: &ManualTopupArg,
-    policy: &GlobalPolicy,
-    config: &ReserveConfig,
-    lifetime_minted: &Nat,
-    mint_events: &[MintEvent],
+    snapshot: &MintSnapshot,
     now_ns: u64,
 ) -> Result<(), MinterError> {
+    let MintSnapshot {
+        config,
+        lifetime_minted,
+        mint_events,
+        policy,
+        ..
+    } = snapshot;
     if !policy.minting_enabled {
         return Err(MinterError::MintingDisabled);
     }
@@ -310,14 +309,7 @@ async fn manual_topup_reserve_impl(
             }
         }
 
-        let record = s
-            .reserves
-            .get(&arg.reserve_id)
-            .ok_or(MinterError::ReserveNotFound { id: arg.reserve_id })?;
-
-        if !s.reserve_mint_inflight.insert(arg.reserve_id) {
-            return Err(MinterError::ReserveOperationInProgress { id: arg.reserve_id });
-        }
+        let snapshot = MintSnapshot::lock(s, arg.reserve_id)?;
 
         if let Some(k) = idempotency_key {
             s.idempotency.insert(
@@ -328,55 +320,34 @@ async fn manual_topup_reserve_impl(
             );
         }
 
-        Ok(ManualTopupBegin::Started {
-            ledger_id: s.ledger_id,
-            config: record.config.clone(),
-            lifetime_minted: record.lifetime_minted.clone(),
-            mint_events: record.mint_events.clone(),
-            policy: s.global_policy.clone(),
-        })
+        Ok(ManualTopupBegin::Started(snapshot))
     })?;
 
-    let (ledger_id, config, lifetime_minted, mint_events, policy) = match begin {
+    let snapshot = match begin {
         ManualTopupBegin::Cached(r) => return Ok(r),
-        ManualTopupBegin::Started {
-            ledger_id,
-            config,
-            lifetime_minted,
-            mint_events,
-            policy,
-        } => (ledger_id, config, lifetime_minted, mint_events, policy),
+        ManualTopupBegin::Started(snapshot) => snapshot,
     };
 
     let now = time();
-    validate_manual_topup_inputs(&arg, &policy, &config, &lifetime_minted, &mint_events, now)
-        .inspect_err(|_| rollback_manual_mint_begin(arg.reserve_id, idempotency_key))?;
+    validate_manual_topup_inputs(&arg, &snapshot, now)
+        .inspect_err(|_| release_mint_claim(arg.reserve_id, idempotency_key))?;
 
     let memo = match idempotency_key {
         Some(key) => format!("topup:{}:{key}", arg.reserve_id),
         None => format!("topup:{}", arg.reserve_id),
     };
 
-    let block_index = ledger::mint_to(ledger_id, &config.account, arg.amount.clone(), &memo)
-        .await
-        .inspect_err(|_| rollback_manual_mint_begin(arg.reserve_id, idempotency_key))?;
+    let block_index = ledger::mint_to(
+        snapshot.ledger_id,
+        &snapshot.config.account,
+        arg.amount.clone(),
+        &memo,
+    )
+    .await
+    .inspect_err(|_| release_mint_claim(arg.reserve_id, idempotency_key))?;
 
     STATE.with_borrow_mut(|s| -> Result<(), MinterError> {
-        s.reserve_mint_inflight.remove(&arg.reserve_id);
-        let record = s.reserves.get_mut(&arg.reserve_id).ok_or_else(|| {
-            MinterError::InternalInvariantViolated {
-                reason: String::from(
-                    "reserve missing after successful ledger mint; call release_stuck_mint_state if needed",
-                ),
-            }
-        })?;
-        record.lifetime_minted += arg.amount.clone();
-        record.mint_events.push(MintEvent {
-            timestamp_ns: now,
-            amount: arg.amount.clone(),
-        });
-        rate_limit::prune_old_events(&mut record.mint_events, now);
-
+        mint::commit_mint(s, arg.reserve_id, &arg.amount, now)?;
         if let Some(k) = idempotency_key {
             s.idempotency.insert(
                 String::from(k),
@@ -423,19 +394,13 @@ async fn manual_topup_reserve(arg: ManualTopupArg) -> ManualTopupReserveResult {
 /// Computes what a rebalance would do for a single reserve **without**
 /// actually minting.
 async fn preview_rebalance_reserve_impl(id: u64) -> Result<PreviewRebalanceResponse, MinterError> {
-    let (ledger_id, config, lifetime_minted, mint_events, policy) = STATE.with_borrow(|s| {
-        let record = s
-            .reserves
-            .get(&id)
-            .ok_or(MinterError::ReserveNotFound { id })?;
-        Ok::<_, MinterError>((
-            s.ledger_id,
-            record.config.clone(),
-            record.lifetime_minted.clone(),
-            record.mint_events.clone(),
-            s.global_policy.clone(),
-        ))
-    })?;
+    let MintSnapshot {
+        ledger_id,
+        config,
+        lifetime_minted,
+        mint_events,
+        policy,
+    } = STATE.with_borrow(|s| MintSnapshot::read(s, id))?;
 
     let balance = ledger::get_balance(ledger_id, &config.account).await?;
     let computed = reserve::compute_rebalance(&config, &balance, &lifetime_minted, &policy)?;
@@ -481,7 +446,7 @@ async fn preview_rebalance_all_reserves() -> Vec<PreviewRebalanceReserveResult> 
 mod tests {
     use candid::Nat;
 
-    use super::{remove_reserve_impl, update_reserve_impl};
+    use super::{release_stuck_mint_state_impl, remove_reserve_impl, update_reserve_impl};
     use crate::{
         api::admin::params::tests::no_changes,
         model::{IdempotencyRecord, MintEvent, MinterError, ReserveRecord},
@@ -547,5 +512,39 @@ mod tests {
             Err(MinterError::ReserveOperationInProgress { id: 0 })
         ));
         assert_eq!(stored().lifetime_minted, Nat::from(300_u64));
+    }
+
+    #[test]
+    fn release_stuck_drops_the_lock_and_its_own_pending_key() {
+        store_reserve();
+        let pending = IdempotencyRecord::Pending { reserve_id: 0 };
+        STATE.with_borrow_mut(|s| {
+            s.reserve_mint_inflight.insert(0);
+            s.idempotency.insert(String::from("k"), pending);
+        });
+        release_stuck_mint_state_impl(0, Some("k")).unwrap();
+        STATE.with_borrow(|s| {
+            assert!(s.reserve_mint_inflight.is_empty());
+            assert!(s.idempotency.is_empty());
+        });
+    }
+
+    #[test]
+    fn release_stuck_keeps_a_key_pending_for_another_reserve() {
+        store_reserve();
+        let pending = IdempotencyRecord::Pending { reserve_id: 1 };
+        STATE.with_borrow_mut(|s| {
+            s.reserve_mint_inflight.insert(0);
+            s.idempotency.insert(String::from("k"), pending);
+        });
+        assert!(matches!(
+            release_stuck_mint_state_impl(0, Some("k")),
+            Err(MinterError::InvalidConfig { reason })
+                if reason == "idempotency key is pending for a different reserve"
+        ));
+        STATE.with_borrow(|s| {
+            assert!(s.reserve_mint_inflight.is_empty());
+            assert!(s.idempotency.contains_key("k"));
+        });
     }
 }
