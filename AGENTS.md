@@ -58,7 +58,8 @@ Every change follows the code standard in
    pure modules of `services/` (marked _pure rules_ in
    [the taxonomy](./docs/ai/structure.md#folder-taxonomy)) and take plain
    values: no `STATE`, no `time()`, no ledger calls. That is what the unit
-   tests cover.
+   tests cover. The one check kept outside them is `mint::check_manual_topup`,
+   next to the `MintSnapshot` it reads; it is pure too.
 2. **Never hold a `STATE` borrow across an `await`.** Read a snapshot, release,
    call the ledger, then commit in a new borrow.
 3. **Every mint takes the per-reserve lock** (`reserve_mint_inflight`) and
