@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     api::from_result,
-    model::{MinterError, RebalanceAction, RebalanceResponse, ReserveConfig},
+    model::{MinterError, PreviewRebalanceResponse, RebalanceResponse, ReserveConfig},
 };
 
 // ---------------------------------------------------------------------------
@@ -19,27 +19,6 @@ pub struct ManualTopupResponse {
     pub minted_amount: Nat,
     /// Block index on the ledger where the mint was recorded.
     pub ledger_block_index: Nat,
-}
-
-/// Preview of what a rebalance *would* do without actually minting.
-#[derive(CandidType, Serialize, Deserialize, Clone, Debug)]
-pub struct PreviewRebalanceResponse {
-    /// The reserve being previewed.
-    pub reserve_id: u64,
-    /// The action that would be taken.
-    pub action: RebalanceAction,
-    /// Current balance of the reserve's account on the ledger.
-    pub current_balance: Nat,
-    /// The configured target balance.
-    pub target_balance: Nat,
-    /// Shortfall relative to `target_balance` (cyclical rebalancing need).
-    pub cyclical_deficit: Nat,
-    /// Shortfall relative to `lifetime_received_minimum`.
-    pub lifetime_deficit: Nat,
-    /// Amount that would actually be minted (after all caps and rate limits).
-    pub would_mint: Nat,
-    /// Remaining rate-limit budget; `None` if no rate limits are configured.
-    pub rate_limit_budget: Option<Nat>,
 }
 
 // ---------------------------------------------------------------------------

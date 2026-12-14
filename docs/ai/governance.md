@@ -70,7 +70,7 @@ A PR that changes one of these updates the matching page in the same PR.
 | ------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | New shared function, constant, type or script    | [`reusability.md`](./reusability.md)                                                   |
 | New pattern, or an anti-pattern removed or found | [`patterns.md`](./patterns.md)                                                         |
-| New file, module or dependency direction         | [`structure.md`](./structure.md) and the code tree in `src/minter/README.md`           |
+| New file, module or dependency direction         | [`structure.md`](./structure.md)                                                       |
 | New or changed endpoint                          | `src/minter/README.md` API reference, and `minter.did` via `npm run did`               |
 | New or changed reserve concept, cap or policy    | `src/minter/README.md` concepts; `TOKENOMICS.md` if the economics change               |
 | New test location, helper or command             | [`testing.md`](./testing.md)                                                           |
