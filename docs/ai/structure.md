@@ -17,7 +17,7 @@ dev-tools.json             pinned CLI tools, read by scripts/setup
 package.json               npm scripts (the command surface) and prettier
 src/minter/
   minter.did               generated Candid interface
-  README.md                minter concepts, API reference, code tree
+  README.md                minter concepts, API reference
   src/
     lib.rs                 init, pre_upgrade, post_upgrade, export_candid!
     guards.rs              caller_is_controller, caller_is_not_anonymous
@@ -35,7 +35,7 @@ src/minter/
       rate_windows.rs      pure rules: the rate-limit windows and their validation (+ unit tests)
       rate_limit.rs        pure rules: mint events against the windows: budget, check, prune (+ unit tests)
       mint.rs              the steps of a mint: MintSnapshot (lock and snapshot), check_manual_topup, commit_mint (+ unit tests)
-      rebalance.rs         rebalance_one / rebalance_all: lock, ledger, commit
+      rebalance.rs         rebalance_one / rebalance_all: lock, ledger, commit; preview_one / preview_all
       ledger.rs            ICRC-1 client: get_balance, mint_to
       timer.rs             the hourly rebalance timer
 scripts/                   one script per job; see reusability.md

@@ -2,7 +2,7 @@ use candid::Nat;
 use ic_cdk::api::time;
 
 use crate::{
-    model::{MinterError, RebalanceAction, RebalanceResponse},
+    model::{MinterError, PreviewRebalanceResponse, RebalanceAction, RebalanceResponse},
     services::{
         ledger,
         mint::{self, release_mint_lock, MintSnapshot},
@@ -38,17 +38,13 @@ pub(crate) async fn rebalance_one(id: u64) -> Result<RebalanceResponse, MinterEr
     }
 
     let now = time();
-    let mut mint_amount = computed.mint_amount;
-    if let Some(budget) =
-        rate_limit::available_mint_budget(config.rate_limits.as_ref(), &mint_events, now)
-    {
-        if budget == 0_u64 {
-            release_mint_lock(id);
-            let reason = String::from("Rate limit budget exhausted");
-            return Ok(not_minted(id, RebalanceAction::Skipped { reason }, balance));
-        }
-        mint_amount = mint_amount.min(budget);
+    let budget = rate_limit::available_mint_budget(config.rate_limits.as_ref(), &mint_events, now);
+    if budget.as_ref().is_some_and(|b| *b == 0_u64) {
+        release_mint_lock(id);
+        let reason = String::from("Rate limit budget exhausted");
+        return Ok(not_minted(id, RebalanceAction::Skipped { reason }, balance));
     }
+    let mint_amount = rate_limit::cap_to_budget(computed.mint_amount, budget);
 
     let memo = format!("rebalance:{id}");
     let block_index = ledger::mint_to(ledger_id, &config.account, mint_amount.clone(), &memo)
@@ -83,10 +79,49 @@ fn not_minted(id: u64, action: RebalanceAction, balance: Nat) -> RebalanceRespon
 /// Individual failures do not prevent remaining reserves from being
 /// processed.
 pub(crate) async fn rebalance_all() -> Vec<Result<RebalanceResponse, MinterError>> {
+    for_each_reserve(rebalance_one).await
+}
+
+/// Computes what a rebalance would do for a single reserve, without taking
+/// its lock or minting.
+pub(crate) async fn preview_one(id: u64) -> Result<PreviewRebalanceResponse, MinterError> {
+    let MintSnapshot {
+        ledger_id,
+        config,
+        lifetime_minted,
+        mint_events,
+        policy,
+    } = STATE.with_borrow(|s| MintSnapshot::read(s, id))?;
+
+    let balance = ledger::get_balance(ledger_id, &config.account).await?;
+    let computed = reserve::compute_rebalance(&config, &balance, &lifetime_minted, &policy)?;
+    let now = time();
+    let budget = rate_limit::available_mint_budget(config.rate_limits.as_ref(), &mint_events, now);
+
+    Ok(PreviewRebalanceResponse {
+        reserve_id: id,
+        action: computed.action,
+        current_balance: balance,
+        target_balance: config.target_balance,
+        cyclical_deficit: computed.cyclical_deficit,
+        lifetime_deficit: computed.lifetime_deficit,
+        would_mint: rate_limit::cap_to_budget(computed.mint_amount, budget.clone()),
+        rate_limit_budget: budget,
+    })
+}
+
+/// Previews the rebalance of every registered reserve.
+pub(crate) async fn preview_all() -> Vec<Result<PreviewRebalanceResponse, MinterError>> {
+    for_each_reserve(preview_one).await
+}
+
+/// Runs `f` on every registered reserve, one after the other, so a reserve's
+/// failure does not stop the rest.
+async fn for_each_reserve<T>(f: impl AsyncFn(u64) -> T) -> Vec<T> {
     let ids: Vec<u64> = STATE.with_borrow(|s| s.reserves.keys().copied().collect());
     let mut results = Vec::with_capacity(ids.len());
     for id in ids {
-        results.push(rebalance_one(id).await);
+        results.push(f(id).await);
     }
     results
 }

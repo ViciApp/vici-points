@@ -46,8 +46,8 @@ distribution's, installed with apt.
 ## 3. Layout
 
 The minter's code is under `src/minter/src/`, the scripts under `scripts/`.
-Every folder and file, what lives in each and the dependency direction:
-[`docs/ai/structure.md`](./docs/ai/structure.md).
+What lives where (a taxonomy, not a list of every file) and the dependency
+direction: [`docs/ai/structure.md`](./docs/ai/structure.md).
 
 ## 4. The standard
 

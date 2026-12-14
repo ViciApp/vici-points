@@ -5,8 +5,8 @@ use super::{
     params::{ManualTopupArg, ReleaseStuckMintArg, UpdateReserveArg},
     results::{
         AddReserveResult, ManualTopupReserveResult, ManualTopupResponse,
-        PreviewRebalanceReserveResult, PreviewRebalanceResponse, RebalanceReserveResult,
-        ReleaseStuckMintResult, RemoveReserveResult, SetGlobalPolicyResult, UpdateReserveResult,
+        PreviewRebalanceReserveResult, RebalanceReserveResult, ReleaseStuckMintResult,
+        RemoveReserveResult, SetGlobalPolicyResult, UpdateReserveResult,
     },
 };
 use crate::{
@@ -18,7 +18,7 @@ use crate::{
     services::{
         ledger,
         mint::{self, MintSnapshot},
-        rate_limit, rebalance, reserve, reserve_config,
+        rebalance, reserve_config,
     },
     state::STATE,
 };
@@ -343,55 +343,20 @@ async fn manual_topup_reserve(arg: ManualTopupArg) -> ManualTopupReserveResult {
 // Preview (update because they query the ledger)
 // ---------------------------------------------------------------------------
 
-/// Computes what a rebalance would do for a single reserve **without**
-/// actually minting.
-async fn preview_rebalance_reserve_impl(id: u64) -> Result<PreviewRebalanceResponse, MinterError> {
-    let MintSnapshot {
-        ledger_id,
-        config,
-        lifetime_minted,
-        mint_events,
-        policy,
-    } = STATE.with_borrow(|s| MintSnapshot::read(s, id))?;
-
-    let balance = ledger::get_balance(ledger_id, &config.account).await?;
-    let computed = reserve::compute_rebalance(&config, &balance, &lifetime_minted, &policy)?;
-
-    let now = time();
-    let budget = rate_limit::available_mint_budget(config.rate_limits.as_ref(), &mint_events, now);
-
-    let would_mint = match &budget {
-        Some(b) => computed.mint_amount.min(b.clone()),
-        None => computed.mint_amount,
-    };
-
-    Ok(PreviewRebalanceResponse {
-        reserve_id: id,
-        action: computed.action,
-        current_balance: balance,
-        target_balance: config.target_balance,
-        cyclical_deficit: computed.cyclical_deficit,
-        lifetime_deficit: computed.lifetime_deficit,
-        would_mint,
-        rate_limit_budget: budget,
-    })
-}
-
 /// Previews the rebalance outcome for a single reserve.
 #[update(guard = "caller_is_not_anonymous")]
 async fn preview_rebalance_reserve(id: u64) -> PreviewRebalanceReserveResult {
-    preview_rebalance_reserve_impl(id).await.into()
+    rebalance::preview_one(id).await.into()
 }
 
 /// Previews the rebalance outcome for every registered reserve.
 #[update(guard = "caller_is_not_anonymous")]
 async fn preview_rebalance_all_reserves() -> Vec<PreviewRebalanceReserveResult> {
-    let ids: Vec<u64> = STATE.with_borrow(|s| s.reserves.keys().copied().collect());
-    let mut results = Vec::with_capacity(ids.len());
-    for id in ids {
-        results.push(preview_rebalance_reserve_impl(id).await.into());
-    }
-    results
+    rebalance::preview_all()
+        .await
+        .into_iter()
+        .map(Into::into)
+        .collect()
 }
 
 #[cfg(test)]

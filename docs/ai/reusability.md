@@ -41,6 +41,7 @@ that adds a shared piece adds its row. Paths are relative to
 | `rate_windows::NANOS_PER_HOUR`            | The unit window lengths are counted in                                    |
 | `rate_windows::validate_rate_limits`      | Larger windows must be strictly more restrictive                          |
 | `rate_limit::available_mint_budget`       | Minimum remaining budget across configured windows, `None` without limits |
+| `rate_limit::cap_to_budget`               | Lowers an amount to the rate-limit budget, if there is one                |
 | `rate_limit::check_rate_limits`           | Hard error if minting an amount would breach a window                     |
 | `rate_limit::prune_old_events`            | Drops `MintEvent`s older than the largest window (one year)               |
 
@@ -50,6 +51,8 @@ that adds a shared piece adds its row. Paths are relative to
 | ------------------------------ | --------------------------------------------------------------------------------------------- |
 | `rebalance::rebalance_one`     | Lock, read balance, compute, rate-cap, mint, commit for one reserve                           |
 | `rebalance::rebalance_all`     | `rebalance_one` for every reserve, sequentially, failures isolated                            |
+| `rebalance::preview_one`       | What `rebalance_one` would do, without the lock or the mint                                   |
+| `rebalance::preview_all`       | `preview_one` for every reserve, the same way as `rebalance_all`                              |
 | `mint::MintSnapshot`           | What a mint copies from state before the ledger call; `lock` takes the reserve's mint lock    |
 | `mint::check_manual_topup`     | Whether a manual top-up may mint: flags, per-operation and lifetime caps, rate limits         |
 | `mint::release_mint_lock`      | Releases a reserve's mint lock on an exit without a mint                                      |
@@ -77,12 +80,13 @@ idempotency record a top-up in flight for this reserve) and `release_mint_claim`
 | `MinterError`                           | Every error a caller can receive                                        |
 | `RebalanceAction`                       | `Minted`, `AlreadyFunded`, `Skipped { reason }`                         |
 | `RebalanceResponse`                     | Result of one rebalance, shared by api and services                     |
+| `PreviewRebalanceResponse`              | Result of one rebalance preview, shared by api and services             |
 | `ComputedRebalance`                     | Internal output of `compute_rebalance` (not in Candid)                  |
 
 Endpoint-only types: `UpdateReserveArg` (merged into a config with
 `apply_to`), `ReleaseStuckMintArg`, `ManualTopupArg`
-(`api/admin/params.rs`); `ManualTopupResponse`,
-`PreviewRebalanceResponse` and the `*Result` enums (`api/admin/results.rs`);
+(`api/admin/params.rs`); `ManualTopupResponse` and the `*Result` enums
+(`api/admin/results.rs`);
 `ReserveInfo` (built from a stored record with `ReserveInfo::new`),
 `GetReserveResult` (`api/query/results.rs`).
 

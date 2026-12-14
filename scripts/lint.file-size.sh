@@ -25,7 +25,7 @@ MAX_LINES=400
 # Baseline: "path cap", one per line. Only lower these numbers.
 BASELINE="
 src/minter/src/services/reserve.rs 450
-src/minter/src/api/admin/api.rs 550
+src/minter/src/api/admin/api.rs 500
 "
 
 cap_for() {

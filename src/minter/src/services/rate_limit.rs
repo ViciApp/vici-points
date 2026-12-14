@@ -41,6 +41,14 @@ pub(crate) fn available_mint_budget(
         .min()
 }
 
+/// Lowers `amount` to the rate-limit `budget`, if there is one.
+pub(crate) fn cap_to_budget(amount: Nat, budget: Option<Nat>) -> Nat {
+    match budget {
+        Some(budget) => amount.min(budget),
+        None => amount,
+    }
+}
+
 /// Hard check used by manual top-ups: returns an error if minting `amount`
 /// would exceed any configured rate-limit window.
 ///
@@ -87,7 +95,7 @@ pub(crate) fn prune_old_events(events: &mut Vec<MintEvent>, now_ns: u64) {
 mod tests {
     use candid::Nat;
 
-    use super::{available_mint_budget, check_rate_limits, prune_old_events};
+    use super::{available_mint_budget, cap_to_budget, check_rate_limits, prune_old_events};
     use crate::{
         model::{MintEvent, MinterError, RateLimits},
         services::rate_windows::NANOS_PER_HOUR,
@@ -95,6 +103,31 @@ mod tests {
 
     const NANOS_PER_DAY: u64 = 86_400_000_000_000;
     const NANOS_PER_WEEK: u64 = 604_800_000_000_000;
+
+    // -- cap_to_budget -------------------------------------------------------
+
+    #[test]
+    fn cap_without_a_budget_keeps_the_amount() {
+        assert_eq!(cap_to_budget(Nat::from(500_u64), None), Nat::from(500_u64));
+    }
+
+    #[test]
+    fn cap_lowers_the_amount_to_the_budget() {
+        let budget = Some(Nat::from(200_u64));
+        assert_eq!(
+            cap_to_budget(Nat::from(500_u64), budget),
+            Nat::from(200_u64)
+        );
+    }
+
+    #[test]
+    fn cap_keeps_an_amount_under_the_budget() {
+        let budget = Some(Nat::from(800_u64));
+        assert_eq!(
+            cap_to_budget(Nat::from(500_u64), budget),
+            Nat::from(500_u64)
+        );
+    }
 
     // -- available_mint_budget -----------------------------------------------
 
