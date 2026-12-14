@@ -143,22 +143,5 @@ The `init.reserves.sh` script also validates uniqueness before making any `dfx` 
 
 ## Code structure
 
-```
-src/minter/src/
-  lib.rs             Canister lifecycle (init, pre/post upgrade, timer start), Candid export
-  model.rs           All data types (Candid API types + internal types)
-  state.rs           State, thread-local storage, stable memory persistence
-  guards.rs          Access control guards (caller_is_controller, caller_is_not_anonymous)
-  api/
-    admin/           Update methods (reserve CRUD, rebalance, manual topup, preview)
-    query/           Query methods (list/get reserves, policy, ledger id)
-  services/
-    ledger.rs        ICRC-1 ledger client (balance queries, mint transfers)
-    mint.rs          Steps of a mint (lock and snapshot, top-up check, commit)
-    rebalance.rs     Core rebalance execution (single + all reserves)
-    rate_limit.rs    Pure business logic (rate-limit budget, checks, event pruning)
-    rate_windows.rs  Pure business logic (the rate-limit windows and their validation)
-    reserve.rs       Pure business logic (rebalance computation and its caps)
-    reserve_config.rs Pure business logic (reserve config validation)
-    timer.rs         Recurring auto-rebalance timer (1-hour interval)
-```
+What each file of `src/minter/src/` holds, and the direction its imports go:
+[`docs/ai/structure.md`](../../docs/ai/structure.md).

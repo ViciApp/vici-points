@@ -17,7 +17,7 @@ dev-tools.json             pinned CLI tools, read by scripts/setup
 package.json               npm scripts (the command surface) and prettier
 src/minter/
   minter.did               generated Candid interface
-  README.md                minter concepts, API reference, code tree
+  README.md                minter concepts, API reference
   src/
     lib.rs                 init, pre_upgrade, post_upgrade, export_candid!
     guards.rs              caller_is_controller, caller_is_not_anonymous
