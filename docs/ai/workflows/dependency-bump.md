@@ -34,8 +34,5 @@ the same PR (they are the bump's purpose), never relax `[workspace.lints]`.
 
 ## Gates
 
-```bash
-cargo build --locked --target wasm32-unknown-unknown --release -p minter
-cargo test --locked -p minter
-npm run lint
-```
+The commands in [`AGENTS.md`](../../../AGENTS.md#2-commands). A crate bump changes
+`Cargo.lock`, so `npm run build` is one of them.
