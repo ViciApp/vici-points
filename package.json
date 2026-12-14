@@ -11,9 +11,9 @@
 		"did": "./scripts/did.sh && npm run format && npm run lint",
 		"deploy": "dfx deploy --network local --upgrade-unchanged",
 		"deploy:prod": "dfx deploy --ic --upgrade-unchanged",
-		"reinstall:minter:prod": "DFX_NETWORK=ic ./scripts/build.minter.args.sh init && args=\"$(jq -re .canisters.minter.init_arg_file dfx.json)\" && dfx canister install minter --mode reinstall --ic --argument-file \"$args\" --upgrade-unchanged",
-		"reinstall:ledger:prod": "DFX_NETWORK=ic ./scripts/build.ledger.args.sh init && args=\"$(jq -re .canisters.ledger.init_arg_file dfx.json)\" && dfx canister install ledger --mode reinstall --ic --argument-file \"$args\" --upgrade-unchanged",
-		"reinstall:index:prod": "DFX_NETWORK=ic ./scripts/build.index.args.sh init && args=\"$(jq -re .canisters.index.init_arg_file dfx.json)\" && dfx canister install index --mode reinstall --ic --argument-file \"$args\" --upgrade-unchanged"
+		"reinstall:minter:prod": "./scripts/reinstall.prod.sh minter",
+		"reinstall:ledger:prod": "./scripts/reinstall.prod.sh ledger",
+		"reinstall:index:prod": "./scripts/reinstall.prod.sh index"
 	},
 	"devDependencies": {
 		"@icp-sdk/bindgen": "^0.4.1",
