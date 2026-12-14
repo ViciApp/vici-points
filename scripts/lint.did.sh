@@ -16,10 +16,7 @@ print_help() {
 
 # Only the candid files this repo writes: the ledger and index ones are URLs to
 # DFINITY's release, which git grep cannot read.
-CANDID_FILES=()
-while IFS= read -r candid; do
-  [[ -n "$candid" ]] && CANDID_FILES+=("$candid")
-done < <(jq -r '.canisters[].candid // empty | select(startswith("http") | not)' dfx.json)
+mapfile -t CANDID_FILES < <(jq -r '.canisters[].candid // empty | select(. != "" and (startswith("http") | not))' dfx.json)
 
 ((${#CANDID_FILES[@]})) || {
   echo "ERROR: No candid files found in dfx.json (.canisters[].candid)."
