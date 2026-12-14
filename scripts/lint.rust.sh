@@ -3,8 +3,6 @@ set -euo pipefail
 
 FIX_ARGS=()
 
-CLIPPY_RUSTFLAGS=(-W deprecated)
-
 # On native targets, ic_cdk print macros expand to their std:: equivalents
 # (the wasm32 run below already enforces disallowed_macros on production code).
 DISALLOWED_MACROS_ALLOW=(-- -A clippy::disallowed_macros)
@@ -42,7 +40,7 @@ done < <(jq -r '.canisters | keys[]' dfx.json)
 clippy() {
   local manifest_path="$1"
   shift
-  RUSTFLAGS="${CLIPPY_RUSTFLAGS[*]}" cargo clippy ${FIX_ARGS[@]+"${FIX_ARGS[@]}"} \
+  cargo clippy ${FIX_ARGS[@]+"${FIX_ARGS[@]}"} \
     --manifest-path "$manifest_path" \
     --locked \
     --all-features \
