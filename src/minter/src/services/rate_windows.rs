@@ -89,10 +89,6 @@ pub(crate) fn validate_rate_limits(limits: &RateLimits) -> Result<(), MinterErro
     Ok(())
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 #[cfg(test)]
 pub(crate) mod tests {
     use candid::Nat;

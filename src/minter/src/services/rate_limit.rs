@@ -87,10 +87,6 @@ pub(crate) fn prune_old_events(events: &mut Vec<MintEvent>, now_ns: u64) {
     events.retain(|e| e.timestamp_ns >= cutoff);
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 #[cfg(test)]
 mod tests {
     use candid::Nat;

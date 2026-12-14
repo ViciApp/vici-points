@@ -70,10 +70,6 @@ pub(crate) fn validate_reserve_update(
     validate_reserve_config(updated)
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 #[cfg(test)]
 mod tests {
     use candid::Nat;
