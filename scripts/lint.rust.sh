@@ -38,30 +38,24 @@ done < <(jq -r '.canisters | keys[]' dfx.json)
   exit 1
 }
 
+# The runs below share every flag but what they check.
+clippy() {
+  local manifest_path="$1"
+  shift
+  RUSTFLAGS="${CLIPPY_RUSTFLAGS[*]}" cargo clippy ${FIX_ARGS[@]+"${FIX_ARGS[@]}"} \
+    --manifest-path "$manifest_path" \
+    --locked \
+    --all-features \
+    "$@"
+}
+
 for canister in "${CANISTERS[@]}"; do
   manifest_path="src/$canister/Cargo.toml"
 
   # Skip non-Rust canisters (or different layouts)
   [[ -f "$manifest_path" ]] || continue
 
-  RUSTFLAGS="${CLIPPY_RUSTFLAGS[*]}" cargo clippy ${FIX_ARGS[@]+"${FIX_ARGS[@]}"} \
-    --manifest-path "$manifest_path" \
-    --locked \
-    --target wasm32-unknown-unknown \
-    --all-features
-
-  RUSTFLAGS="${CLIPPY_RUSTFLAGS[*]}" cargo clippy ${FIX_ARGS[@]+"${FIX_ARGS[@]}"} \
-    --manifest-path "$manifest_path" \
-    --locked \
-    --all-features \
-    --tests \
-    "${DISALLOWED_MACROS_ALLOW[@]}"
-
-  RUSTFLAGS="${CLIPPY_RUSTFLAGS[*]}" cargo clippy ${FIX_ARGS[@]+"${FIX_ARGS[@]}"} \
-    --manifest-path "$manifest_path" \
-    --locked \
-    --all-features \
-    --examples \
-    --benches \
-    "${DISALLOWED_MACROS_ALLOW[@]}"
+  clippy "$manifest_path" --target wasm32-unknown-unknown
+  clippy "$manifest_path" --tests "${DISALLOWED_MACROS_ALLOW[@]}"
+  clippy "$manifest_path" --examples --benches "${DISALLOWED_MACROS_ALLOW[@]}"
 done
