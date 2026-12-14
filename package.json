@@ -8,7 +8,7 @@
 		"lint:rust": "./scripts/lint.rust.sh --fix",
 		"quality": "npm run format && npm run lint",
 		"quality:rust": "npm run format:rust && npm run lint:rust",
-		"did": "./scripts/did.sh && npm run format && npm run lint",
+		"did": "./scripts/did.sh && npm run quality",
 		"deploy": "dfx deploy --network local --upgrade-unchanged",
 		"deploy:prod": "dfx deploy --ic --upgrade-unchanged",
 		"reinstall:minter:prod": "./scripts/reinstall.prod.sh minter",
