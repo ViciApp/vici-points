@@ -46,18 +46,18 @@ scripts/                   one script per job; see reusability.md
 
 ## Where new code goes
 
-| New thing                                              | Goes in                                                                                                                                           |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A rule or computation on plain values                  | the pure module that owns it (`services/reserve.rs`, `reserve_config.rs`, `rate_windows.rs`, `rate_limit.rs`), with unit tests in its `mod tests` |
-| A flow that reads state, calls the ledger, commits     | `services/` (one file per flow, like `rebalance.rs`)                                                                                              |
-| A call to another canister                             | a client function in `services/` (`ledger.rs` for the ledger)                                                                                     |
-| A controller-only method                               | `api/admin/api.rs`, arguments in `params.rs`, result in `results.rs`                                                                              |
-| A read-only method                                     | `api/query/api.rs` and `results.rs`                                                                                                               |
-| A type stored in `State` or shared by api and services | `model.rs`                                                                                                                                        |
-| A type only one endpoint returns                       | that area's `results.rs`                                                                                                                          |
-| A new caller check                                     | `guards.rs`                                                                                                                                       |
-| A periodic job                                         | `services/timer.rs`, armed from `init` and `post_upgrade`                                                                                         |
-| A build, lint or deploy step                           | a new `scripts/<verb>.<object>.sh`, wired from `package.json` or `scripts/lint.sh`                                                                |
+| New thing                                              | Goes in                                                                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| A rule or computation on plain values                  | the pure module that owns it (marked _pure rules_ in the taxonomy above), with unit tests in its `mod tests` |
+| A flow that reads state, calls the ledger, commits     | `services/` (one file per flow, like `rebalance.rs`)                                                         |
+| A call to another canister                             | a client function in `services/` (`ledger.rs` for the ledger)                                                |
+| A controller-only method                               | `api/admin/api.rs`, arguments in `params.rs`, result in `results.rs`                                         |
+| A read-only method                                     | `api/query/api.rs` and `results.rs`                                                                          |
+| A type stored in `State` or shared by api and services | `model.rs`                                                                                                   |
+| A type only one endpoint returns                       | that area's `results.rs`                                                                                     |
+| A new caller check                                     | `guards.rs`                                                                                                  |
+| A periodic job                                         | `services/timer.rs`, armed from `init` and `post_upgrade`                                                    |
+| A build, lint or deploy step                           | a new `scripts/<verb>.<object>.sh`, wired from `package.json` or `scripts/lint.sh`                           |
 
 A new module, a new crate in the workspace or a new canister in `dfx.json` is
 an ask first (rule 7, respect the structure).
@@ -76,10 +76,9 @@ services/ledger.rs                 -> model only (+ ic_cdk call)
 
 - `api/**` may use `services`, `state`, `guards`, `model`; `services` never
   import from `api`.
-- The pure modules (`services/reserve.rs`, `reserve_config.rs`,
-  `rate_windows.rs`, `rate_limit.rs`) import only `model`, each other and
-  `candid::Nat`: no `STATE`, no
-  `time()`, no `ic_cdk`.
+- The pure modules (marked _pure rules_ in the taxonomy) import only
+  `model`, each other and `candid::Nat`: no `STATE`, no `time()`, no
+  `ic_cdk`.
 - `model.rs` imports nothing from the crate.
 - `api/admin/params.rs` re-exports `AddReserveArg` from `model` so the
   endpoint signatures read from one place.
