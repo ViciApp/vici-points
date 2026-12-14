@@ -107,8 +107,9 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
   (`validate_rate_limits`), `services/rate_limit.rs:28`
   (`available_mint_budget`), `services/reserve.rs:19`
   (`compute_rebalance`). `now_ns` is a parameter, never `time()` inside.
-- A rebalance that mints nothing is built by `skipped`, with its reason and
-  the deficits found so far (`services/reserve.rs:125`).
+- A rebalance a check stops is built by `skipped`, with its reason and the
+  deficits found so far (`services/reserve.rs:125`); one with no deficit is
+  `AlreadyFunded`.
 - Amounts are `candid::Nat` end to end, and a bounded difference goes
   through `shortfall` (`services/reserve.rs:76`), which compares before it
   subtracts, so it never underflows: the deficits, the room under each cap

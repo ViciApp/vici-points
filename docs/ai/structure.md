@@ -67,6 +67,7 @@ an ask first (rule 7, respect the structure).
 ```
 lib.rs -> api/* -> services/* -> model, state
                 \-> guards
+lib.rs -> services/timer.rs, model, state   (lifecycle hooks)
 services/reserve.rs                -> model (pure)
 services/reserve_config.rs         -> rate_windows.rs, model (pure)
 services/rate_limit.rs             -> rate_windows.rs, reserve.rs (shortfall), model (pure)
