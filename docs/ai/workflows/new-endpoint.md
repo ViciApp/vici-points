@@ -4,13 +4,13 @@ For a new Candid method on the minter, or a change to the arguments or result
 of an existing one. Removing or renaming a method, field or `MinterError`
 variant is an ask first: vici-app and vici-maker call the minter.
 
-1. **Pick the area.** Writes and anything that mints go in
-   `src/minter/src/api/admin/`; reads in `api/query/`. A read that calls the
-   ledger is still an `#[update]` (like the previews).
+1. **Pick the area.** Writes, anything that mints and any read that calls the
+   ledger (an `#[update]`, like the previews) go in `src/minter/src/api/admin/`;
+   other reads in `api/query/`.
 2. **Types.** The argument goes in that area's `params.rs`, unless it is a
    domain type already in `model.rs` (check
    [reusability.md](../reusability.md)). The success payload goes in
-   `results.rs`.
+   `results.rs`, or in `model.rs` when a flow in `services/` builds it.
 3. **Result enum, if it can fail.** Add
    `<Method>Result { Ok(T), Err(MinterError) }` followed by
    `from_result!(<Method>Result, T);`, next to the others in `results.rs`,
@@ -23,8 +23,8 @@ variant is an ask first: vici-app and vici-maker call the minter.
    [the taxonomy](../structure.md#folder-taxonomy)) with unit tests.
 5. **Endpoint.** A thin `#[update(guard = "caller_is_controller")]` or
    `#[query(guard = "caller_is_not_anonymous")]` function with a `///` doc
-   comment that returns `<method>_impl(arg).into()`, or
-   `<method>_impl(arg).await.into()` for an `async fn` that calls the ledger
+   comment that returns `<method>_impl(arg).into()`, or the flow's
+   `<flow>(arg).await.into()` for an async flow in `services/`
    (`rebalance_reserve`, `api/admin/api.rs:207-209`).
 6. **Errors.** Reuse a `MinterError` variant if one fits; a new variant goes
    at the end of the enum, with a doc comment.

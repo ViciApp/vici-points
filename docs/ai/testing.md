@@ -31,9 +31,10 @@ Copy the style of `services/reserve.rs`:
   from `services::rate_windows::tests`, `sample_record` (a reserve with one
   mint of 300) from `services::mint::tests` and `no_changes` from
   `api::admin::params::tests` rather than writing a second one.
-- Time is a parameter: pass `now_ns` built from the window constants
-  (`NANOS_PER_HOUR * 2`, or the `NANOS_PER_DAY` and `NANOS_PER_WEEK` of the
-  test module in `rate_limit.rs`), never call `time()`.
+- Time is a parameter: pass `now_ns`, built from the window constants when
+  the window matters (`NANOS_PER_HOUR * 2`, or the `NANOS_PER_DAY` and
+  `NANOS_PER_WEEK` of the test module in `rate_limit.rs`); never call
+  `time()`.
 - Assert the outcome a caller sees: the `RebalanceAction`, the `mint_amount`,
   or `matches!(r, Err(MinterError::RateLimitExceeded { .. }))`.
 - A skipped rebalance is asserted with `assert_skipped` from the test module

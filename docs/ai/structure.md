@@ -52,7 +52,7 @@ scripts/                   one script per job; see reusability.md
 | A flow that reads state, calls the ledger, commits     | `services/` (one file per flow, like `rebalance.rs`)                                                         |
 | A call to another canister                             | a client function in `services/` (`ledger.rs` for the ledger)                                                |
 | A controller-only method                               | `api/admin/api.rs`, arguments in `params.rs`, result in `results.rs`                                         |
-| A read-only method                                     | `api/query/api.rs` and `results.rs`                                                                          |
+| A read-only method                                     | `api/query/api.rs` and `results.rs`; one that calls the ledger is an `#[update]` in `api/admin/api.rs`       |
 | A type stored in `State` or shared by api and services | `model.rs`                                                                                                   |
 | A type only one endpoint returns                       | that area's `results.rs`                                                                                     |
 | A new caller check                                     | `guards.rs`                                                                                                  |

@@ -116,7 +116,8 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
   and the rate-limit budget all use it.
 - `compute_rebalance` takes the larger deficit and hands it to `cap_amount`
   (`services/reserve.rs:93`), which applies every cap in a fixed order and
-  returns the skip reason when a cap leaves no room.
+  returns the skip reason when the balance or the lifetime cap leaves no
+  room.
 - Larger rate-limit windows must be strictly more restrictive; compared by
   cross-multiplying, never dividing `Nat` (`services/rate_windows.rs:50-90`).
 - Every rate-limit window (its name, length and cap) is one row of `WINDOWS`
