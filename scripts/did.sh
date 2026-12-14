@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-function generate_did() {
+generate_did() {
   local canister=$1
 
   # dfx.json owns where the interface lives; reading it first fails before the build.
