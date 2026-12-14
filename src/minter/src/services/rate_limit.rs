@@ -98,7 +98,7 @@ mod tests {
     use super::{available_mint_budget, cap_to_budget, check_rate_limits, prune_old_events};
     use crate::{
         model::{MintEvent, MinterError, RateLimits},
-        services::rate_windows::NANOS_PER_HOUR,
+        services::rate_windows::{tests::per_hour, NANOS_PER_HOUR},
     };
 
     const NANOS_PER_DAY: u64 = 86_400_000_000_000;
@@ -138,26 +138,14 @@ mod tests {
 
     #[test]
     fn budget_no_events_returns_full_limit() {
-        let limits = RateLimits {
-            max_amount_per_hour: Some(Nat::from(500_u64)),
-            max_amount_per_day: None,
-            max_amount_per_week: None,
-            max_amount_per_month: None,
-            max_amount_per_year: None,
-        };
+        let limits = per_hour(500);
         let budget = available_mint_budget(Some(&limits), &[], NANOS_PER_HOUR * 2);
         assert_eq!(budget, Some(Nat::from(500_u64)));
     }
 
     #[test]
     fn budget_partially_used() {
-        let limits = RateLimits {
-            max_amount_per_hour: Some(Nat::from(500_u64)),
-            max_amount_per_day: None,
-            max_amount_per_week: None,
-            max_amount_per_month: None,
-            max_amount_per_year: None,
-        };
+        let limits = per_hour(500);
         let now = NANOS_PER_HOUR * 2;
         let events = vec![MintEvent {
             timestamp_ns: now - NANOS_PER_HOUR / 2,
@@ -169,13 +157,7 @@ mod tests {
 
     #[test]
     fn budget_exhausted() {
-        let limits = RateLimits {
-            max_amount_per_hour: Some(Nat::from(500_u64)),
-            max_amount_per_day: None,
-            max_amount_per_week: None,
-            max_amount_per_month: None,
-            max_amount_per_year: None,
-        };
+        let limits = per_hour(500);
         let now = NANOS_PER_HOUR * 2;
         let events = vec![MintEvent {
             timestamp_ns: now - 100,
@@ -188,11 +170,8 @@ mod tests {
     #[test]
     fn budget_uses_tightest_window() {
         let limits = RateLimits {
-            max_amount_per_hour: Some(Nat::from(500_u64)),
             max_amount_per_day: Some(Nat::from(800_u64)),
-            max_amount_per_week: None,
-            max_amount_per_month: None,
-            max_amount_per_year: None,
+            ..per_hour(500)
         };
         let now = NANOS_PER_DAY * 2;
         let events = vec![MintEvent {
@@ -205,13 +184,7 @@ mod tests {
 
     #[test]
     fn old_events_outside_window_ignored() {
-        let limits = RateLimits {
-            max_amount_per_hour: Some(Nat::from(500_u64)),
-            max_amount_per_day: None,
-            max_amount_per_week: None,
-            max_amount_per_month: None,
-            max_amount_per_year: None,
-        };
+        let limits = per_hour(500);
         let now = NANOS_PER_DAY;
         let events = vec![MintEvent {
             timestamp_ns: now - NANOS_PER_HOUR * 2,
@@ -225,39 +198,21 @@ mod tests {
 
     #[test]
     fn check_passes_when_within_budget() {
-        let limits = RateLimits {
-            max_amount_per_hour: Some(Nat::from(500_u64)),
-            max_amount_per_day: None,
-            max_amount_per_week: None,
-            max_amount_per_month: None,
-            max_amount_per_year: None,
-        };
+        let limits = per_hour(500);
         let r = check_rate_limits(&limits, &[], &Nat::from(400_u64), NANOS_PER_HOUR * 2);
         assert!(r.is_ok());
     }
 
     #[test]
     fn check_fails_when_exceeds_budget() {
-        let limits = RateLimits {
-            max_amount_per_hour: Some(Nat::from(500_u64)),
-            max_amount_per_day: None,
-            max_amount_per_week: None,
-            max_amount_per_month: None,
-            max_amount_per_year: None,
-        };
+        let limits = per_hour(500);
         let r = check_rate_limits(&limits, &[], &Nat::from(600_u64), NANOS_PER_HOUR * 2);
         assert!(matches!(r, Err(MinterError::RateLimitExceeded { .. })));
     }
 
     #[test]
     fn check_accounts_for_existing_usage() {
-        let limits = RateLimits {
-            max_amount_per_hour: Some(Nat::from(500_u64)),
-            max_amount_per_day: None,
-            max_amount_per_week: None,
-            max_amount_per_month: None,
-            max_amount_per_year: None,
-        };
+        let limits = per_hour(500);
         let now = NANOS_PER_HOUR * 2;
         let events = vec![MintEvent {
             timestamp_ns: now - 100,

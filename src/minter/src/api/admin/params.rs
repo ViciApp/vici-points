@@ -99,7 +99,7 @@ pub(crate) mod tests {
     use candid::Nat;
 
     use super::UpdateReserveArg;
-    use crate::{model::RateLimits, services::reserve::tests::sample_config};
+    use crate::services::{rate_windows::tests::per_hour, reserve::tests::sample_config};
 
     pub(crate) fn no_changes() -> UpdateReserveArg {
         UpdateReserveArg {
@@ -147,13 +147,7 @@ pub(crate) mod tests {
     fn null_clears_an_optional_field() {
         let mut config = sample_config();
         config.max_balance = Some(Nat::from(5000_u64));
-        config.rate_limits = Some(RateLimits {
-            max_amount_per_hour: Some(Nat::from(10_u64)),
-            max_amount_per_day: None,
-            max_amount_per_week: None,
-            max_amount_per_month: None,
-            max_amount_per_year: None,
-        });
+        config.rate_limits = Some(per_hour(10));
         let mut arg = no_changes();
         arg.max_balance = Some(None);
         arg.rate_limits = Some(None);

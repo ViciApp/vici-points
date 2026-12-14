@@ -366,22 +366,14 @@ mod tests {
     use super::{release_stuck_mint_state_impl, remove_reserve_impl, update_reserve_impl};
     use crate::{
         api::admin::params::tests::no_changes,
-        model::{IdempotencyRecord, MintEvent, MinterError, ReserveRecord},
-        services::reserve::tests::sample_config,
+        model::{IdempotencyRecord, MinterError, ReserveRecord},
+        services::mint::tests::sample_record,
         state::STATE,
     };
 
     fn store_reserve() {
-        let mut config = sample_config();
-        config.lifetime_received_minimum = Some(Nat::from(500_u64));
-        let record = ReserveRecord {
-            config,
-            lifetime_minted: Nat::from(300_u64),
-            mint_events: vec![MintEvent {
-                timestamp_ns: 1,
-                amount: Nat::from(300_u64),
-            }],
-        };
+        let mut record = sample_record();
+        record.config.lifetime_received_minimum = Some(Nat::from(500_u64));
         STATE.with_borrow_mut(|s| s.reserves.insert(0, record));
     }
 
