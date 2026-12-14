@@ -7,32 +7,26 @@ cd "$(mktemp -d)"
 base_url="https://github.com/cargo-bins/cargo-binstall/releases/download/${version:+v}${version:-latest}/cargo-binstall-"
 
 os="$(uname -s)"
+machine="$(uname -m)"
 if [ "$os" == "Darwin" ]; then
-  url="${base_url}universal-apple-darwin.zip"
-  curl -LO --proto '=https' --tlsv1.2 -sSf "$url"
-  unzip cargo-binstall-universal-apple-darwin.zip
+  archive="universal-apple-darwin.zip"
 elif [ "$os" == "Linux" ]; then
-  machine="$(uname -m)"
-  if [ "$machine" == "armv7l" ]; then
-    machine="armv7"
-  fi
-  target="${machine}-unknown-linux-musl"
-  if [ "$machine" == "armv7" ]; then
-    target="${target}eabihf"
-  fi
-
-  url="${base_url}${target}.tgz"
-  curl -L --proto '=https' --tlsv1.2 -sSf "$url" | tar -xvzf -
+  case "$machine" in
+  armv7l | armv7) archive="armv7-unknown-linux-musleabihf.tgz" ;;
+  *) archive="${machine}-unknown-linux-musl.tgz" ;;
+  esac
 elif [ "${OS-}" = "Windows_NT" ]; then
-  machine="$(uname -m)"
-  target="${machine}-pc-windows-msvc"
-  url="${base_url}${target}.zip"
-  curl -LO --proto '=https' --tlsv1.2 -sSf "$url"
-  unzip "cargo-binstall-${target}.zip"
+  archive="${machine}-pc-windows-msvc.zip"
 else
   echo "Unsupported OS ${os}"
   exit 1
 fi
+
+curl -LO --proto '=https' --tlsv1.2 -sSf "${base_url}${archive}"
+case "$archive" in
+*.zip) unzip "cargo-binstall-${archive}" ;;
+*) tar -xvzf "cargo-binstall-${archive}" ;;
+esac
 
 ./cargo-binstall -y --force cargo-binstall
 
