@@ -26,7 +26,7 @@ if [[ "${1:-}" == "--fix" ]]; then
   FIX_ARGS+=(--fix --allow-dirty --allow-staged)
 fi
 
-mapfile -t CANISTERS < <(jq -r '.canisters | keys[]' dfx.json)
+mapfile -t CANISTERS < <(jq -r '.canisters | keys[] | select(. != "")' dfx.json)
 
 ((${#CANISTERS[@]})) || {
   echo "ERROR: No canisters found in dfx.json."
