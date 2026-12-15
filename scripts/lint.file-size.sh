@@ -9,7 +9,7 @@ print_help() {
 	Checks that no Rust source file grows past its line cap.
 
 	New files get MAX_LINES. Files already over it are pinned at their size when
-	the gate was added (rounded up to the next 50) and may only go down: lower the
+	the gate was added (rounded up to the next CAP_STEP) and may only go down: lower the
 	cap when a file shrinks, and remove the entry once it is under MAX_LINES.
 
 	EOF
@@ -21,6 +21,8 @@ print_help() {
 }
 
 MAX_LINES=400
+# Caps are multiples of this, so a cap this far above its file is stale.
+CAP_STEP=50
 
 # Baseline: "path cap", one per line. Only lower these numbers.
 BASELINE="
@@ -62,7 +64,7 @@ while read -r file cap; do
   if ((lines <= MAX_LINES)); then
     echo "ERROR: $file is down to $lines lines, under $MAX_LINES. Remove its baseline entry from $0."
     errors=$((errors + 1))
-  elif ((cap - lines >= 50)); then
+  elif ((cap - lines >= CAP_STEP)); then
     echo "ERROR: $file is down to $lines lines; lower its baseline cap from $cap in $0."
     errors=$((errors + 1))
   fi
