@@ -17,6 +17,14 @@ const REBALANCE_INTERVAL: Duration = Duration::from_secs(3600);
 /// executions, no manual reentrancy guard needed.
 pub(crate) fn start_rebalance_timer() {
     set_timer_interval_serial(REBALANCE_INTERVAL, async || {
-        rebalance::rebalance_all().await;
+        // A timer has no caller to hand an error to, so the canister log
+        // is the only place a failed reserve shows up.
+        for err in rebalance::rebalance_all()
+            .await
+            .into_iter()
+            .filter_map(Result::err)
+        {
+            ic_cdk::println!("hourly rebalance failed: {err:?}");
+        }
     });
 }
