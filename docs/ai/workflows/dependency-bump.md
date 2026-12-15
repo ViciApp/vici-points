@@ -24,13 +24,17 @@ Adding a new dependency is an ask first (rule 12).
 `rust-toolchain.toml` pins the build and clippy toolchain; `dev-tools.json`
 pins the nightly used by `cargo fmt`. A bump can add clippy lints: fix them in
 the same PR (they are the bump's purpose), never relax `[workspace.lints]`.
+Changing `rust-toolchain.toml` is an ask first
+([governance](../governance.md#protected-and-generated-paths)).
 
 ## npm and GitHub Actions
 
 - npm packages are dev tooling only (prettier and plugins, bindgen); run
   `npm ci` and `npm run format` and check nothing reformats unexpectedly.
 - Actions are pinned by commit sha with the version in a comment; keep both in
-  step, and run `scripts/lint.github.sh` (zizmor).
+  step, and run `scripts/lint.github.sh` (zizmor). Changing `.github/**` by
+  hand is an ask first
+  ([governance](../governance.md#protected-and-generated-paths)).
 
 ## Gates
 

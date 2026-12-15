@@ -124,8 +124,8 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 - Larger rate-limit windows must be strictly more restrictive; compared by
   cross-multiplying, never dividing `Nat` (`services/rate_windows.rs:50-90`).
 - Every rate-limit window (its name, length and cap) is one row of `WINDOWS`
-  (`services/rate_windows.rs:37-44`); validation, budget, checks and pruning all
-  iterate it.
+  (`services/rate_windows.rs:37-44`); validation, budget and checks iterate it,
+  and pruning reads its last (largest) row.
 
 ## Lints
 
