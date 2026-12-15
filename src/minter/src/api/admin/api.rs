@@ -217,7 +217,7 @@ async fn rebalance_all_reserves() -> Vec<RebalanceReserveResult> {
     rebalance::rebalance_all()
         .await
         .into_iter()
-        .map(Into::into)
+        .map(|(_, result)| result.into())
         .collect()
 }
 

@@ -50,7 +50,7 @@ that adds a shared piece adds its row. Paths are relative to
 | Name                           | What it does                                                                                  |
 | ------------------------------ | --------------------------------------------------------------------------------------------- |
 | `rebalance::rebalance_one`     | Lock, read balance, compute, rate-cap, mint, commit for one reserve                           |
-| `rebalance::rebalance_all`     | `rebalance_one` for every reserve, sequentially, failures isolated                            |
+| `rebalance::rebalance_all`     | `rebalance_one` for every reserve, sequentially, failures isolated, each paired with its id   |
 | `rebalance::preview_one`       | What `rebalance_one` would do, without the lock or the mint                                   |
 | `rebalance::preview_all`       | `preview_one` for every reserve, the same way as `rebalance_all`                              |
 | `mint::MintSnapshot`           | What a mint copies from state before the ledger call; `lock` takes the reserve's mint lock    |
