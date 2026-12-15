@@ -19,12 +19,10 @@ pub(crate) fn start_rebalance_timer() {
     set_timer_interval_serial(REBALANCE_INTERVAL, async || {
         // A timer has no caller to hand an error to, so the canister log
         // is the only place a failed reserve shows up.
-        for err in rebalance::rebalance_all()
-            .await
-            .into_iter()
-            .filter_map(Result::err)
-        {
-            ic_cdk::println!("hourly rebalance failed: {err:?}");
+        for (id, result) in rebalance::rebalance_all().await {
+            if let Err(err) = result {
+                ic_cdk::println!("hourly rebalance of reserve {id} failed: {err:?}");
+            }
         }
     });
 }

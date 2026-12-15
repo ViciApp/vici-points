@@ -50,7 +50,7 @@ the root.
   `InternalInvariantViolated`, never a panic: `services/mint.rs:111-128`.
 - An error with no caller to return it to, as in the hourly timer, goes to
   the canister log with `ic_cdk::println!`, never dropped:
-  `services/timer.rs:20-28`.
+  `services/timer.rs:20-26`.
 
 ## State
 

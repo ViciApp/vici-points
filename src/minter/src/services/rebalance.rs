@@ -74,12 +74,13 @@ fn not_minted(id: u64, action: RebalanceAction, balance: Nat) -> RebalanceRespon
     }
 }
 
-/// Rebalances every registered reserve sequentially.
+/// Rebalances every registered reserve sequentially, each result paired with
+/// its reserve id, because an error such as `LedgerError` does not name it.
 ///
 /// Individual failures do not prevent remaining reserves from being
 /// processed.
-pub(crate) async fn rebalance_all() -> Vec<Result<RebalanceResponse, MinterError>> {
-    for_each_reserve(rebalance_one).await
+pub(crate) async fn rebalance_all() -> Vec<(u64, Result<RebalanceResponse, MinterError>)> {
+    for_each_reserve(async |id| (id, rebalance_one(id).await)).await
 }
 
 /// Computes what a rebalance would do for a single reserve, without taking
