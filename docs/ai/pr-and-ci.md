@@ -68,9 +68,10 @@ down:
   longer fires, the `expect` fails the build: delete it and its `BASELINE`
   rows in the same PR.
 - Files over `MAX_LINES` are listed in `BASELINE` in
-  `scripts/lint.file-size.sh` with their size rounded up to the next 50. The
-  script fails if a file grows past its cap, and also if a cap is 50 or more
-  above the file (lower it) or the file is back under `MAX_LINES` (remove it).
+  `scripts/lint.file-size.sh` with their size rounded up to the next
+  `CAP_STEP`. The script fails if a file grows past its cap, and also if a cap
+  is `CAP_STEP` or more above the file (lower it) or the file is back under
+  `MAX_LINES` (remove it).
 - Never raise a limit, add a new `expect` for these lints, or add a baseline
   entry to get a PR green: split the function or the file (rule 11, respect
   CI).
