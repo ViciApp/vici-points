@@ -30,7 +30,8 @@ Copy the style of `services/reserve.rs`:
   `sample_policy`, `services/reserve.rs:146-172`); a test mutates the field it
   is about. Another module's tests reuse `sample_config` from
   `services::reserve::tests`, `per_hour` (rate limits with only an hourly cap)
-  from `services::rate_windows::tests`, `sample_record` (a reserve with one
+  from `services::rate_windows::tests`, `event` (one `MintEvent`) from
+  `services::rate_limit::tests`, `sample_record` (a reserve with one
   mint of 300) from `services::mint::tests` and `no_changes` from
   `api::admin::params::tests` rather than writing a second one.
 - Time is a parameter: pass `now_ns`, built from the window constants when
