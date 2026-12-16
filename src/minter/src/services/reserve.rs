@@ -171,6 +171,14 @@ pub(crate) mod tests {
         }
     }
 
+    fn assert_skipped(r: &ComputedRebalance, reason: &str) {
+        let skipped = RebalanceAction::Skipped {
+            reason: String::from(reason),
+        };
+        assert_eq!(r.action, skipped);
+        assert_eq!(r.mint_amount, Nat::from(0_u64));
+    }
+
     // -- compute_rebalance (cyclical only) -----------------------------------
 
     #[test]
@@ -228,14 +236,6 @@ pub(crate) mod tests {
         let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(0_u64), &p).unwrap();
         assert_eq!(r.action, RebalanceAction::Minted);
         assert_eq!(r.mint_amount, Nat::from(100_u64));
-    }
-
-    fn assert_skipped(r: &ComputedRebalance, reason: &str) {
-        let skipped = RebalanceAction::Skipped {
-            reason: String::from(reason),
-        };
-        assert_eq!(r.action, skipped);
-        assert_eq!(r.mint_amount, Nat::from(0_u64));
     }
 
     #[test]
