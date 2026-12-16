@@ -23,19 +23,16 @@ mapfile -t CANDID_FILES < <(jq -r '.canisters[].candid // empty | select(. != ""
   exit 1
 }
 
-has_result_types() {
-  local candid_file=$1
-  grep -nw Result "$candid_file" || grep -nE 'Result_[0-9]' "$candid_file"
-}
-
 check_result_types() {
-  local candid_file=$1
-  # grep exits 2 on a file it cannot read, which would pass as "no match".
-  [[ -r "$candid_file" ]] || {
+  local candid_file=$1 status=0
+  # grep exits 1 for no match and 2 when it cannot read the path (missing,
+  # a directory, unreadable): only 1 means the file is clean.
+  { grep -nw Result -- "$candid_file" || grep -nE 'Result_[0-9]' -- "$candid_file"; } || status=$?
+  ((status != 2)) || {
     echo "ERROR: $candid_file, listed in dfx.json, cannot be read."
     exit 1
   }
-  ! has_result_types "$candid_file" || {
+  ((status != 0)) || {
     echo "ERROR: $candid_file should not contain Result or Result_[0-9]."
     echo "       Please define custom Result types with specific names."
     exit 1
