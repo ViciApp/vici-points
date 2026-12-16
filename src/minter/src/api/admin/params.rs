@@ -124,9 +124,9 @@ pub(crate) mod tests {
         let mut config = sample_config();
         config.max_balance = Some(Nat::from(5000_u64));
         let updated = no_changes().apply_to(config.clone());
-        assert_eq!(updated.min_balance, config.min_balance);
-        assert_eq!(updated.max_balance, config.max_balance);
-        assert_eq!(updated.label, config.label);
+        // ReserveConfig is persisted and has no PartialEq; its Debug output
+        // holds every field, so this compares them all.
+        assert_eq!(format!("{updated:?}"), format!("{config:?}"));
     }
 
     #[test]

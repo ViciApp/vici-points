@@ -37,10 +37,12 @@ Copy the style of `services/reserve.rs`:
   the window matters (`NANOS_PER_HOUR * 2`, or the `NANOS_PER_DAY` and
   `NANOS_PER_WEEK` of the test module in `services/rate_limit.rs`); never call
   `time()`.
-- Assert the outcome a caller sees: the `RebalanceAction`, the `mint_amount`,
-  or `matches!(r, Err(MinterError::RateLimitExceeded { .. }))`. A rejected
-  config is asserted with `assert_invalid` from the test module of
-  `services/reserve_config.rs`: it pins the exact `InvalidConfig` reason.
+- Assert the outcome a caller sees: the `RebalanceAction` and the
+  `mint_amount`, or the error with the fields it carries (the
+  `check_rate_limits` tests in `services/rate_limit.rs` pin the window, limit,
+  usage and request of `RateLimitExceeded`). A rejected config is asserted
+  with `assert_invalid` from the test module of `services/reserve_config.rs`:
+  it pins the exact `InvalidConfig` reason.
 - A skipped rebalance is asserted with `assert_skipped` from the test module
   of `services/reserve.rs`: it pins the exact reason and a zero `mint_amount`.
 - `unwrap()` is fine in tests; keep it out of production code (rule 6).

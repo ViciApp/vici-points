@@ -202,6 +202,8 @@ pub(crate) mod tests {
         let record = s.reserves.get(&0).unwrap();
         assert_eq!(record.lifetime_minted, Nat::from(500_u64));
         assert_eq!(record.mint_events.len(), 2);
+        assert_eq!(record.mint_events[1].timestamp_ns, 2);
+        assert_eq!(record.mint_events[1].amount, Nat::from(200_u64));
     }
 
     #[test]
@@ -286,7 +288,8 @@ pub(crate) mod tests {
         snapshot.config.rate_limits = Some(per_hour(400));
         assert!(matches!(
             top_up(&snapshot, 101),
-            Err(MinterError::RateLimitExceeded { .. })
+            Err(MinterError::RateLimitExceeded { window, limit, current_usage, requested })
+                if window == "hour" && limit == 400_u64 && current_usage == 300_u64 && requested == 101_u64
         ));
         assert!(top_up(&snapshot, 100).is_ok());
     }
