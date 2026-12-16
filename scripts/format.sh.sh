@@ -37,7 +37,6 @@ filter() {
   done
 }
 
-# Formatting options
 options=(-i 2)
 
 case "${1:-}" in
