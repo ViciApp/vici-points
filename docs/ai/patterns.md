@@ -27,7 +27,7 @@ the root.
   `MinterError` values (`model.rs:243-244`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
   `api/admin/api.rs:342-360`. The preview itself is a flow, next to the
-  rebalance it previews (`services/rebalance.rs:87`).
+  rebalance it previews (`services/rebalance.rs:88`).
 - **Partial updates use `Option<Option<T>>`**: omit keeps, `null` clears, a
   value sets. The struct carries `#[expect(clippy::option_option)]` with the
   reason: `api/admin/params.rs:12`. `UpdateReserveArg::apply_to` merges it
