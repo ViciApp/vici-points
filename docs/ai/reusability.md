@@ -43,7 +43,7 @@ that adds a shared piece adds its row. Paths are relative to
 | `rate_limit::available_mint_budget`       | Minimum remaining budget across configured windows, `None` without limits |
 | `rate_limit::cap_to_budget`               | Lowers an amount to the rate-limit budget, if there is one                |
 | `rate_limit::check_rate_limits`           | Hard error if minting an amount would breach a window                     |
-| `rate_limit::prune_old_events`            | Drops `MintEvent`s older than the largest window (one year)               |
+| `rate_limit::prune_old_events`            | Drops `MintEvent`s older than the largest window                          |
 
 ## Flows and clients (`services/`)
 
