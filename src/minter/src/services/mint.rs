@@ -216,7 +216,9 @@ pub(crate) mod tests {
         s.reserve_mint_inflight.insert(7);
         assert!(matches!(
             commit_mint(&mut s, 7, &Nat::from(1_u64), 2),
-            Err(MinterError::InternalInvariantViolated { .. })
+            Err(MinterError::InternalInvariantViolated { reason })
+                if reason == "reserve missing after successful ledger mint; \
+                              call release_stuck_mint_state if needed"
         ));
         assert!(s.reserve_mint_inflight.is_empty());
     }
@@ -270,7 +272,8 @@ pub(crate) mod tests {
         snapshot.policy.max_mint_per_operation = Some(Nat::from(100_u64));
         assert!(matches!(
             top_up(&snapshot, 101),
-            Err(MinterError::AmountExceedsLimit { limit, .. }) if limit == 100_u64
+            Err(MinterError::AmountExceedsLimit { requested, limit })
+                if requested == 101_u64 && limit == 100_u64
         ));
         assert!(top_up(&snapshot, 100).is_ok());
     }
@@ -281,7 +284,8 @@ pub(crate) mod tests {
         snapshot.config.lifetime_received_maximum = Some(Nat::from(500_u64));
         assert!(matches!(
             top_up(&snapshot, 201),
-            Err(MinterError::AmountExceedsLimit { limit, .. }) if limit == 500_u64
+            Err(MinterError::AmountExceedsLimit { requested, limit })
+                if requested == 201_u64 && limit == 500_u64
         ));
         assert!(top_up(&snapshot, 200).is_ok());
     }
