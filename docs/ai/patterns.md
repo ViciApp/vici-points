@@ -48,7 +48,7 @@ the root.
   `services/ledger.rs:83-89`.
 - After a successful mint, a missing reserve is
   `InternalInvariantViolated`, never a panic: `services/mint.rs:111-128`.
-- An error with no caller to return it to, as in the hourly timer, goes to
+- An error with no caller to return it to, as in the rebalance timer, goes to
   the canister log with `ic_cdk::println!`, never dropped:
   `services/timer.rs:20-26`.
 
