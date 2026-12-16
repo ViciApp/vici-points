@@ -203,7 +203,11 @@ mod tests {
     fn check_fails_when_exceeds_budget() {
         let limits = per_hour(500);
         let r = check_rate_limits(&limits, &[], &Nat::from(600_u64), NANOS_PER_HOUR * 2);
-        assert!(matches!(r, Err(MinterError::RateLimitExceeded { .. })));
+        assert!(matches!(
+            r,
+            Err(MinterError::RateLimitExceeded { window, limit, current_usage, requested })
+                if window == "hour" && limit == 500_u64 && current_usage == 0_u64 && requested == 600_u64
+        ));
     }
 
     #[test]
@@ -215,7 +219,11 @@ mod tests {
             amount: Nat::from(400_u64),
         }];
         let r = check_rate_limits(&limits, &events, &Nat::from(200_u64), now);
-        assert!(matches!(r, Err(MinterError::RateLimitExceeded { .. })));
+        assert!(matches!(
+            r,
+            Err(MinterError::RateLimitExceeded { window, limit, current_usage, requested })
+                if window == "hour" && limit == 500_u64 && current_usage == 400_u64 && requested == 200_u64
+        ));
     }
 
     // -- prune ---------------------------------------------------------------

@@ -188,6 +188,7 @@ pub(crate) mod tests {
         let p = sample_policy();
         let r = compute_rebalance(&c, &Nat::from(2000_u64), &Nat::from(0_u64), &p).unwrap();
         assert_eq!(r.action, RebalanceAction::AlreadyFunded);
+        assert_eq!(r.mint_amount, Nat::from(0_u64));
     }
 
     #[test]
@@ -352,6 +353,7 @@ pub(crate) mod tests {
         let p = sample_policy();
         let r = compute_rebalance(&c, &Nat::from(1000_u64), &Nat::from(1000_u64), &p).unwrap();
         assert_eq!(r.action, RebalanceAction::AlreadyFunded);
+        assert_eq!(r.mint_amount, Nat::from(0_u64));
     }
 
     #[test]
@@ -377,10 +379,11 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn no_lifetime_set_behaves_as_before() {
+    fn lifetime_minted_is_ignored_without_a_lifetime_minimum() {
         let c = sample_config();
         let p = sample_policy();
         let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(9999_u64), &p).unwrap();
+        assert_eq!(r.action, RebalanceAction::Minted);
         assert_eq!(r.mint_amount, Nat::from(700_u64));
     }
 
