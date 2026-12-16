@@ -38,7 +38,7 @@ URL="$1"
 DOWNLOAD_DESTINATION="$2"
 URL_HASH="$(echo "$URL" | sha256sum | awk '{print substr($1,1,10)}')"
 REAL_DOWNLOAD_DESTINATION="$DOWNLOAD_DESTINATION.$URL_HASH"
-if test -e "$REAL_DOWNLOAD_DESTINATION"; then
+if [[ -e "$REAL_DOWNLOAD_DESTINATION" ]]; then
   echo "Download already exists for: '$DOWNLOAD_DESTINATION'  Skipping..."
 else
   echo "Downloading ${URL} --> ${DOWNLOAD_DESTINATION}"
