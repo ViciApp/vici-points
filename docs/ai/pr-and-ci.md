@@ -92,8 +92,9 @@ down:
   org-wide pull request rules in `ViciApp/.github`
   (`.github/workflows/pull-request.yml`, the one copy every ViciApp repository
   runs): a Conventional Commit title with a scope, and no empty change, checked
-  again for each merge queue entry. The org `baseline` ruleset requires its
-  `pr-checks / pass`.
+  again for each merge queue entry; in the queue only, a release PR that
+  release-please has not rebuilt since the last merge is held out. The org
+  `baseline` ruleset requires its `pr-checks / pass`.
 - `main` merges through the merge queue (this repo's `merge-queue`
   ruleset; GitHub has no merge queue rule at org level), so the
   `main` ruleset no longer asks for branches to be up to date. Queuing a PR is

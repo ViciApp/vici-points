@@ -63,7 +63,11 @@ that adds a shared piece adds its row. Paths are relative to
 
 Private helpers worth reusing inside their file: `pending_for` (is an
 idempotency record a top-up in flight for this reserve) and `release_mint_claim`
-(the mint lock and the key pending for it) (`api/admin/api.rs:101`, `:184`).
+(the mint lock and the key pending for it) (`api/admin/api.rs:101`, `:184`);
+`ledger::call_ledger` (one ledger call, failures mapped to `LedgerError`, the
+way a new ledger method goes in) (`services/ledger.rs:14`);
+`rebalance::for_each_reserve` (run a flow on every reserve, one failure not
+stopping the rest) (`services/rebalance.rs:121`).
 
 ## Types (`model.rs`)
 
