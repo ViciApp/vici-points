@@ -31,7 +31,7 @@ Summary, Risk Classification, Checklist, Evidence of Verification.
 
 - Any change under `src/minter/src/` is at least Medium risk; a change to
   minting, locks, idempotency, caps or persisted types is High.
-- Evidence lists the commands run and their result (`cargo test`: 42 passed),
+- Evidence lists the commands run and their result (`cargo test`: N passed),
   and for an API change the `minter.did` diff.
 - Call out any protected path touched (see [governance.md](./governance.md)).
 - No AI attribution lines. Do not start a body line with `Test:` or `Fix:`.
@@ -80,13 +80,16 @@ down:
 
 - `.github/workflows/checks.yml` on every PR, push to `main`, tag and merge
   group:
-  - `format`: runs `npm run format`; on a PR where the release bot token is available it commits what changed (`🤖 Apply formatting changes`); without the token (fork PRs, missing variable or secret) or outside a PR it fails if any file changed.
+  - `format`: runs `npm run format`; on a PR where the release bot token is
+    available it commits what changed (`🤖 Apply formatting changes`); without
+    the token (fork PRs, missing variable or secret) or outside a PR it fails
+    if any file changed.
   - `lint`: runs `npm run lint`. It restores `~/.cargo/registry`,
-    `~/.cargo/git` and `target` (key: `Cargo.lock`, every `Cargo.toml` and `rust-toolchain.toml`)
-    so clippy does not rebuild every dependency, and only a push to `main`
-    saves them (`actions/cache/restore` and `actions/cache/save`, as in
-    icdc-core): no pull request, queue or tag run can write a cache that a
-    later run restores.
+    `~/.cargo/git` and `target` (key: `Cargo.lock`, every `Cargo.toml` and
+    `rust-toolchain.toml`) so clippy does not rebuild every dependency, and
+    only a push to `main` saves them (`actions/cache/restore` and
+    `actions/cache/save`): no pull request, queue or tag run can write a cache
+    that a later run restores.
   - `checks-pass`: fails unless both jobs succeeded.
 - `.github/workflows/pr-checks.yml` on every PR and merge group: calls the
   org-wide pull request rules in `ViciApp/.github`
