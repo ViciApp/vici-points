@@ -4,8 +4,8 @@ use ic_cdk_timers::set_timer_interval_serial;
 
 use super::rebalance;
 
-/// How often the automatic rebalance cycle runs (1 hour).
-const REBALANCE_INTERVAL: Duration = Duration::from_secs(3600);
+/// How often the automatic rebalance cycle runs.
+const REBALANCE_INTERVAL: Duration = Duration::from_hours(1);
 
 /// Starts the recurring rebalance timer.
 ///
@@ -21,7 +21,7 @@ pub(crate) fn start_rebalance_timer() {
         // is the only place a failed reserve shows up.
         for (id, result) in rebalance::rebalance_all().await {
             if let Err(err) = result {
-                ic_cdk::println!("hourly rebalance of reserve {id} failed: {err:?}");
+                ic_cdk::println!("scheduled rebalance of reserve {id} failed: {err:?}");
             }
         }
     });
