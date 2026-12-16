@@ -15,7 +15,7 @@ print_help() {
 }
 
 # Only the candid files this repo writes: the ledger and index ones are URLs to
-# DFINITY's release, which git grep cannot read.
+# DFINITY's release, not files on disk.
 mapfile -t CANDID_FILES < <(jq -r '.canisters[].candid // empty | select(. != "" and (startswith("http") | not))' dfx.json)
 
 ((${#CANDID_FILES[@]})) || {
@@ -25,11 +25,16 @@ mapfile -t CANDID_FILES < <(jq -r '.canisters[].candid // empty | select(. != ""
 
 has_result_types() {
   local candid_file=$1
-  git grep -w Result -- "$candid_file" || git grep -E 'Result_[0-9]' -- "$candid_file"
+  grep -nw Result "$candid_file" || grep -nE 'Result_[0-9]' "$candid_file"
 }
 
 check_result_types() {
   local candid_file=$1
+  # grep exits 2 on a file it cannot read, which would pass as "no match".
+  [[ -r "$candid_file" ]] || {
+    echo "ERROR: $candid_file, listed in dfx.json, cannot be read."
+    exit 1
+  }
   ! has_result_types "$candid_file" || {
     echo "ERROR: $candid_file should not contain Result or Result_[0-9]."
     echo "       Please define custom Result types with specific names."
