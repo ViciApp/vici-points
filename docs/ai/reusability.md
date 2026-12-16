@@ -59,7 +59,7 @@ that adds a shared piece adds its row. Paths are relative to
 | `mint::commit_mint`            | After a mint: release the lock, add to `lifetime_minted`, record and prune the `MintEvent`    |
 | `ledger::get_balance`          | `icrc1_balance_of` on the ledger, errors mapped to `LedgerError`                              |
 | `ledger::mint_to`              | `icrc1_transfer` from the minting account, memo truncated to 32 bytes, `Duplicate` is success |
-| `timer::start_rebalance_timer` | Arms the serial hourly rebalance (`REBALANCE_INTERVAL`)                                       |
+| `timer::start_rebalance_timer` | Arms the serial rebalance timer (every `REBALANCE_INTERVAL`)                                  |
 
 Private helpers worth reusing inside their file: `pending_for` (is an
 idempotency record a top-up in flight for this reserve) and `release_mint_claim`
