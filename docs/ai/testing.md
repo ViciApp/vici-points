@@ -1,6 +1,6 @@
 # Testing
 
-Paths are relative to `src/minter/src/`.
+Paths are relative to `src/minter/src/` unless they start with `src/`.
 
 ## Where tests live
 
