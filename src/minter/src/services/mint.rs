@@ -5,7 +5,7 @@
 use candid::{Nat, Principal};
 
 use crate::{
-    model::{GlobalPolicy, MintEvent, MinterError, ReserveConfig},
+    model::{GlobalPolicy, MintEvent, MinterError, ReserveConfig, ReserveRecord},
     services::rate_limit,
     state::{State, STATE},
 };
@@ -27,13 +27,7 @@ impl MintSnapshot {
             .reserves
             .get(&id)
             .ok_or(MinterError::ReserveNotFound { id })?;
-        Ok(Self {
-            ledger_id: s.ledger_id,
-            config: record.config.clone(),
-            lifetime_minted: record.lifetime_minted.clone(),
-            mint_events: record.mint_events.clone(),
-            policy: s.global_policy.clone(),
-        })
+        Ok(Self::copy(s, record))
     }
 
     /// Takes the mint lock of reserve `id`, then copies what the mint needs.
@@ -41,13 +35,24 @@ impl MintSnapshot {
     /// `await`; release it on every exit. The lock is taken before the copy so
     /// a refused call does not clone the reserve's mint history.
     pub(crate) fn lock(s: &mut State, id: u64) -> Result<Self, MinterError> {
-        if !s.reserves.contains_key(&id) {
-            return Err(MinterError::ReserveNotFound { id });
-        }
+        let record = s
+            .reserves
+            .get(&id)
+            .ok_or(MinterError::ReserveNotFound { id })?;
         if !s.reserve_mint_inflight.insert(id) {
             return Err(MinterError::ReserveOperationInProgress { id });
         }
-        Self::read(s, id)
+        Ok(Self::copy(s, record))
+    }
+
+    fn copy(s: &State, record: &ReserveRecord) -> Self {
+        Self {
+            ledger_id: s.ledger_id,
+            config: record.config.clone(),
+            lifetime_minted: record.lifetime_minted.clone(),
+            mint_events: record.mint_events.clone(),
+            policy: s.global_policy.clone(),
+        }
     }
 }
 
