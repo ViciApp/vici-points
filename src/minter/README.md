@@ -60,7 +60,7 @@ A validation rule enforces that **larger windows are strictly more restrictive**
 
 For automatic rebalances, rate limits act as a soft cap: the mint amount is reduced to fit within the budget. For manual top-ups, rate limits are a hard check: the request is rejected outright if it would exceed any window.
 
-Mint events older than 1 year are pruned automatically after every mint.
+Mint events older than the largest window above are pruned automatically after every mint.
 
 ### Lifetime guarantees
 

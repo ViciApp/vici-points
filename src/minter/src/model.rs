@@ -51,7 +51,7 @@ pub struct RateLimits {
 /// A single recorded mint event used for rate-limit accounting.
 ///
 /// Stored in [`ReserveRecord::mint_events`] and automatically pruned
-/// once older than the largest window (1 year).
+/// once older than the largest rate-limit window.
 #[derive(CandidType, Serialize, Deserialize, Clone, Debug)]
 pub struct MintEvent {
     /// IC timestamp (in nanoseconds) when the mint occurred.
@@ -121,7 +121,7 @@ pub struct ReserveRecord {
     /// created.  Used to enforce lifetime minimum / maximum guarantees.
     pub lifetime_minted: Nat,
     /// Recent mint events kept for rate-limit enforcement.  Events older
-    /// than 1 year are pruned after every mint.
+    /// than the largest rate-limit window are pruned after every mint.
     pub mint_events: Vec<MintEvent>,
 }
 
