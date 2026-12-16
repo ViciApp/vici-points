@@ -4,7 +4,8 @@ set -euo pipefail
 print_help() {
   cat <<-EOF
 
-	Checks that the candid file adheres to our policies.
+	Checks that no candid file listed in dfx.json uses Result or Result_N:
+	each endpoint defines its own named result type.
 
 	EOF
 }
