@@ -15,7 +15,7 @@ elif [[ "$os" == "Linux" ]]; then
   armv7l | armv7) archive="armv7-unknown-linux-musleabihf.tgz" ;;
   *) archive="${machine}-unknown-linux-musl.tgz" ;;
   esac
-elif [[ "${OS-}" == "Windows_NT" ]]; then
+elif [[ "${OS:-}" == "Windows_NT" ]]; then
   archive="${machine}-pc-windows-msvc.zip"
 else
   echo "Unsupported OS ${os}"
