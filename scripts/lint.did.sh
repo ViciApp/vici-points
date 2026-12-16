@@ -4,8 +4,9 @@ set -euo pipefail
 print_help() {
   cat <<-EOF
 
-	Checks that no candid file listed in dfx.json uses Result or Result_N:
-	each endpoint defines its own named result type.
+	Checks that no local candid file listed in dfx.json uses Result or Result_N
+	(the ledger and index URLs are skipped): each endpoint defines its own named
+	result type.
 
 	EOF
 }
