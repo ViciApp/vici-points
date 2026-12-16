@@ -99,8 +99,8 @@ pub struct ReserveConfig {
     /// Whether administrators may issue ad-hoc manual top-ups to this
     /// reserve.
     pub allow_manual_topup: bool,
-    /// Whether the automatic rebalance logic is permitted to mint tokens
-    /// for this reserve.
+    /// Whether a rebalance (the hourly timer or a `rebalance_*` call) may
+    /// mint tokens for this reserve.  Manual top-ups do not read it.
     pub allow_auto_rebalance: bool,
     /// Free-form description of what this reserve is used for.
     pub purpose: String,

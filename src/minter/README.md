@@ -24,7 +24,7 @@ Key configuration fields:
 | `rate_limits`               | Optional sliding-window caps (per hour / day / week / month / year).                                            |
 | `enabled`                   | Master enable flag for this reserve.                                                                            |
 | `allow_manual_topup`        | Whether ad-hoc manual top-ups are permitted.                                                                    |
-| `allow_auto_rebalance`      | Whether automatic rebalancing is permitted.                                                                     |
+| `allow_auto_rebalance`      | Whether rebalancing (the timer and both `rebalance_*` endpoints) may mint; manual top-ups ignore it.            |
 | `purpose`                   | Free-form description.                                                                                          |
 | `label`                     | Short human-readable name (must not be empty).                                                                  |
 
@@ -75,10 +75,10 @@ Key properties:
 
 - **Starts on init and post-upgrade.** IC clears all timers on canister upgrade, so `post_upgrade` re-arms the timer.
 - **Serial execution.** Uses `set_timer_interval_serial` from `ic-cdk-timers`: if a rebalance cycle is still running when the next tick fires, the new invocation is skipped. No concurrent executions, no manual reentrancy guard.
-- **Only affects reserves with `allow_auto_rebalance = true`.** Reserves configured with `allow_auto_rebalance = false` are skipped during the timer cycle.
+- **Only affects reserves with `allow_auto_rebalance = true`.** Reserves configured with `allow_auto_rebalance = false` are skipped, by the timer cycle and by the `rebalance_*` endpoints alike.
 - **Same safety constraints as manual calls.** All caps, rate limits, lifetime maximums, and global policy checks apply identically.
 
-The timer is the steady-state heartbeat. Manual `rebalance_reserve` and `manual_topup_reserve` remain available for on-demand operations (emergency refill, initial funding, post-reconfiguration).
+The timer is the steady-state heartbeat. Manual `rebalance_reserve` and `manual_topup_reserve` remain available for on-demand operations (emergency refill, initial funding, post-reconfiguration); only `manual_topup_reserve` reaches a reserve with `allow_auto_rebalance = false`.
 
 ### Global policy
 
