@@ -88,7 +88,7 @@ pub(crate) fn prune_old_events(events: &mut Vec<MintEvent>, now_ns: u64) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use candid::Nat;
 
     use super::{available_mint_budget, cap_to_budget, check_rate_limits, prune_old_events};
@@ -99,6 +99,14 @@ mod tests {
 
     const NANOS_PER_DAY: u64 = 86_400_000_000_000;
     const NANOS_PER_WEEK: u64 = 604_800_000_000_000;
+
+    /// A mint of `amount` at `timestamp_ns`.
+    pub(crate) fn event(timestamp_ns: u64, amount: u64) -> MintEvent {
+        MintEvent {
+            timestamp_ns,
+            amount: Nat::from(amount),
+        }
+    }
 
     // -- cap_to_budget -------------------------------------------------------
 
@@ -143,10 +151,7 @@ mod tests {
     fn budget_partially_used() {
         let limits = per_hour(500);
         let now = NANOS_PER_HOUR * 2;
-        let events = vec![MintEvent {
-            timestamp_ns: now - NANOS_PER_HOUR / 2,
-            amount: Nat::from(200_u64),
-        }];
+        let events = vec![event(now - NANOS_PER_HOUR / 2, 200)];
         let budget = available_mint_budget(Some(&limits), &events, now);
         assert_eq!(budget, Some(Nat::from(300_u64)));
     }
@@ -155,10 +160,7 @@ mod tests {
     fn budget_exhausted() {
         let limits = per_hour(500);
         let now = NANOS_PER_HOUR * 2;
-        let events = vec![MintEvent {
-            timestamp_ns: now - 100,
-            amount: Nat::from(600_u64),
-        }];
+        let events = vec![event(now - 100, 600)];
         let budget = available_mint_budget(Some(&limits), &events, now);
         assert_eq!(budget, Some(Nat::from(0_u64)));
     }
@@ -170,10 +172,7 @@ mod tests {
             ..per_hour(500)
         };
         let now = NANOS_PER_DAY * 2;
-        let events = vec![MintEvent {
-            timestamp_ns: now - NANOS_PER_HOUR / 2,
-            amount: Nat::from(100_u64),
-        }];
+        let events = vec![event(now - NANOS_PER_HOUR / 2, 100)];
         let budget = available_mint_budget(Some(&limits), &events, now);
         assert_eq!(budget, Some(Nat::from(400_u64)));
     }
@@ -182,10 +181,7 @@ mod tests {
     fn old_events_outside_window_ignored() {
         let limits = per_hour(500);
         let now = NANOS_PER_DAY;
-        let events = vec![MintEvent {
-            timestamp_ns: now - NANOS_PER_HOUR * 2,
-            amount: Nat::from(9999_u64),
-        }];
+        let events = vec![event(now - NANOS_PER_HOUR * 2, 9999)];
         let budget = available_mint_budget(Some(&limits), &events, now);
         assert_eq!(budget, Some(Nat::from(500_u64)));
     }
@@ -214,10 +210,7 @@ mod tests {
     fn check_accounts_for_existing_usage() {
         let limits = per_hour(500);
         let now = NANOS_PER_HOUR * 2;
-        let events = vec![MintEvent {
-            timestamp_ns: now - 100,
-            amount: Nat::from(400_u64),
-        }];
+        let events = vec![event(now - 100, 400)];
         let r = check_rate_limits(&limits, &events, &Nat::from(200_u64), now);
         assert!(matches!(
             r,
@@ -231,16 +224,7 @@ mod tests {
     #[test]
     fn prune_removes_old_events() {
         let now = NANOS_PER_WEEK * 100;
-        let mut events = vec![
-            MintEvent {
-                timestamp_ns: 1,
-                amount: Nat::from(10_u64),
-            },
-            MintEvent {
-                timestamp_ns: now - NANOS_PER_DAY,
-                amount: Nat::from(20_u64),
-            },
-        ];
+        let mut events = vec![event(1, 10), event(now - NANOS_PER_DAY, 20)];
         prune_old_events(&mut events, now);
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].amount, Nat::from(20_u64));

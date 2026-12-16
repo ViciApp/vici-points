@@ -141,8 +141,10 @@ pub(crate) mod tests {
 
     use super::{check_manual_topup, commit_mint, MintSnapshot};
     use crate::{
-        model::{MintEvent, MinterError, ReserveRecord},
-        services::{rate_windows::tests::per_hour, reserve::tests::sample_config},
+        model::{MinterError, ReserveRecord},
+        services::{
+            rate_limit::tests::event, rate_windows::tests::per_hour, reserve::tests::sample_config,
+        },
         state::State,
     };
 
@@ -151,10 +153,7 @@ pub(crate) mod tests {
         ReserveRecord {
             config: sample_config(),
             lifetime_minted: Nat::from(300_u64),
-            mint_events: vec![MintEvent {
-                timestamp_ns: 1,
-                amount: Nat::from(300_u64),
-            }],
+            mint_events: vec![event(1, 300)],
         }
     }
 
