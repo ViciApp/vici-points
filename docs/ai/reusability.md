@@ -67,7 +67,7 @@ idempotency record a top-up in flight for this reserve) and `release_mint_claim`
 `ledger::call_ledger` (one ledger call, failures mapped to `LedgerError`, the
 way a new ledger method goes in) (`services/ledger.rs:14`);
 `rebalance::for_each_reserve` (run a flow on every reserve, one failure not
-stopping the rest) (`services/rebalance.rs:121`).
+stopping the rest) (`services/rebalance.rs:125`).
 
 ## Types (`model.rs`)
 
