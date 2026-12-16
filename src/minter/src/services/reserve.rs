@@ -139,7 +139,9 @@ pub(crate) mod tests {
     use icrc_ledger_types::icrc1::account::Account;
 
     use super::compute_rebalance;
-    use crate::model::{ComputedRebalance, GlobalPolicy, RebalanceAction, ReserveConfig};
+    use crate::model::{
+        ComputedRebalance, GlobalPolicy, MinterError, RebalanceAction, ReserveConfig,
+    };
 
     pub(crate) fn sample_config() -> ReserveConfig {
         ReserveConfig {
@@ -287,7 +289,7 @@ pub(crate) mod tests {
         let mut p = sample_policy();
         p.minting_enabled = false;
         let r = compute_rebalance(&c, &Nat::from(0_u64), &Nat::from(0_u64), &p);
-        assert!(r.is_err());
+        assert!(matches!(r, Err(MinterError::MintingDisabled)));
     }
 
     #[test]
