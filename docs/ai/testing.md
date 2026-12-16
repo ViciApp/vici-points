@@ -25,7 +25,7 @@ Copy the style of `services/reserve.rs`:
   `test_` prefix (`redundant_test_prefix` is denied):
   `caps_at_max_topup_per_rebalance`, `rejects_empty_label`.
 - Fixtures are small builder functions in the test module (`sample_config`,
-  `sample_policy`, `services/reserve.rs:144-170`); a test mutates the field it
+  `sample_policy`, `services/reserve.rs:146-172`); a test mutates the field it
   is about. Another module's tests reuse `sample_config` from
   `services::reserve::tests`, `per_hour` (rate limits with only an hourly cap)
   from `services::rate_windows::tests`, `sample_record` (a reserve with one
