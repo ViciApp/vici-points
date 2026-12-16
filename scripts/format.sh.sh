@@ -30,7 +30,11 @@ list_files() {
 
 # Selects eligible files; filenames are read from stdin, one line per filename.
 filter() {
-  while read -r line; do if [[ "$line" = *.sh ]] || grep -qw Bourne <<<"$(file "$line")"; then echo "$line"; fi; done
+  while read -r line; do
+    if [[ "$line" == *.sh ]] || grep -qw Bourne <<<"$(file "$line")"; then
+      echo "$line"
+    fi
+  done
 }
 
 # Formatting options
