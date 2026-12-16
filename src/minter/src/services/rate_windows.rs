@@ -94,7 +94,10 @@ pub(crate) mod tests {
     use candid::Nat;
 
     use super::{validate_rate_limits, WINDOWS};
-    use crate::model::RateLimits;
+    use crate::{model::RateLimits, services::reserve_config::tests::assert_invalid};
+
+    const NOT_MORE_RESTRICTIVE: &str =
+        "Rate limits must be progressively more restrictive for larger time windows";
 
     /// Rate limits with only an hourly cap, the shape most tests need.
     pub(crate) fn per_hour(cap: u64) -> RateLimits {
@@ -155,7 +158,7 @@ pub(crate) mod tests {
             max_amount_per_day: Some(Nat::from(2400_u64)), // 2400/24 = 100, not strictly less
             ..per_hour(100)
         };
-        assert!(validate_rate_limits(&limits).is_err());
+        assert_invalid(validate_rate_limits(&limits), NOT_MORE_RESTRICTIVE);
     }
 
     #[test]
@@ -164,7 +167,7 @@ pub(crate) mod tests {
             max_amount_per_day: Some(Nat::from(3000_u64)), // 3000/24 = 125 > 100
             ..per_hour(100)
         };
-        assert!(validate_rate_limits(&limits).is_err());
+        assert_invalid(validate_rate_limits(&limits), NOT_MORE_RESTRICTIVE);
     }
 
     #[test]

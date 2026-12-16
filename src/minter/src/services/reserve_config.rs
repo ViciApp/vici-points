@@ -71,11 +71,20 @@ pub(crate) fn validate_reserve_update(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use candid::Nat;
 
     use super::{validate_reserve_config, validate_reserve_update};
-    use crate::services::reserve::tests::sample_config;
+    use crate::{model::MinterError, services::reserve::tests::sample_config};
+
+    /// Several rules reject with the same variant, so only the reason says
+    /// which rule fired.
+    pub(crate) fn assert_invalid(r: Result<(), MinterError>, reason: &str) {
+        match r {
+            Err(MinterError::InvalidConfig { reason: got }) => assert_eq!(got, reason),
+            other => panic!("expected InvalidConfig, got {other:?}"),
+        }
+    }
 
     #[test]
     fn valid_invariants_accepted() {
@@ -88,21 +97,27 @@ mod tests {
     fn rejects_min_greater_than_target() {
         let mut c = sample_config();
         c.min_balance = Nat::from(2000_u64);
-        assert!(validate_reserve_config(&c).is_err());
+        assert_invalid(
+            validate_reserve_config(&c),
+            "min_balance must be <= target_balance",
+        );
     }
 
     #[test]
     fn rejects_target_greater_than_max() {
         let mut c = sample_config();
         c.max_balance = Some(Nat::from(500_u64));
-        assert!(validate_reserve_config(&c).is_err());
+        assert_invalid(
+            validate_reserve_config(&c),
+            "target_balance must be <= max_balance",
+        );
     }
 
     #[test]
     fn rejects_empty_label() {
         let mut c = sample_config();
         c.label = String::new();
-        assert!(validate_reserve_config(&c).is_err());
+        assert_invalid(validate_reserve_config(&c), "Label cannot be empty");
     }
 
     #[test]
@@ -118,7 +133,10 @@ mod tests {
         let mut c = sample_config();
         c.lifetime_received_minimum = Some(Nat::from(5000_u64));
         c.lifetime_received_maximum = Some(Nat::from(1000_u64));
-        assert!(validate_reserve_config(&c).is_err());
+        assert_invalid(
+            validate_reserve_config(&c),
+            "lifetime_received_maximum must be >= lifetime_received_minimum",
+        );
     }
 
     #[test]
@@ -136,7 +154,10 @@ mod tests {
         current.lifetime_received_minimum = Some(Nat::from(500_u64));
         let mut updated = current.clone();
         updated.lifetime_received_minimum = Some(Nat::from(400_u64));
-        assert!(validate_reserve_update(&current, &updated).is_err());
+        assert_invalid(
+            validate_reserve_update(&current, &updated),
+            "lifetime_received_minimum can only increase, not decrease",
+        );
     }
 
     #[test]
@@ -152,6 +173,9 @@ mod tests {
         let current = sample_config();
         let mut updated = current.clone();
         updated.label = String::new();
-        assert!(validate_reserve_update(&current, &updated).is_err());
+        assert_invalid(
+            validate_reserve_update(&current, &updated),
+            "Label cannot be empty",
+        );
     }
 }
