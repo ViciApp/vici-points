@@ -365,7 +365,7 @@ mod tests {
     use crate::{
         api::admin::params::tests::no_changes,
         model::{IdempotencyRecord, MinterError, ReserveRecord},
-        services::mint::tests::sample_record,
+        services::{mint::tests::sample_record, reserve_config::tests::assert_invalid},
         state::STATE,
     };
 
@@ -398,12 +398,10 @@ mod tests {
         arg.lifetime_received_minimum = Some(Nat::from(400_u64));
         arg.target_balance = Some(Nat::from(2000_u64));
         arg.label = Some(String::new());
-        let err = update_reserve_impl(arg).unwrap_err();
-        assert!(matches!(
-            err,
-            MinterError::InvalidConfig { reason }
-                if reason == "lifetime_received_minimum can only increase, not decrease"
-        ));
+        assert_invalid(
+            update_reserve_impl(arg),
+            "lifetime_received_minimum can only increase, not decrease",
+        );
         let config = stored().config;
         assert_eq!(config.lifetime_received_minimum, Some(Nat::from(500_u64)));
         assert_eq!(config.target_balance, Nat::from(1000_u64));
@@ -444,11 +442,10 @@ mod tests {
             s.reserve_mint_inflight.insert(0);
             s.idempotency.insert(String::from("k"), pending);
         });
-        assert!(matches!(
+        assert_invalid(
             release_stuck_mint_state_impl(0, Some("k")),
-            Err(MinterError::InvalidConfig { reason })
-                if reason == "idempotency key is pending for a different reserve"
-        ));
+            "idempotency key is pending for a different reserve",
+        );
         STATE.with_borrow(|s| {
             assert!(s.reserve_mint_inflight.is_empty());
             assert!(s.idempotency.contains_key("k"));

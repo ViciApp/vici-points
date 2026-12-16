@@ -46,6 +46,8 @@ Copy the style of `services/reserve.rs`:
   it pins the exact `InvalidConfig` reason.
 - A skipped rebalance is asserted with `assert_skipped` from the test module
   of `services/reserve.rs`: it pins the exact reason and a zero `mint_amount`.
+  `assert_minted` and `assert_already_funded` there pin the other two
+  outcomes, and `compute` runs `compute_rebalance` on plain numbers.
 - `unwrap()` is fine in tests; keep it out of production code (rule 6).
 
 ## Where a new test goes
