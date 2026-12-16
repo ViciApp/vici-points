@@ -1,12 +1,14 @@
 # Testing
 
+Paths are relative to `src/minter/src/`.
+
 ## Where tests live
 
 - **Unit tests** sit in a `#[cfg(test)] mod tests` at the bottom of the file
-  they test. Today that is `src/minter/src/services/reserve.rs:136`
-  (`compute_rebalance`), `reserve_config.rs:73` (config validation),
-  `rate_windows.rs:92` (the windows
-  and their validation), `rate_limit.rs:90` (budget, cap, checks, pruning),
+  they test. Today that is `services/reserve.rs:136` (`compute_rebalance`),
+  `services/reserve_config.rs:73` (config validation),
+  `services/rate_windows.rs:92` (the windows and their validation),
+  `services/rate_limit.rs:90` (budget, cap, checks, pruning),
   `api/admin/params.rs:97` (`UpdateReserveArg::apply_to`),
   `services/mint.rs:138` (the mint lock, the top-up check and the commit, on a
   plain `State`) and
@@ -33,12 +35,12 @@ Copy the style of `services/reserve.rs`:
   `api::admin::params::tests` rather than writing a second one.
 - Time is a parameter: pass `now_ns`, built from the window constants when
   the window matters (`NANOS_PER_HOUR * 2`, or the `NANOS_PER_DAY` and
-  `NANOS_PER_WEEK` of the test module in `rate_limit.rs`); never call
+  `NANOS_PER_WEEK` of the test module in `services/rate_limit.rs`); never call
   `time()`.
 - Assert the outcome a caller sees: the `RebalanceAction`, the `mint_amount`,
   or `matches!(r, Err(MinterError::RateLimitExceeded { .. }))`.
 - A skipped rebalance is asserted with `assert_skipped` from the test module
-  of `reserve.rs`: it pins the exact reason and a zero `mint_amount`.
+  of `services/reserve.rs`: it pins the exact reason and a zero `mint_amount`.
 - `unwrap()` is fine in tests; keep it out of production code (rule 6).
 
 ## Where a new test goes
