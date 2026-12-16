@@ -26,7 +26,7 @@ the root.
   `guards.rs:5`). Authorization failures are guard rejections, not
   `MinterError` values (`model.rs:243-244`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
-  `api/admin/api.rs:342-360`. The preview itself is a flow, next to the
+  `api/admin/api.rs:340-358`. The preview itself is a flow, next to the
   rebalance it previews (`services/rebalance.rs:88`).
 - **Partial updates use `Option<Option<T>>`**: omit keeps, `null` clears, a
   value sets. The struct carries `#[expect(clippy::option_option)]` with the
@@ -101,7 +101,7 @@ Every mint, automatic or manual, follows the same five steps:
 
 Manual top-ups add **idempotency**: a key is reserved as `Pending` in the same
 borrow as the lock, replayed from `Completed`, and rejected while pending
-(`api/admin/api.rs:245-276`).
+(`api/admin/api.rs:243-274`).
 
 ## Pure rules
 
@@ -138,7 +138,7 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 - A function over a size limit today carries
   `#[expect(clippy::too_many_lines, reason = "baseline, ...")]` and the like,
   with its size pinned in `scripts/lint.fn-size.sh`
-  (`api/admin/api.rs:236-239`). Those pins only shrink; never add one to
+  (`api/admin/api.rs:234-237`). Those pins only shrink; never add one to
   new code. See [the quality gate](./pr-and-ci.md#quality-gate).
 
 ## Anti-patterns in the code today
@@ -147,7 +147,7 @@ Do not copy these. Each is a follow-up of its own; fix one only in a PR whose
 purpose it is (rule 2, scoped).
 
 - **A flow in the API layer.** The manual top-up flow, with its own
-  idempotency, lock, ledger call and commit, lives in `api/admin/api.rs:228-322`
+  idempotency, lock, ledger call and commit, lives in `api/admin/api.rs:228-320`
   while the rebalance flow lives in `services/rebalance.rs`. New flows go in
   `services/`.
 - **Twin structs.** `AddReserveArg` and `ReserveConfig` hold the same fields,

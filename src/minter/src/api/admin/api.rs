@@ -231,8 +231,6 @@ enum ManualTopupBegin {
     Started(MintSnapshot),
 }
 
-/// Core manual top-up logic, returning a standard `Result` for ergonomic
-/// use of `?` internally.
 #[expect(
     clippy::too_many_lines,
     reason = "baseline, pinned in scripts/lint.fn-size.sh"
