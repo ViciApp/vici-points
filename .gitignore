@@ -7,7 +7,6 @@ out/
 
 # Mac OSX temporary files
 .DS_Store
-**/.DS_Store
 
 # dfx temporary files
 .dfx/
@@ -18,10 +17,8 @@ out/
 # rust
 target/
 
-# frontend code
+# npm packages
 node_modules/
-dist/
-.svelte-kit/
 
 # environment variables
 .env
