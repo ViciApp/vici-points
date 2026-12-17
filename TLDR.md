@@ -2,7 +2,7 @@
 
 **What:** Gameplay point system (symbol: **VXP**). Non-monetary, high-volume, zero friction.
 
-**Total supply:** fixed, and split across reserves: see [Tokenomics](TOKENOMICS.md#total-supply-and-allocation).
+**Total supply:** a target maximum, split across reserves: see [Tokenomics](TOKENOMICS.md#total-supply-and-allocation).
 
 **Who earns:** Everyone. Every user, instantly, by participating.
 

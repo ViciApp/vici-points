@@ -72,11 +72,11 @@ Reserve caps sum exactly to the total supply. Each is registered as a separate m
 
 XP emissions are generous: every user should feel rewarded for participating.
 
-| Phase     | Share of total supply | Approx. XP |
-| --------- | --------------------- | ---------- |
-| Years 1–3 | **60%**               | ~600M      |
-| Years 4–7 | **30%**               | ~300M      |
-| Year 8+   | **10%**               | ~100M      |
+| Phase     | Share of total supply |
+| --------- | --------------------- |
+| Years 1–3 | **60%**               |
+| Years 4–7 | **30%**               |
+| Year 8+   | **10%**               |
 
 **Intent:** strong early emissions to bootstrap the user base and establish the gameplay loop, then a long tail.
 
