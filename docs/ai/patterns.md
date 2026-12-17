@@ -27,7 +27,7 @@ the root.
   `MinterError` values (`model.rs:243-244`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
   `api/admin/api.rs:340-358`. The preview itself is a flow, next to the
-  rebalance it previews (`services/rebalance.rs:94`).
+  rebalance it previews (`services/rebalance.rs:92`).
 - **Partial updates use `Option<Option<T>>`**: omit keeps, `null` clears, a
   value sets. The struct carries `#[expect(clippy::option_option)]` with the
   reason: `api/admin/params.rs:12`. `UpdateReserveArg::apply_to` merges it
@@ -95,7 +95,7 @@ Every mint, automatic or manual, follows the same five steps:
 5. **Release the lock on every early exit**: `release_mint_lock`
    (`services/mint.rs:108`) or, with an idempotency key, `release_mint_claim`
    (`api/admin/api.rs:184`), chained on the fallible step as
-   `.inspect_err(|_| release_mint_lock(id))?` (`services/rebalance.rs:31`). A
+   `.inspect_err(|_| release_mint_lock(id))?` (`services/rebalance.rs:29`). A
    lock left behind blocks the reserve until a controller calls
    `release_stuck_mint_state`.
 
@@ -107,18 +107,18 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 
 - Validation and amount computation take plain values and return
   `Result<_, MinterError>` or a value: `services/rate_windows.rs:66`
-  (`validate_rate_limits`), `services/rate_limit.rs:32`
-  (`available_mint_budget`), `services/reserve.rs:19`
+  (`validate_rate_limits`), `services/rate_limit.rs:31`
+  (`available_mint_budget`), `services/reserve.rs:18`
   (`compute_rebalance`). `now_ns` is a parameter, never `time()` inside.
 - A rebalance a check stops is built by `skipped`, with its reason and the
-  deficits found so far (`services/reserve.rs:125`); one with no deficit is
+  deficits found so far (`services/reserve.rs:124`); one with no deficit is
   `AlreadyFunded`.
 - Amounts are `candid::Nat` end to end, and a bounded difference goes
-  through `shortfall` (`services/reserve.rs:76`), which compares before it
+  through `shortfall` (`services/reserve.rs:75`), which compares before it
   subtracts, so it never underflows: the deficits, the room under each cap
   and the rate-limit budget all use it.
 - `compute_rebalance` takes the larger deficit and hands it to `cap_amount`
-  (`services/reserve.rs:93`), which applies every cap in a fixed order and
+  (`services/reserve.rs:92`), which applies every cap in a fixed order and
   returns the skip reason when the balance or the lifetime cap leaves no
   room.
 - Larger rate-limit windows must be strictly more restrictive; compared by
