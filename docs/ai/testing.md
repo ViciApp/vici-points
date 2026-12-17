@@ -43,7 +43,9 @@ Copy the style of `services/reserve.rs`:
   `check_rate_limits` tests in `services/rate_limit.rs` pin the window, limit,
   usage and request of `RateLimitExceeded`). A rejected config is asserted
   with `assert_invalid` from the test module of `services/reserve_config.rs`:
-  it pins the exact `InvalidConfig` reason.
+  it pins the exact `InvalidConfig` reason. A persisted type has no
+  `PartialEq`: compare it whole with `assert_same_fields` from
+  `api::admin::params::tests`.
 - A skipped rebalance is asserted with `assert_skipped` from the test module
   of `services/reserve.rs`: it pins the exact reason and a zero `mint_amount`.
   `assert_minted` and `assert_already_funded` there pin the other two

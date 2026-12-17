@@ -10,14 +10,14 @@ field() {
   }
 }
 
-for tool in "${@}"; do
+for tool in "$@"; do
   echo "Installing '$tool'..."
   export tool
   install_method="$(field method)"
   echo "  install_method: $install_method"
   case "$install_method" in
   "apt")
-    sudo apt-get install -yy "${tool}"
+    sudo apt-get install -yy "$tool"
     ;;
   "curl")
     version="$(field version)"
@@ -34,7 +34,7 @@ for tool in "${@}"; do
     ;;
   "cargo-binstall")
     version="$(field version)"
-    cargo binstall --force --no-confirm "${tool}@$version"
+    cargo binstall --force --no-confirm "$tool@$version"
     ;;
   "go")
     version="$(field version)"

@@ -363,7 +363,7 @@ mod tests {
 
     use super::{release_stuck_mint_state_impl, remove_reserve_impl, update_reserve_impl};
     use crate::{
-        api::admin::params::tests::no_changes,
+        api::admin::params::tests::{assert_same_fields, no_changes},
         model::{IdempotencyRecord, MinterError, ReserveRecord},
         services::{mint::tests::sample_record, reserve_config::tests::assert_invalid},
         state::STATE,
@@ -394,6 +394,7 @@ mod tests {
     #[test]
     fn rejected_update_reports_lowered_minimum_first_and_stores_nothing() {
         store_reserve();
+        let before = stored();
         let mut arg = no_changes();
         arg.lifetime_received_minimum = Some(Nat::from(400_u64));
         arg.target_balance = Some(Nat::from(2000_u64));
@@ -402,9 +403,7 @@ mod tests {
             update_reserve_impl(arg),
             "lifetime_received_minimum can only increase, not decrease",
         );
-        let config = stored().config;
-        assert_eq!(config.lifetime_received_minimum, Some(Nat::from(500_u64)));
-        assert_eq!(config.target_balance, Nat::from(1000_u64));
+        assert_same_fields(&stored(), &before);
     }
 
     #[test]

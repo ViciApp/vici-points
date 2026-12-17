@@ -47,19 +47,19 @@ that adds a shared piece adds its row. Paths are relative to
 
 ## Flows and clients (`services/`)
 
-| Name                           | What it does                                                                                  |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| `rebalance::rebalance_one`     | Lock, read balance, compute, rate-cap, mint, commit for one reserve                           |
-| `rebalance::rebalance_all`     | `rebalance_one` for every reserve, sequentially, failures isolated, each paired with its id   |
-| `rebalance::preview_one`       | What `rebalance_one` would do, without the lock or the mint                                   |
-| `rebalance::preview_all`       | `preview_one` for every reserve, sequentially, failures isolated                              |
-| `mint::MintSnapshot`           | What a mint copies from state before the ledger call; `lock` takes the reserve's mint lock    |
-| `mint::check_manual_topup`     | Whether a manual top-up may mint: flags, per-operation and lifetime caps, rate limits         |
-| `mint::release_mint_lock`      | Releases a reserve's mint lock on an exit without a mint                                      |
-| `mint::commit_mint`            | After a mint: release the lock, add to `lifetime_minted`, record and prune the `MintEvent`    |
-| `ledger::get_balance`          | `icrc1_balance_of` on the ledger, errors mapped to `LedgerError`                              |
-| `ledger::mint_to`              | `icrc1_transfer` from the minting account, memo truncated to 32 bytes, `Duplicate` is success |
-| `timer::start_rebalance_timer` | Arms the serial rebalance timer (every `REBALANCE_INTERVAL`)                                  |
+| Name                           | What it does                                                                                                    |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `rebalance::rebalance_one`     | Lock, read balance, compute, rate-cap, mint, commit for one reserve                                             |
+| `rebalance::rebalance_all`     | `rebalance_one` for every reserve, sequentially, failures isolated, each paired with its id                     |
+| `rebalance::preview_one`       | What `rebalance_one` would do, without the lock or the mint                                                     |
+| `rebalance::preview_all`       | `preview_one` for every reserve, sequentially, failures isolated                                                |
+| `mint::MintSnapshot`           | What a mint copies from state before the ledger call; `lock` takes the mint lock, `read` (the preview) does not |
+| `mint::check_manual_topup`     | Whether a manual top-up may mint: flags, per-operation and lifetime caps, rate limits                           |
+| `mint::release_mint_lock`      | Releases a reserve's mint lock on an exit without a mint                                                        |
+| `mint::commit_mint`            | After a mint: release the lock, add to `lifetime_minted`, record and prune the `MintEvent`                      |
+| `ledger::get_balance`          | `icrc1_balance_of` on the ledger, errors mapped to `LedgerError`                                                |
+| `ledger::mint_to`              | `icrc1_transfer` from the minting account, memo truncated to 32 bytes, `Duplicate` is success                   |
+| `timer::start_rebalance_timer` | Arms the serial rebalance timer (every `REBALANCE_INTERVAL`)                                                    |
 
 Private helpers worth reusing inside their file: `pending_for` (is an
 idempotency record a top-up in flight for this reserve) and `release_mint_claim`
@@ -67,7 +67,7 @@ idempotency record a top-up in flight for this reserve) and `release_mint_claim`
 `ledger::call_ledger` (one ledger call, failures mapped to `LedgerError`, the
 way a new ledger method goes in) (`services/ledger.rs:14`);
 `rebalance::for_each_reserve` (run a flow on every reserve, one failure not
-stopping the rest) (`services/rebalance.rs:121`).
+stopping the rest) (`services/rebalance.rs:125`).
 
 ## Types (`model.rs`)
 

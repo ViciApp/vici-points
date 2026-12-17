@@ -168,6 +168,14 @@ pub(crate) mod tests {
         s
     }
 
+    fn snapshot() -> MintSnapshot {
+        MintSnapshot::read(&state_with_reserve(), 0).unwrap()
+    }
+
+    fn top_up(snapshot: &MintSnapshot, amount: u64) -> Result<(), MinterError> {
+        check_manual_topup(snapshot, 0, &Nat::from(amount), 2)
+    }
+
     #[test]
     fn lock_takes_the_lock_and_copies_the_reserve() {
         let mut s = state_with_reserve();
@@ -216,17 +224,11 @@ pub(crate) mod tests {
         s.reserve_mint_inflight.insert(7);
         assert!(matches!(
             commit_mint(&mut s, 7, &Nat::from(1_u64), 2),
-            Err(MinterError::InternalInvariantViolated { .. })
+            Err(MinterError::InternalInvariantViolated { reason })
+                if reason == "reserve missing after successful ledger mint; \
+                              call release_stuck_mint_state if needed"
         ));
         assert!(s.reserve_mint_inflight.is_empty());
-    }
-
-    fn snapshot() -> MintSnapshot {
-        MintSnapshot::read(&state_with_reserve(), 0).unwrap()
-    }
-
-    fn top_up(snapshot: &MintSnapshot, amount: u64) -> Result<(), MinterError> {
-        check_manual_topup(snapshot, 0, &Nat::from(amount), 2)
     }
 
     #[test]
@@ -270,7 +272,8 @@ pub(crate) mod tests {
         snapshot.policy.max_mint_per_operation = Some(Nat::from(100_u64));
         assert!(matches!(
             top_up(&snapshot, 101),
-            Err(MinterError::AmountExceedsLimit { limit, .. }) if limit == 100_u64
+            Err(MinterError::AmountExceedsLimit { requested, limit })
+                if requested == 101_u64 && limit == 100_u64
         ));
         assert!(top_up(&snapshot, 100).is_ok());
     }
@@ -281,7 +284,8 @@ pub(crate) mod tests {
         snapshot.config.lifetime_received_maximum = Some(Nat::from(500_u64));
         assert!(matches!(
             top_up(&snapshot, 201),
-            Err(MinterError::AmountExceedsLimit { limit, .. }) if limit == 500_u64
+            Err(MinterError::AmountExceedsLimit { requested, limit })
+                if requested == 201_u64 && limit == 500_u64
         ));
         assert!(top_up(&snapshot, 200).is_ok());
     }
