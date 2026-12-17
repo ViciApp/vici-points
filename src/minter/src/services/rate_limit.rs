@@ -93,6 +93,7 @@ pub(crate) mod tests {
 
     use super::{available_mint_budget, cap_to_budget, check_rate_limits, prune_old_events};
     use crate::{
+        api::admin::params::tests::assert_same_fields,
         model::{MintEvent, MinterError, RateLimits},
         services::rate_windows::{tests::per_hour, NANOS_PER_HOUR},
     };
@@ -226,7 +227,6 @@ pub(crate) mod tests {
         let now = NANOS_PER_WEEK * 100;
         let mut events = vec![event(1, 10), event(now - NANOS_PER_DAY, 20)];
         prune_old_events(&mut events, now);
-        assert_eq!(events.len(), 1);
-        assert_eq!(events[0].amount, Nat::from(20_u64));
+        assert_same_fields(&events, &vec![event(now - NANOS_PER_DAY, 20)]);
     }
 }
