@@ -1,11 +1,9 @@
+//! Whether a reserve config, new or updated, may be stored. Pure, with no IO.
+
 use crate::{
     model::{MinterError, ReserveConfig},
     services::rate_windows,
 };
-
-// ---------------------------------------------------------------------------
-// Reserve configuration validation (pure, no IO)
-// ---------------------------------------------------------------------------
 
 /// Validates a complete [`ReserveConfig`], for a new reserve or after a
 /// partial update.
