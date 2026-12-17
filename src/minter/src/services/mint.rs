@@ -12,6 +12,7 @@ use crate::{
 
 /// What a mint reads from state before it awaits the ledger, copied so that no
 /// borrow is held across the call.
+#[derive(Debug)]
 pub(crate) struct MintSnapshot {
     pub(crate) ledger_id: Principal,
     pub(crate) config: ReserveConfig,
@@ -142,11 +143,12 @@ pub(crate) fn commit_mint(
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use candid::Nat;
+    use candid::{Nat, Principal};
 
     use super::{check_manual_topup, commit_mint, MintSnapshot};
     use crate::{
-        model::{MinterError, ReserveRecord},
+        api::admin::params::tests::assert_same_fields,
+        model::{GlobalPolicy, MinterError, ReserveRecord},
         services::{
             rate_limit::tests::event, rate_windows::tests::per_hour, reserve::tests::sample_config,
         },
@@ -181,8 +183,15 @@ pub(crate) mod tests {
         let mut s = state_with_reserve();
         let snapshot = MintSnapshot::lock(&mut s, 0).unwrap();
         assert!(s.reserve_mint_inflight.contains(&0));
-        assert_eq!(snapshot.lifetime_minted, Nat::from(300_u64));
-        assert_eq!(snapshot.mint_events.len(), 1);
+        let record = sample_record();
+        let want = MintSnapshot {
+            ledger_id: Principal::anonymous(),
+            config: record.config,
+            lifetime_minted: record.lifetime_minted,
+            mint_events: record.mint_events,
+            policy: GlobalPolicy::default(),
+        };
+        assert_same_fields(&snapshot, &want);
     }
 
     #[test]
@@ -211,11 +220,12 @@ pub(crate) mod tests {
         MintSnapshot::lock(&mut s, 0).unwrap();
         commit_mint(&mut s, 0, &Nat::from(200_u64), 2).unwrap();
         assert!(s.reserve_mint_inflight.is_empty());
-        let record = s.reserves.get(&0).unwrap();
-        assert_eq!(record.lifetime_minted, Nat::from(500_u64));
-        assert_eq!(record.mint_events.len(), 2);
-        assert_eq!(record.mint_events[1].timestamp_ns, 2);
-        assert_eq!(record.mint_events[1].amount, Nat::from(200_u64));
+        let want = ReserveRecord {
+            lifetime_minted: Nat::from(500_u64),
+            mint_events: vec![event(1, 300), event(2, 200)],
+            ..sample_record()
+        };
+        assert_same_fields(s.reserves.get(&0).unwrap(), &want);
     }
 
     #[test]

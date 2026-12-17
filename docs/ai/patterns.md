@@ -47,7 +47,7 @@ the root.
 - `TransferError::Duplicate` is a success that returns the original block:
   `services/ledger.rs:93-99`.
 - After a successful mint, a missing reserve is
-  `InternalInvariantViolated`, never a panic: `services/mint.rs:116-133`.
+  `InternalInvariantViolated`, never a panic: `services/mint.rs:117-134`.
 - An error with no caller to return it to, as in the rebalance timer, goes to
   the canister log with `ic_cdk::println!`, never dropped:
   `services/timer.rs:20-26`.
@@ -81,19 +81,19 @@ Every mint, automatic or manual, follows the same five steps:
 1. **Lock and snapshot** in one `with_borrow_mut` with `MintSnapshot::lock`:
    insert the id into `reserve_mint_inflight`, fail with
    `ReserveOperationInProgress` if it was there, clone config, counters,
-   events and policy (`services/mint.rs:37`). A read without the lock, as the
-   preview does, is `MintSnapshot::read` (`services/mint.rs:25`).
+   events and policy (`services/mint.rs:38`). A read without the lock, as the
+   preview does, is `MintSnapshot::read` (`services/mint.rs:26`).
 2. **Check** with the pure functions of `services/reserve.rs`
    (`compute_rebalance`) and `services/rate_limit.rs`
    (`available_mint_budget`, `check_rate_limits`); a manual top-up checks
-   its snapshot with `check_manual_topup` (`services/mint.rs:62`).
+   its snapshot with `check_manual_topup` (`services/mint.rs:63`).
 3. **Mint** through `ledger::mint_to` with a memo naming the operation
    (`rebalance:{id}`, `topup:{id}:{key}`).
 4. **Commit** in a new borrow with `commit_mint`: release the lock, add to
    `lifetime_minted`, push a `MintEvent`, `prune_old_events`
-   (`services/mint.rs:118`).
+   (`services/mint.rs:119`).
 5. **Release the lock on every early exit**: `release_mint_lock`
-   (`services/mint.rs:107`) or, with an idempotency key, `release_mint_claim`
+   (`services/mint.rs:108`) or, with an idempotency key, `release_mint_claim`
    (`api/admin/api.rs:184`), chained on the fallible step as
    `.inspect_err(|_| release_mint_lock(id))?` (`services/rebalance.rs:31`). A
    lock left behind blocks the reserve until a controller calls
