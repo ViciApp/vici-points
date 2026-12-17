@@ -143,11 +143,10 @@ pub(crate) mod tests {
     #[test]
     fn valid_decreasing_rate_limits() {
         let limits = RateLimits {
-            max_amount_per_hour: Some(Nat::from(100_u64)),
             max_amount_per_day: Some(Nat::from(2000_u64)), // 2000/24 ≈ 83 < 100
             max_amount_per_week: Some(Nat::from(10000_u64)), // 10000/168 ≈ 60 < 83
-            max_amount_per_month: None,
             max_amount_per_year: Some(Nat::from(100_000_u64)), // 100000/8760 ≈ 11 < 60
+            ..per_hour(100)
         };
         assert!(validate_rate_limits(&limits).is_ok());
     }
