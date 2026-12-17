@@ -9,12 +9,16 @@ use crate::{
 // Rate-limit runtime helpers
 // ---------------------------------------------------------------------------
 
+/// Whether `event` was minted within the last `window_ns` nanoseconds.
+fn in_window(event: &MintEvent, now_ns: u64, window_ns: u64) -> bool {
+    event.timestamp_ns >= now_ns.saturating_sub(window_ns)
+}
+
 /// Sums the token amounts minted within the last `window_ns` nanoseconds.
 fn usage_in_window(events: &[MintEvent], now_ns: u64, window_ns: u64) -> Nat {
-    let cutoff = now_ns.saturating_sub(window_ns);
     events
         .iter()
-        .filter(|e| e.timestamp_ns >= cutoff)
+        .filter(|e| in_window(e, now_ns, window_ns))
         .fold(Nat::from(0_u64), |acc, e| acc + e.amount.clone())
 }
 
@@ -83,8 +87,7 @@ pub(crate) fn check_rate_limits(
 /// Should be called after every successful mint to keep the event list
 /// bounded.
 pub(crate) fn prune_old_events(events: &mut Vec<MintEvent>, now_ns: u64) {
-    let cutoff = now_ns.saturating_sub(WINDOWS[WINDOWS.len() - 1].nanos());
-    events.retain(|e| e.timestamp_ns >= cutoff);
+    events.retain(|e| in_window(e, now_ns, WINDOWS[WINDOWS.len() - 1].nanos()));
 }
 
 #[cfg(test)]

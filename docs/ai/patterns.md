@@ -107,7 +107,7 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 
 - Validation and amount computation take plain values and return
   `Result<_, MinterError>` or a value: `services/rate_windows.rs:66`
-  (`validate_rate_limits`), `services/rate_limit.rs:28`
+  (`validate_rate_limits`), `services/rate_limit.rs:32`
   (`available_mint_budget`), `services/reserve.rs:19`
   (`compute_rebalance`). `now_ns` is a parameter, never `time()` inside.
 - A rebalance a check stops is built by `skipped`, with its reason and the
