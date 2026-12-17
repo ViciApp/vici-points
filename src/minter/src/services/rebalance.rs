@@ -41,8 +41,13 @@ pub(crate) async fn rebalance_one(id: u64) -> Result<RebalanceResponse, MinterEr
     let budget = rate_limit::available_mint_budget(config.rate_limits.as_ref(), &mint_events, now);
     if budget.as_ref().is_some_and(|b| *b == 0_u64) {
         release_mint_lock(id);
-        let reason = String::from("Rate limit budget exhausted");
-        return Ok(not_minted(id, RebalanceAction::Skipped { reason }, balance));
+        return Ok(not_minted(
+            id,
+            RebalanceAction::Skipped {
+                reason: String::from("Rate limit budget exhausted"),
+            },
+            balance,
+        ));
     }
     let mint_amount = rate_limit::cap_to_budget(computed.mint_amount, budget);
 

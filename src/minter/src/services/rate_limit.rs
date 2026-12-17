@@ -67,8 +67,7 @@ pub(crate) fn check_rate_limits(
     for window in &WINDOWS {
         if let Some(limit) = (window.limit)(limits) {
             let used = usage_in_window(events, now_ns, window.nanos());
-            let projected = used.clone() + amount.clone();
-            if &projected > limit {
+            if &(used.clone() + amount.clone()) > limit {
                 return Err(MinterError::RateLimitExceeded {
                     window: String::from(window.label),
                     limit: limit.clone(),
