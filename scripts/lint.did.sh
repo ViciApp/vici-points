@@ -41,11 +41,6 @@ check_result_types() {
   }
 }
 
-check() {
-  local f
-  for f in "${CANDID_FILES[@]}"; do
-    check_result_types "$f"
-  done
-}
-
-check
+for f in "${CANDID_FILES[@]}"; do
+  check_result_types "$f"
+done
