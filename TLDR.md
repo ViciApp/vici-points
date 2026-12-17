@@ -2,7 +2,7 @@
 
 **What:** Gameplay point system (symbol: **VXP**). Non-monetary, high-volume, zero friction.
 
-**Total supply:** 1,000,000,000 XP
+**Total supply:** fixed, and split across reserves: see [Tokenomics](TOKENOMICS.md#total-supply-and-allocation).
 
 **Who earns:** Everyone. Every user, instantly, by participating.
 

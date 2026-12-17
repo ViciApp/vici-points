@@ -37,13 +37,13 @@ A third layer, **settlement** (stablecoin for real-money prediction markets), is
 
 ## ICRC reality vs. target economics
 
-| Aspect                 | ICRC / ledger                   | Target policy                                                                           |
-| ---------------------- | ------------------------------- | --------------------------------------------------------------------------------------- |
-| New tokens             | Minted from the minting account | Same mechanism                                                                          |
-| Maximum supply         | Not a hard ledger cap           | **1,000,000,000 XP** as the maximum committed amount, enforced by reserve configuration |
-| Where minted tokens go | Transfers from minter           | Only to **pre-approved reserve accounts**; the minter does not mint to arbitrary users  |
+| Aspect                 | ICRC / ledger                   | Target policy                                                                                                       |
+| ---------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| New tokens             | Minted from the minting account | Same mechanism                                                                                                      |
+| Maximum supply         | Not a hard ledger cap           | The [total supply](#total-supply-and-allocation) as the maximum committed amount, enforced by reserve configuration |
+| Where minted tokens go | Transfers from minter           | Only to **pre-approved reserve accounts**; the minter does not mint to arbitrary users                              |
 
-**Operational model:** each gameplay category (predictions, onboarding, streaks, etc.) maps to a **minter reserve** with its own `lifetime_received_maximum` and rate limits. The sum of all reserve caps equals 1B XP. The [minter README](src/minter/README.md) documents the exact fields.
+**Operational model:** each gameplay category (predictions, onboarding, streaks, etc.) maps to a **minter reserve** with its own `lifetime_received_maximum` and rate limits. The [minter README](src/minter/README.md) documents the exact fields.
 
 ---
 
@@ -62,7 +62,7 @@ All XP is community/gameplay allocation. There are no corporate reserves (no tre
 | **campaign**    | 50M      | 5%    | Promotions, referral bonuses, events                | yes            |
 | **buffer**      | 50M      | 5%    | Strategic reserve for future gameplay features      | no (manual)    |
 
-Reserve caps sum exactly to 1,000M. Each is registered as a separate minter reserve with its own principal, so per-category caps are enforced on-chain.
+Reserve caps sum exactly to the total supply. Each is registered as a separate minter reserve with its own principal, so per-category caps are enforced on-chain.
 
 ---
 
@@ -72,11 +72,11 @@ Reserve caps sum exactly to 1,000M. Each is registered as a separate minter rese
 
 XP emissions are generous: every user should feel rewarded for participating.
 
-| Phase     | Share of total supply | Approx. from 1B |
-| --------- | --------------------- | --------------- |
-| Years 1–3 | **60%**               | ~600M           |
-| Years 4–7 | **30%**               | ~300M           |
-| Year 8+   | **10%**               | ~100M           |
+| Phase     | Share of total supply | Approx. XP |
+| --------- | --------------------- | ---------- |
+| Years 1–3 | **60%**               | ~600M      |
+| Years 4–7 | **30%**               | ~300M      |
+| Year 8+   | **10%**               | ~100M      |
 
 **Intent:** strong early emissions to bootstrap the user base and establish the gameplay loop, then a long tail.
 
