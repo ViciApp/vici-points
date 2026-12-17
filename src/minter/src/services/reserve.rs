@@ -171,6 +171,27 @@ pub(crate) mod tests {
         }
     }
 
+    /// `compute_rebalance` for a reserve holding `balance` that has received
+    /// `minted` over its lifetime.
+    fn compute(
+        c: &ReserveConfig,
+        p: &GlobalPolicy,
+        balance: u64,
+        minted: u64,
+    ) -> ComputedRebalance {
+        compute_rebalance(c, &Nat::from(balance), &Nat::from(minted), p).unwrap()
+    }
+
+    fn assert_minted(r: &ComputedRebalance, amount: u64) {
+        assert_eq!(r.action, RebalanceAction::Minted);
+        assert_eq!(r.mint_amount, Nat::from(amount));
+    }
+
+    fn assert_already_funded(r: &ComputedRebalance) {
+        assert_eq!(r.action, RebalanceAction::AlreadyFunded);
+        assert_eq!(r.mint_amount, Nat::from(0_u64));
+    }
+
     fn assert_skipped(r: &ComputedRebalance, reason: &str) {
         let skipped = RebalanceAction::Skipped {
             reason: String::from(reason),
@@ -185,27 +206,24 @@ pub(crate) mod tests {
     fn already_funded_when_at_target() {
         let c = sample_config();
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(1000_u64), &Nat::from(0_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::AlreadyFunded);
-        assert_eq!(r.mint_amount, Nat::from(0_u64));
+        let r = compute(&c, &p, 1000, 0);
+        assert_already_funded(&r);
     }
 
     #[test]
     fn already_funded_when_above_target() {
         let c = sample_config();
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(2000_u64), &Nat::from(0_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::AlreadyFunded);
-        assert_eq!(r.mint_amount, Nat::from(0_u64));
+        let r = compute(&c, &p, 2000, 0);
+        assert_already_funded(&r);
     }
 
     #[test]
     fn mints_full_deficit() {
         let c = sample_config();
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(0_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::Minted);
-        assert_eq!(r.mint_amount, Nat::from(700_u64));
+        let r = compute(&c, &p, 300, 0);
+        assert_minted(&r, 700);
     }
 
     #[test]
@@ -213,9 +231,8 @@ pub(crate) mod tests {
         let mut c = sample_config();
         c.max_topup_per_rebalance = Some(Nat::from(200_u64));
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(0_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::Minted);
-        assert_eq!(r.mint_amount, Nat::from(200_u64));
+        let r = compute(&c, &p, 300, 0);
+        assert_minted(&r, 200);
     }
 
     #[test]
@@ -224,9 +241,8 @@ pub(crate) mod tests {
         c.target_balance = Nat::from(500_u64);
         c.max_balance = Some(Nat::from(500_u64));
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(0_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::Minted);
-        assert_eq!(r.mint_amount, Nat::from(200_u64));
+        let r = compute(&c, &p, 300, 0);
+        assert_minted(&r, 200);
     }
 
     #[test]
@@ -234,9 +250,8 @@ pub(crate) mod tests {
         let c = sample_config();
         let mut p = sample_policy();
         p.max_mint_per_operation = Some(Nat::from(100_u64));
-        let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(0_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::Minted);
-        assert_eq!(r.mint_amount, Nat::from(100_u64));
+        let r = compute(&c, &p, 300, 0);
+        assert_minted(&r, 100);
     }
 
     #[test]
@@ -249,7 +264,7 @@ pub(crate) mod tests {
             c.lifetime_received_maximum = cap(2);
             let mut p = sample_policy();
             p.max_mint_per_operation = cap(3);
-            let r = compute_rebalance(&c, &Nat::from(0_u64), &Nat::from(0_u64), &p).unwrap();
+            let r = compute(&c, &p, 0, 0);
             assert_eq!(r.action, RebalanceAction::Minted, "cap {smallest}");
             assert_eq!(r.mint_amount, Nat::from(400_u64), "cap {smallest}");
         }
@@ -261,7 +276,7 @@ pub(crate) mod tests {
         c.max_balance = Some(Nat::from(500_u64));
         c.lifetime_received_maximum = Some(Nat::from(500_u64));
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(500_u64), &Nat::from(500_u64), &p).unwrap();
+        let r = compute(&c, &p, 500, 500);
         assert_skipped(&r, "Balance already at or above max_balance");
     }
 
@@ -270,7 +285,7 @@ pub(crate) mod tests {
         let mut c = sample_config();
         c.enabled = false;
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(0_u64), &Nat::from(0_u64), &p).unwrap();
+        let r = compute(&c, &p, 0, 0);
         assert_skipped(&r, "Reserve is disabled");
     }
 
@@ -279,7 +294,7 @@ pub(crate) mod tests {
         let mut c = sample_config();
         c.allow_auto_rebalance = false;
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(0_u64), &Nat::from(0_u64), &p).unwrap();
+        let r = compute(&c, &p, 0, 0);
         assert_skipped(&r, "Auto-rebalance not allowed for this reserve");
     }
 
@@ -297,7 +312,7 @@ pub(crate) mod tests {
         let mut c = sample_config();
         c.max_topup_per_rebalance = Some(Nat::from(0_u64));
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(0_u64), &p).unwrap();
+        let r = compute(&c, &p, 300, 0);
         assert_skipped(&r, "Amount capped to zero by policy or config limits");
         assert_eq!(r.cyclical_deficit, Nat::from(700_u64));
     }
@@ -306,9 +321,8 @@ pub(crate) mod tests {
     fn mints_from_zero_to_target() {
         let c = sample_config();
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(0_u64), &Nat::from(0_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::Minted);
-        assert_eq!(r.mint_amount, Nat::from(1000_u64));
+        let r = compute(&c, &p, 0, 0);
+        assert_minted(&r, 1000);
     }
 
     // -- compute_rebalance (lifetime guarantee) ------------------------------
@@ -318,9 +332,8 @@ pub(crate) mod tests {
         let mut c = sample_config();
         c.lifetime_received_minimum = Some(Nat::from(5000_u64));
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(1000_u64), &Nat::from(500_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::Minted);
-        assert_eq!(r.mint_amount, Nat::from(4500_u64));
+        let r = compute(&c, &p, 1000, 500);
+        assert_minted(&r, 4500);
         assert_eq!(r.cyclical_deficit, Nat::from(0_u64));
         assert_eq!(r.lifetime_deficit, Nat::from(4500_u64));
     }
@@ -330,9 +343,8 @@ pub(crate) mod tests {
         let mut c = sample_config();
         c.lifetime_received_minimum = Some(Nat::from(200_u64));
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(100_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::Minted);
-        assert_eq!(r.mint_amount, Nat::from(700_u64));
+        let r = compute(&c, &p, 300, 100);
+        assert_minted(&r, 700);
     }
 
     #[test]
@@ -340,9 +352,8 @@ pub(crate) mod tests {
         let mut c = sample_config();
         c.lifetime_received_minimum = Some(Nat::from(5000_u64));
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(0_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::Minted);
-        assert_eq!(r.mint_amount, Nat::from(5000_u64));
+        let r = compute(&c, &p, 300, 0);
+        assert_minted(&r, 5000);
     }
 
     #[test]
@@ -350,9 +361,8 @@ pub(crate) mod tests {
         let mut c = sample_config();
         c.lifetime_received_minimum = Some(Nat::from(1000_u64));
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(1000_u64), &Nat::from(1000_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::AlreadyFunded);
-        assert_eq!(r.mint_amount, Nat::from(0_u64));
+        let r = compute(&c, &p, 1000, 1000);
+        assert_already_funded(&r);
     }
 
     #[test]
@@ -361,9 +371,8 @@ pub(crate) mod tests {
         c.lifetime_received_minimum = Some(Nat::from(5000_u64));
         c.max_balance = Some(Nat::from(2000_u64));
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(1000_u64), &Nat::from(0_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::Minted);
-        assert_eq!(r.mint_amount, Nat::from(1000_u64));
+        let r = compute(&c, &p, 1000, 0);
+        assert_minted(&r, 1000);
     }
 
     #[test]
@@ -372,7 +381,7 @@ pub(crate) mod tests {
         c.max_balance = Some(Nat::from(1000_u64));
         c.lifetime_received_minimum = Some(Nat::from(5000_u64));
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(1000_u64), &Nat::from(0_u64), &p).unwrap();
+        let r = compute(&c, &p, 1000, 0);
         assert_skipped(&r, "Balance already at or above max_balance");
         assert_eq!(r.lifetime_deficit, Nat::from(5000_u64));
     }
@@ -381,9 +390,8 @@ pub(crate) mod tests {
     fn lifetime_minted_is_ignored_without_a_lifetime_minimum() {
         let c = sample_config();
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(9999_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::Minted);
-        assert_eq!(r.mint_amount, Nat::from(700_u64));
+        let r = compute(&c, &p, 300, 9999);
+        assert_minted(&r, 700);
     }
 
     // -- compute_rebalance (lifetime maximum cap) ----------------------------
@@ -393,9 +401,8 @@ pub(crate) mod tests {
         let mut c = sample_config();
         c.lifetime_received_maximum = Some(Nat::from(800_u64));
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(500_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::Minted);
-        assert_eq!(r.mint_amount, Nat::from(300_u64));
+        let r = compute(&c, &p, 300, 500);
+        assert_minted(&r, 300);
     }
 
     #[test]
@@ -403,7 +410,7 @@ pub(crate) mod tests {
         let mut c = sample_config();
         c.lifetime_received_maximum = Some(Nat::from(500_u64));
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(500_u64), &p).unwrap();
+        let r = compute(&c, &p, 300, 500);
         assert_skipped(&r, "Lifetime maximum already reached");
     }
 
@@ -412,7 +419,7 @@ pub(crate) mod tests {
         let mut c = sample_config();
         c.lifetime_received_maximum = Some(Nat::from(500_u64));
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(600_u64), &p).unwrap();
+        let r = compute(&c, &p, 300, 600);
         assert_skipped(&r, "Lifetime maximum already reached");
     }
 
@@ -421,8 +428,7 @@ pub(crate) mod tests {
         let mut c = sample_config();
         c.lifetime_received_maximum = Some(Nat::from(99999_u64));
         let p = sample_policy();
-        let r = compute_rebalance(&c, &Nat::from(300_u64), &Nat::from(0_u64), &p).unwrap();
-        assert_eq!(r.action, RebalanceAction::Minted);
-        assert_eq!(r.mint_amount, Nat::from(700_u64));
+        let r = compute(&c, &p, 300, 0);
+        assert_minted(&r, 700);
     }
 }
