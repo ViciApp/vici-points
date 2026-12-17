@@ -116,7 +116,7 @@ Endpoint-only types: `UpdateReserveArg` (merged into a config with
 | `lint.cargo-workspace-dependencies.sh`        | Every crate dependency comes from the workspace                                           |
 | `lint.github.sh`                              | zizmor, pedantic, on `.github`                                                            |
 | `lint.sh.sh`, `format.sh.sh`                  | shellcheck and shfmt on every shell script; `format.sh.sh --list` is the one list of them |
-| `format.sh`                                   | Runs every `format.*.sh` in parallel                                                      |
+| `format.sh`                                   | Runs `format.cargo.sh`, then the other `format.*.sh` in parallel                          |
 | `format.rust.sh`                              | cargo fmt with the nightly from `dev-tools.json`                                          |
 | `format.cargo.sh`                             | cargo sort                                                                                |
 | `reinstall.prod.sh`                           | Reinstalls one canister on mainnet with fresh init arguments (`npm run reinstall:*:prod`) |
