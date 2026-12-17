@@ -14,9 +14,7 @@ use crate::{
 /// Rebalances a single reserve: queries its ledger balance, computes the
 /// deficit, applies all caps and rate limits, and mints if needed.
 ///
-/// Takes a per-reserve mint lock for the duration of the call.  If another
-/// update is already minting to this reserve, returns
-/// [`MinterError::ReserveOperationInProgress`].
+/// Takes the reserve's mint lock with [`MintSnapshot::lock`].
 pub(crate) async fn rebalance_one(id: u64) -> Result<RebalanceResponse, MinterError> {
     let MintSnapshot {
         ledger_id,

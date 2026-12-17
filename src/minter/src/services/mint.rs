@@ -198,10 +198,12 @@ pub(crate) mod tests {
     fn lock_refuses_a_reserve_already_minting() {
         let mut s = state_with_reserve();
         MintSnapshot::lock(&mut s, 0).unwrap();
+        let before = s.clone();
         assert!(matches!(
             MintSnapshot::lock(&mut s, 0),
             Err(MinterError::ReserveOperationInProgress { id: 0 })
         ));
+        assert_same_fields(&s, &before);
     }
 
     #[test]
