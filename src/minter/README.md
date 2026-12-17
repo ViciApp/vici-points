@@ -78,7 +78,7 @@ Key properties:
 - **Only affects reserves with `allow_auto_rebalance = true`.** Reserves configured with `allow_auto_rebalance = false` are skipped, by the timer cycle and by the `rebalance_*` endpoints alike.
 - **Same safety constraints as manual calls.** All caps, rate limits, lifetime maximums, and global policy checks apply identically.
 
-The timer is the steady-state heartbeat. Manual `rebalance_reserve` and `manual_topup_reserve` remain available for on-demand operations (emergency refill, initial funding, post-reconfiguration); only `manual_topup_reserve` reaches a reserve with `allow_auto_rebalance = false`.
+The timer is the steady-state heartbeat. Manual `rebalance_reserve` and `manual_topup_reserve` remain available for on-demand operations (emergency refill, initial funding, post-reconfiguration).
 
 ### Global policy
 
@@ -123,8 +123,6 @@ Preview methods are `update` (not `query`) because they make inter-canister call
 | `get_reserve(id)`     | Returns a single reserve's config and lifetime counters.       |
 | `get_global_policy()` | Returns the current global minting policy.                     |
 | `get_ledger_id()`     | Returns the principal of the connected ledger canister.        |
-
-All query methods reject anonymous callers.
 
 ## Access control
 
