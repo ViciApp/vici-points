@@ -134,8 +134,7 @@ pub(crate) mod tests {
     fn omitted_fields_keep_their_value() {
         let mut config = sample_config();
         config.max_balance = Some(Nat::from(5000_u64));
-        let updated = no_changes().apply_to(config.clone());
-        assert_same_fields(&updated, &config);
+        assert_same_fields(&no_changes().apply_to(config.clone()), &config);
     }
 
     #[test]

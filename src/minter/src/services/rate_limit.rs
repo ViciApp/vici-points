@@ -120,18 +120,16 @@ pub(crate) mod tests {
 
     #[test]
     fn cap_lowers_the_amount_to_the_budget() {
-        let budget = Some(Nat::from(200_u64));
         assert_eq!(
-            cap_to_budget(Nat::from(500_u64), budget),
+            cap_to_budget(Nat::from(500_u64), Some(Nat::from(200_u64))),
             Nat::from(200_u64)
         );
     }
 
     #[test]
     fn cap_keeps_an_amount_under_the_budget() {
-        let budget = Some(Nat::from(800_u64));
         assert_eq!(
-            cap_to_budget(Nat::from(500_u64), budget),
+            cap_to_budget(Nat::from(500_u64), Some(Nat::from(800_u64))),
             Nat::from(500_u64)
         );
     }
