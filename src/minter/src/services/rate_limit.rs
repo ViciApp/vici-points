@@ -1,13 +1,12 @@
+//! What the rate limits allow right now, from a reserve's mint events, and the
+//! pruning that keeps those events bounded. Pure, with no IO.
+
 use candid::Nat;
 
 use crate::{
     model::{MintEvent, MinterError, RateLimits},
     services::{rate_windows::WINDOWS, reserve::shortfall},
 };
-
-// ---------------------------------------------------------------------------
-// Rate-limit runtime helpers
-// ---------------------------------------------------------------------------
 
 /// Whether `event` was minted within the last `window_ns` nanoseconds.
 fn in_window(event: &MintEvent, now_ns: u64, window_ns: u64) -> bool {
