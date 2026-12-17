@@ -382,13 +382,12 @@ mod tests {
     #[test]
     fn update_keeps_counters_and_events() {
         store_reserve();
+        let mut want = stored();
+        want.config.target_balance = Nat::from(2000_u64);
         let mut arg = no_changes();
         arg.target_balance = Some(Nat::from(2000_u64));
         update_reserve_impl(arg).unwrap();
-        let record = stored();
-        assert_eq!(record.config.target_balance, Nat::from(2000_u64));
-        assert_eq!(record.lifetime_minted, Nat::from(300_u64));
-        assert_eq!(record.mint_events.len(), 1);
+        assert_same_fields(&stored(), &want);
     }
 
     #[test]
@@ -411,11 +410,12 @@ mod tests {
         store_reserve();
         let pending = IdempotencyRecord::Pending { reserve_id: 0 };
         STATE.with_borrow_mut(|s| s.idempotency.insert(String::from("k"), pending));
+        let before = STATE.with_borrow(Clone::clone);
         assert!(matches!(
             remove_reserve_impl(0),
             Err(MinterError::ReserveOperationInProgress { id: 0 })
         ));
-        assert_eq!(stored().lifetime_minted, Nat::from(300_u64));
+        assert_same_fields(&STATE.with_borrow(Clone::clone), &before);
     }
 
     #[test]

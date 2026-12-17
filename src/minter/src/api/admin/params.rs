@@ -101,7 +101,10 @@ pub(crate) mod tests {
     use candid::Nat;
 
     use super::UpdateReserveArg;
-    use crate::services::{rate_windows::tests::per_hour, reserve::tests::sample_config};
+    use crate::{
+        model::ReserveConfig,
+        services::{rate_windows::tests::per_hour, reserve::tests::sample_config},
+    };
 
     pub(crate) fn no_changes() -> UpdateReserveArg {
         UpdateReserveArg {
@@ -142,11 +145,14 @@ pub(crate) mod tests {
         arg.max_balance = Some(Some(Nat::from(9000_u64)));
         arg.lifetime_received_minimum = Some(Nat::from(700_u64));
         arg.enabled = Some(false);
-        let updated = arg.apply_to(sample_config());
-        assert_eq!(updated.target_balance, Nat::from(2000_u64));
-        assert_eq!(updated.max_balance, Some(Nat::from(9000_u64)));
-        assert_eq!(updated.lifetime_received_minimum, Some(Nat::from(700_u64)));
-        assert!(!updated.enabled);
+        let want = ReserveConfig {
+            target_balance: Nat::from(2000_u64),
+            max_balance: Some(Nat::from(9000_u64)),
+            lifetime_received_minimum: Some(Nat::from(700_u64)),
+            enabled: false,
+            ..sample_config()
+        };
+        assert_same_fields(&arg.apply_to(sample_config()), &want);
     }
 
     #[test]
@@ -157,8 +163,6 @@ pub(crate) mod tests {
         let mut arg = no_changes();
         arg.max_balance = Some(None);
         arg.rate_limits = Some(None);
-        let updated = arg.apply_to(config);
-        assert_eq!(updated.max_balance, None);
-        assert!(updated.rate_limits.is_none());
+        assert_same_fields(&arg.apply_to(config), &sample_config());
     }
 }
