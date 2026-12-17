@@ -4,7 +4,7 @@ set -euo pipefail
 
 cd "$(mktemp -d)"
 
-base_url="https://github.com/cargo-bins/cargo-binstall/releases/download/v${version:?run it through scripts/setup, which passes the pinned version}/cargo-binstall-"
+base_url="https://github.com/cargo-bins/cargo-binstall/releases/download/v${version:?run it through scripts/setup, which passes the pinned version}"
 
 os="$(uname -s)"
 machine="$(uname -m)"
@@ -22,10 +22,11 @@ else
   exit 1
 fi
 
-curl -LO --proto '=https' --tlsv1.2 -sSf "${base_url}${archive}"
-case "$archive" in
-*.zip) unzip "cargo-binstall-${archive}" ;;
-*) tar -xvzf "cargo-binstall-${archive}" ;;
+file="cargo-binstall-${archive}"
+curl -LO --proto '=https' --tlsv1.2 -sSf "${base_url}/${file}"
+case "$file" in
+*.zip) unzip "$file" ;;
+*) tar -xvzf "$file" ;;
 esac
 
 ./cargo-binstall -y --force cargo-binstall
