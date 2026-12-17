@@ -168,6 +168,14 @@ pub(crate) mod tests {
         s
     }
 
+    fn snapshot() -> MintSnapshot {
+        MintSnapshot::read(&state_with_reserve(), 0).unwrap()
+    }
+
+    fn top_up(snapshot: &MintSnapshot, amount: u64) -> Result<(), MinterError> {
+        check_manual_topup(snapshot, 0, &Nat::from(amount), 2)
+    }
+
     #[test]
     fn lock_takes_the_lock_and_copies_the_reserve() {
         let mut s = state_with_reserve();
@@ -219,14 +227,6 @@ pub(crate) mod tests {
             Err(MinterError::InternalInvariantViolated { .. })
         ));
         assert!(s.reserve_mint_inflight.is_empty());
-    }
-
-    fn snapshot() -> MintSnapshot {
-        MintSnapshot::read(&state_with_reserve(), 0).unwrap()
-    }
-
-    fn top_up(snapshot: &MintSnapshot, amount: u64) -> Result<(), MinterError> {
-        check_manual_topup(snapshot, 0, &Nat::from(amount), 2)
     }
 
     #[test]
