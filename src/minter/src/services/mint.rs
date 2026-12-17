@@ -30,10 +30,10 @@ impl MintSnapshot {
         Ok(Self::copy(s, record))
     }
 
-    /// Takes the mint lock of reserve `id`, then copies what the mint needs.
-    /// The lock keeps two updates from minting to one reserve across an
-    /// `await`; release it on every exit. The lock is taken before the copy so
-    /// a refused call does not clone the reserve's mint history.
+    /// Takes the mint lock of reserve `id` before copying what the mint needs,
+    /// so a refused call does not clone the reserve's mint history. The lock
+    /// keeps two updates from minting to one reserve across an `await`;
+    /// release it on every exit.
     pub(crate) fn lock(s: &mut State, id: u64) -> Result<Self, MinterError> {
         let record = s
             .reserves

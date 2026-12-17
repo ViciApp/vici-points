@@ -27,7 +27,7 @@ the root.
   `MinterError` values (`model.rs:243-244`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
   `api/admin/api.rs:340-358`. The preview itself is a flow, next to the
-  rebalance it previews (`services/rebalance.rs:92`).
+  rebalance it previews (`services/rebalance.rs:89`).
 - **Partial updates use `Option<Option<T>>`**: omit keeps, `null` clears, a
   value sets. The struct carries `#[expect(clippy::option_option)]` with the
   reason: `api/admin/params.rs:12`. `UpdateReserveArg::apply_to` merges it
@@ -43,9 +43,9 @@ the root.
   `InvalidConfig` when callers need to branch on it.
 - Ledger call failures are mapped once, in the client, to
   `MinterError::LedgerError` with the context in the message:
-  `services/ledger.rs:14-33`.
+  `services/ledger.rs:18-37`.
 - `TransferError::Duplicate` is a success that returns the original block:
-  `services/ledger.rs:83-89`.
+  `services/ledger.rs:93-99`.
 - After a successful mint, a missing reserve is
   `InternalInvariantViolated`, never a panic: `services/mint.rs:116-133`.
 - An error with no caller to return it to, as in the rebalance timer, goes to

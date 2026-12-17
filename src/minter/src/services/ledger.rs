@@ -8,6 +8,10 @@ use serde::de::DeserializeOwned;
 
 use crate::model::MinterError;
 
+/// The longest memo an ICRC-1 ledger accepts with its default
+/// `max_memo_length`; a longer one fails the transfer.
+const MEMO_MAX_BYTES: usize = 32;
+
 /// Calls `method` on the ledger with one argument and decodes its one result.
 /// Each failure becomes a [`MinterError::LedgerError`] whose message starts
 /// with the caller's own words, so a log line still says which call failed.
@@ -55,14 +59,20 @@ pub(crate) async fn get_balance(
 /// transfer creates new tokens.  A `TransferError::Duplicate` is treated
 /// as a success (idempotent replay).
 ///
-/// `memo_text` is truncated to 32 bytes and attached to the transaction.
+/// `memo_text` is truncated to [`MEMO_MAX_BYTES`] and attached to the
+/// transaction.
 pub(crate) async fn mint_to(
     ledger_id: Principal,
     to: &Account,
     amount: Nat,
     memo_text: &str,
 ) -> Result<Nat, MinterError> {
-    let memo_bytes: Vec<u8> = memo_text.as_bytes().iter().copied().take(32).collect();
+    let memo_bytes: Vec<u8> = memo_text
+        .as_bytes()
+        .iter()
+        .copied()
+        .take(MEMO_MAX_BYTES)
+        .collect();
     let arg = TransferArg {
         from_subaccount: None,
         to: *to,
