@@ -1,7 +1,7 @@
 # Vici XP tokenomics
 
 > [!TIP]
-> **Looking for the short version?** See the [TL;DR](TLDR.md): reserves, emission rates, and the full flow in one page.
+> **Looking for the short version?** See the [TL;DR](TLDR.md): what XP is, how it flows, and the design choices in one page.
 
 This document describes the intended economic design for **Vici XP** (symbol: **VXP**), the gameplay point system for the Vici prediction platform. XP is an **ICRC** token on the Internet Computer, but it serves a fundamentally different purpose from the [VICI token](https://github.com/ViciApp/vici-icrc): XP is a **non-monetary, high-volume gameplay asset** designed for frictionless engagement.
 

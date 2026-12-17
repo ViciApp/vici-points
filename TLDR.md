@@ -10,14 +10,11 @@
 
 ## Reserves
 
-| Reserve         | Cap  | %   | Who gets it                                       | Auto-refill       |
-| --------------- | ---- | --- | ------------------------------------------------- | ----------------- |
-| **forecast**    | 400M | 40% | Every user who makes a prediction (win or lose)   | yes, ~220k XP/day |
-| **onboarding**  | 200M | 20% | New users (signup bonus, activation, tutorials)   | yes, ~130k XP/day |
-| **streaks**     | 200M | 20% | Users maintaining daily activity (login, predict) | yes, ~110k XP/day |
-| **leaderboard** | 100M | 10% | Users placing in periodic competitions            | yes, ~55k XP/day  |
-| **campaign**    | 50M  | 5%  | Promotion participants, referrals, events         | yes, ~33k XP/day  |
-| **buffer**      | 50M  | 5%  | Reserved for future gameplay features             | manual only       |
+Six reserves, one for each way of earning XP (forecast, onboarding, streaks,
+leaderboard, campaign) plus a buffer for future features. Each has its own cap,
+and all but the buffer refill automatically. Caps, shares and daily budgets:
+[allocation](TOKENOMICS.md#total-supply-and-allocation) and
+[daily emission budget](TOKENOMICS.md#daily-emission-budget) in Tokenomics.
 
 No treasury, team, investor, or advisor reserves: those belong to [VICI](https://github.com/ViciApp/vici-icrc).
 
@@ -25,11 +22,9 @@ No treasury, team, investor, or advisor reserves: those belong to [VICI](https:/
 
 ## Emission schedule
 
-| Phase     | Amount | Daily rate   |
-| --------- | ------ | ------------ |
-| Years 1–3 | ~600M  | ~548k XP/day |
-| Years 4–7 | ~300M  | decreasing   |
-| Year 8+   | ~100M  | long tail    |
+Generous in the first three years to bootstrap the gameplay loop, then a smaller
+share, then a long tail: see the
+[emission schedule](TOKENOMICS.md#emission-schedule) in Tokenomics.
 
 ---
 
