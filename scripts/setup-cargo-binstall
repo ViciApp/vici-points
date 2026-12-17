@@ -2,7 +2,9 @@
 
 set -euo pipefail
 
-cd "$(mktemp -d)"
+work_dir="$(mktemp -d)"
+trap 'rm -rf "$work_dir"' EXIT
+cd "$work_dir"
 
 base_url="https://github.com/cargo-bins/cargo-binstall/releases/download/v${version:?run it through scripts/setup, which passes the pinned version}"
 
