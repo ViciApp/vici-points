@@ -96,6 +96,8 @@ pub struct ManualTopupArg {
 
 #[cfg(test)]
 pub(crate) mod tests {
+    use core::fmt::Debug;
+
     use candid::Nat;
 
     use super::UpdateReserveArg;
@@ -119,14 +121,18 @@ pub(crate) mod tests {
         }
     }
 
+    /// Persisted types such as `ReserveConfig` have no `PartialEq`; their
+    /// Debug output holds every field, so comparing it compares them all.
+    pub(crate) fn assert_same_fields<T: Debug>(got: &T, want: &T) {
+        assert_eq!(format!("{got:?}"), format!("{want:?}"));
+    }
+
     #[test]
     fn omitted_fields_keep_their_value() {
         let mut config = sample_config();
         config.max_balance = Some(Nat::from(5000_u64));
         let updated = no_changes().apply_to(config.clone());
-        // ReserveConfig is persisted and has no PartialEq; its Debug output
-        // holds every field, so this compares them all.
-        assert_eq!(format!("{updated:?}"), format!("{config:?}"));
+        assert_same_fields(&updated, &config);
     }
 
     #[test]

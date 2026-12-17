@@ -46,10 +46,14 @@ pub(crate) async fn rebalance_one(id: u64) -> Result<RebalanceResponse, MinterEr
     }
     let mint_amount = rate_limit::cap_to_budget(computed.mint_amount, budget);
 
-    let memo = format!("rebalance:{id}");
-    let block_index = ledger::mint_to(ledger_id, &config.account, mint_amount.clone(), &memo)
-        .await
-        .inspect_err(|_| release_mint_lock(id))?;
+    let block_index = ledger::mint_to(
+        ledger_id,
+        &config.account,
+        mint_amount.clone(),
+        &format!("rebalance:{id}"),
+    )
+    .await
+    .inspect_err(|_| release_mint_lock(id))?;
 
     STATE.with_borrow_mut(|s| mint::commit_mint(s, id, &mint_amount, now))?;
 
