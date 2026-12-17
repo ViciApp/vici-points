@@ -426,11 +426,11 @@ mod tests {
             s.reserve_mint_inflight.insert(0);
             s.idempotency.insert(String::from("k"), pending);
         });
+        let mut want = STATE.with_borrow(Clone::clone);
+        want.reserve_mint_inflight.remove(&0);
+        want.idempotency.remove("k");
         release_stuck_mint_state_impl(0, Some("k")).unwrap();
-        STATE.with_borrow(|s| {
-            assert!(s.reserve_mint_inflight.is_empty());
-            assert!(s.idempotency.is_empty());
-        });
+        assert_same_fields(&STATE.with_borrow(Clone::clone), &want);
     }
 
     #[test]
@@ -441,13 +441,12 @@ mod tests {
             s.reserve_mint_inflight.insert(0);
             s.idempotency.insert(String::from("k"), pending);
         });
+        let mut want = STATE.with_borrow(Clone::clone);
+        want.reserve_mint_inflight.remove(&0);
         assert_invalid(
             release_stuck_mint_state_impl(0, Some("k")),
             "idempotency key is pending for a different reserve",
         );
-        STATE.with_borrow(|s| {
-            assert!(s.reserve_mint_inflight.is_empty());
-            assert!(s.idempotency.contains_key("k"));
-        });
+        assert_same_fields(&STATE.with_borrow(Clone::clone), &want);
     }
 }

@@ -1,10 +1,9 @@
+//! How much to mint to a reserve. Pure, with no IO, so every cap is tested on
+//! plain values.
+
 use candid::Nat;
 
 use crate::model::{ComputedRebalance, GlobalPolicy, MinterError, RebalanceAction, ReserveConfig};
-
-// ---------------------------------------------------------------------------
-// Rebalance computation (pure, no IO)
-// ---------------------------------------------------------------------------
 
 /// Computes how many tokens should be minted to a reserve.
 ///
