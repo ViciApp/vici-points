@@ -58,6 +58,7 @@ that adds a shared piece adds its row. Paths are relative to
 | `rebalance::preview_one`       | What `rebalance_one` would do, without the lock or the mint                                                     |
 | `rebalance::preview_all`       | `preview_one` for every reserve, sequentially, failures isolated                                                |
 | `rebalance::for_each_reserve`  | Runs a flow on every reserve, one failure not stopping the rest (private)                                       |
+| `rebalance::not_minted`        | The response of a rebalance that ends before the ledger call: nothing minted, no block (private)                |
 | `mint::MintSnapshot`           | What a mint copies from state before the ledger call; `lock` takes the mint lock, `read` (the preview) does not |
 | `mint::check_manual_topup`     | Whether a manual top-up may mint: flags, per-operation and lifetime caps, rate limits                           |
 | `mint::release_mint_lock`      | Releases a reserve's mint lock on an exit without a mint                                                        |
