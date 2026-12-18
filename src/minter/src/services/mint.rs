@@ -182,7 +182,9 @@ pub(crate) mod tests {
     fn lock_takes_the_lock_and_copies_the_reserve() {
         let mut s = state_with_reserve();
         let snapshot = MintSnapshot::lock(&mut s, 0).unwrap();
-        assert!(s.reserve_mint_inflight.contains(&0));
+        let mut locked = state_with_reserve();
+        locked.reserve_mint_inflight.insert(0);
+        assert_same_fields(&s, &locked);
         let record = sample_record();
         let want = MintSnapshot {
             ledger_id: Principal::anonymous(),
@@ -221,13 +223,16 @@ pub(crate) mod tests {
         let mut s = state_with_reserve();
         MintSnapshot::lock(&mut s, 0).unwrap();
         commit_mint(&mut s, 0, &Nat::from(200_u64), 2).unwrap();
-        assert!(s.reserve_mint_inflight.is_empty());
-        let want = ReserveRecord {
-            lifetime_minted: Nat::from(500_u64),
-            mint_events: vec![event(1, 300), event(2, 200)],
-            ..sample_record()
-        };
-        assert_same_fields(s.reserves.get(&0).unwrap(), &want);
+        let mut want = state_with_reserve();
+        want.reserves.insert(
+            0,
+            ReserveRecord {
+                lifetime_minted: Nat::from(500_u64),
+                mint_events: vec![event(1, 300), event(2, 200)],
+                ..sample_record()
+            },
+        );
+        assert_same_fields(&s, &want);
     }
 
     #[test]
