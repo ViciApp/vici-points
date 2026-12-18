@@ -147,8 +147,7 @@ pub(crate) mod tests {
 
     use super::{check_manual_topup, commit_mint, MintSnapshot};
     use crate::{
-        api::admin::params::tests::assert_same_fields,
-        model::{GlobalPolicy, MinterError, ReserveRecord},
+        model::{tests::assert_same_fields, GlobalPolicy, MinterError, ReserveRecord},
         services::{
             rate_limit::tests::event, rate_windows::tests::per_hour, reserve::tests::sample_config,
         },

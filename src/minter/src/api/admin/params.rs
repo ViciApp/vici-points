@@ -96,13 +96,11 @@ pub struct ManualTopupArg {
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use core::fmt::Debug;
-
     use candid::Nat;
 
     use super::UpdateReserveArg;
     use crate::{
-        model::ReserveConfig,
+        model::{tests::assert_same_fields, ReserveConfig},
         services::{rate_windows::tests::per_hour, reserve::tests::sample_config},
     };
 
@@ -122,12 +120,6 @@ pub(crate) mod tests {
             purpose: None,
             label: None,
         }
-    }
-
-    /// Persisted types such as `ReserveConfig` have no `PartialEq`; their
-    /// Debug output holds every field, so comparing it compares them all.
-    pub(crate) fn assert_same_fields<T: Debug>(got: &T, want: &T) {
-        assert_eq!(format!("{got:?}"), format!("{want:?}"));
     }
 
     #[test]

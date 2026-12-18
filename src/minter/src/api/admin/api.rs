@@ -363,8 +363,8 @@ mod tests {
 
     use super::{release_stuck_mint_state_impl, remove_reserve_impl, update_reserve_impl};
     use crate::{
-        api::admin::params::tests::{assert_same_fields, no_changes},
-        model::{IdempotencyRecord, MinterError},
+        api::admin::params::tests::no_changes,
+        model::{tests::assert_same_fields, IdempotencyRecord, MinterError},
         services::{mint::tests::sample_record, reserve_config::tests::assert_invalid},
         state::STATE,
     };
