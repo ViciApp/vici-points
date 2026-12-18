@@ -84,15 +84,17 @@ XP emissions are generous: every user should feel rewarded for participating.
 
 Years 1–3 spread their share of the [emission schedule](#emission-schedule) across the gameplay buckets as these daily budgets.
 
-| Reserve         | Daily budget | Target balance (7 d) | Min balance (2 d) | Daily rate limit | Yearly rate limit |
-| --------------- | ------------ | -------------------- | ----------------- | ---------------- | ----------------- |
-| **forecast**    | 220k         | 1.54M                | 440k              | 440k             | 80.3M             |
-| **onboarding**  | 130k         | 910k                 | 260k              | 260k             | 47.45M            |
-| **streaks**     | 110k         | 770k                 | 220k              | 220k             | 40.15M            |
-| **leaderboard** | 55k          | 385k                 | 110k              | 110k             | 20.075M           |
-| **campaign**    | 33k          | 231k                 | 66k               | 66k              | 12.045M           |
+| Reserve         | Daily budget |
+| --------------- | ------------ |
+| **forecast**    | 220k         |
+| **onboarding**  | 130k         |
+| **streaks**     | 110k         |
+| **leaderboard** | 55k          |
+| **campaign**    | 33k          |
 
-The minter's auto-rebalance timer checks every hour. When a reserve's balance drops below its target, the minter refills it, subject to all configured caps, rate limits, and the lifetime maximum. Daily rate limits are set at 2x the daily budget to allow catch-up after downtime.
+Each reserve's other settings follow from its daily budget: a target balance of 7 days of budget, a minimum balance of 2 days, a daily rate limit of 2x the budget (to allow catch-up after downtime) and a yearly rate limit of 365 days of budget.
+
+The minter's auto-rebalance timer checks every hour. When a reserve's balance drops below its target, the minter refills it, subject to all configured caps, rate limits, and the lifetime maximum.
 
 All parameters are adjustable at runtime via `update_reserve`, with no canister redeployment required.
 

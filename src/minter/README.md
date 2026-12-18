@@ -58,7 +58,7 @@ Each reserve can optionally define caps on how many tokens may be minted within 
 
 A validation rule enforces that **larger windows are strictly more restrictive** (lower effective rate) than smaller ones. For example, if the hourly limit is 100, the daily limit must be strictly less than 2,400 (100 \* 24).
 
-For automatic rebalances, rate limits act as a soft cap: the mint amount is reduced to fit within the budget. For manual top-ups, rate limits are a hard check: the request is rejected outright if it would exceed any window.
+For rebalances (the timer or a `rebalance_*` call), rate limits act as a soft cap: the mint amount is reduced to fit within the budget. For manual top-ups, rate limits are a hard check: the request is rejected outright if it would exceed any window.
 
 Mint events older than the largest window above are pruned automatically after every mint.
 

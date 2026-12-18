@@ -364,7 +364,7 @@ mod tests {
     use super::{release_stuck_mint_state_impl, remove_reserve_impl, update_reserve_impl};
     use crate::{
         api::admin::params::tests::{assert_same_fields, no_changes},
-        model::{IdempotencyRecord, MinterError, ReserveRecord},
+        model::{IdempotencyRecord, MinterError},
         services::{mint::tests::sample_record, reserve_config::tests::assert_invalid},
         state::STATE,
     };
@@ -375,19 +375,15 @@ mod tests {
         STATE.with_borrow_mut(|s| s.reserves.insert(0, record));
     }
 
-    fn stored() -> ReserveRecord {
-        STATE.with_borrow(|s| s.reserves.get(&0).unwrap().clone())
-    }
-
     #[test]
     fn update_keeps_counters_and_events() {
         store_reserve();
-        let mut want = stored();
-        want.config.target_balance = Nat::from(2000_u64);
+        let mut want = STATE.with_borrow(Clone::clone);
+        want.reserves.get_mut(&0).unwrap().config.target_balance = Nat::from(2000_u64);
         let mut arg = no_changes();
         arg.target_balance = Some(Nat::from(2000_u64));
         update_reserve_impl(arg).unwrap();
-        assert_same_fields(&stored(), &want);
+        assert_same_fields(&STATE.with_borrow(Clone::clone), &want);
     }
 
     #[test]

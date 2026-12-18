@@ -27,7 +27,7 @@ CAP_STEP=50
 # Baseline: "path cap", one per line. Only lower these numbers.
 BASELINE="
 src/minter/src/services/reserve.rs 450
-src/minter/src/api/admin/api.rs 500
+src/minter/src/api/admin/api.rs 450
 "
 
 # wc pads its count with spaces on macOS.
