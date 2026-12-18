@@ -19,7 +19,8 @@ lowercase, imperative, no trailing period. The scope is required: the
 - Scopes seen: `deps` for security bumps, and Dependabot's own, set by the
   `prefix` and `prefix-development` keys in
   [`.github/dependabot.yml`](../../.github/dependabot.yml).
-  Use `minter` for canister code, `scripts` for scripts, `ai` for agent docs.
+  Use `minter` for canister code, `scripts` for scripts, `ai` for agent docs,
+  `tokenomics` for `TOKENOMICS.md` and `TLDR.md`.
 - Examples: `chore(ai): point repo cross-links at the ViciApp org`,
   `fix(deps): bump rustls-webpki, quinn-proto and rand past security advisories`.
 
