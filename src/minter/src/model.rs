@@ -151,7 +151,8 @@ pub struct AddReserveArg {
     pub enabled: bool,
     /// Whether manual top-ups are permitted.
     pub allow_manual_topup: bool,
-    /// Whether auto-rebalancing is permitted.
+    /// Whether a rebalance (the timer or a `rebalance_*` call) may mint for
+    /// this reserve; manual top-ups ignore it.
     pub allow_auto_rebalance: bool,
     /// Free-form description of the reserve's purpose.
     pub purpose: String,

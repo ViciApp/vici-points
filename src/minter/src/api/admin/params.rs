@@ -31,7 +31,8 @@ pub struct UpdateReserveArg {
     pub enabled: Option<bool>,
     /// Allow or disallow manual top-ups.
     pub allow_manual_topup: Option<bool>,
-    /// Allow or disallow auto-rebalancing.
+    /// Allow or disallow minting by a rebalance (the timer or a `rebalance_*`
+    /// call).
     pub allow_auto_rebalance: Option<bool>,
     /// New purpose description.
     pub purpose: Option<String>,
