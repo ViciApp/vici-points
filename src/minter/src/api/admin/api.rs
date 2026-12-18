@@ -393,7 +393,7 @@ mod tests {
     #[test]
     fn rejected_update_reports_lowered_minimum_first_and_stores_nothing() {
         store_reserve();
-        let before = stored();
+        let before = STATE.with_borrow(Clone::clone);
         let mut arg = no_changes();
         arg.lifetime_received_minimum = Some(Nat::from(400_u64));
         arg.target_balance = Some(Nat::from(2000_u64));
@@ -402,7 +402,7 @@ mod tests {
             update_reserve_impl(arg),
             "lifetime_received_minimum can only increase, not decrease",
         );
-        assert_same_fields(&stored(), &before);
+        assert_same_fields(&STATE.with_borrow(Clone::clone), &before);
     }
 
     #[test]

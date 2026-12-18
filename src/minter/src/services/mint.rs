@@ -213,7 +213,7 @@ pub(crate) mod tests {
             MintSnapshot::lock(&mut s, 7),
             Err(MinterError::ReserveNotFound { id: 7 })
         ));
-        assert!(s.reserve_mint_inflight.is_empty());
+        assert_same_fields(&s, &State::default());
     }
 
     #[test]
@@ -240,7 +240,7 @@ pub(crate) mod tests {
                 if reason == "reserve missing after successful ledger mint; \
                               call release_stuck_mint_state if needed"
         ));
-        assert!(s.reserve_mint_inflight.is_empty());
+        assert_same_fields(&s, &State::default());
     }
 
     #[test]
