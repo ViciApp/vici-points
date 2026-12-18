@@ -29,23 +29,23 @@ that adds a shared piece adds its row. Paths are relative to
 
 ## Pure rules (`services/`)
 
-| Name                                      | What it does                                                                        |
-| ----------------------------------------- | ----------------------------------------------------------------------------------- |
-| `reserve_config::validate_reserve_config` | Balance invariants plus rate-limit progressivity, new or updated reserve            |
-| `reserve_config::validate_reserve_update` | The lifetime minimum may only rise, then `validate_reserve_config`                  |
-| `reserve::compute_rebalance`              | Mint amount from cyclical and lifetime deficits, after every cap                    |
-| `reserve::skipped`                        | A `ComputedRebalance` that mints nothing, with its reason (private)                 |
-| `reserve::shortfall`                      | How far a value is below an upper bound, zero at or above                           |
-| `reserve::cap_amount`                     | Lowers a mint amount under every cap, or the skip reason (private)                  |
-| `rate_windows::WINDOWS`                   | Every rate-limit window: name, length in hours, its cap                             |
-| `rate_windows::NANOS_PER_HOUR`            | The unit window lengths are counted in                                              |
-| `rate_windows::validate_rate_limits`      | Larger windows must be strictly more restrictive                                    |
-| `rate_limit::in_window`                   | Whether a `MintEvent` falls inside a window, for the budget and the prune (private) |
-| `rate_limit::usage_in_window`             | Sum minted inside one window, for the budget and the hard check (private)           |
-| `rate_limit::available_mint_budget`       | Minimum remaining budget across configured windows, `None` without limits           |
-| `rate_limit::cap_to_budget`               | Lowers an amount to the rate-limit budget, if there is one                          |
-| `rate_limit::check_rate_limits`           | Hard error if minting an amount would breach a window                               |
-| `rate_limit::prune_old_events`            | Drops `MintEvent`s older than the largest window                                    |
+| Name                                      | What it does                                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `reserve_config::validate_reserve_config` | Balance invariants plus rate-limit progressivity, new or updated reserve                   |
+| `reserve_config::validate_reserve_update` | The lifetime minimum may only rise, then `validate_reserve_config`                         |
+| `reserve::compute_rebalance`              | Mint amount from cyclical and lifetime deficits, after every cap                           |
+| `reserve::skipped`                        | A `ComputedRebalance` that mints nothing, with its reason (private)                        |
+| `reserve::shortfall`                      | How far a value is below an upper bound, zero at or above                                  |
+| `reserve::cap_amount`                     | Lowers a mint amount under every cap, or the skip reason (private)                         |
+| `rate_windows::WINDOWS`                   | Every rate-limit window: name, length in hours, its cap                                    |
+| `rate_windows::NANOS_PER_HOUR`            | The unit window lengths are counted in                                                     |
+| `rate_windows::validate_rate_limits`      | Larger windows must be strictly more restrictive                                           |
+| `rate_limit::in_window`                   | Whether a `MintEvent` falls inside a window, for `usage_in_window` and the prune (private) |
+| `rate_limit::usage_in_window`             | Sum minted inside one window, for the budget and the hard check (private)                  |
+| `rate_limit::available_mint_budget`       | Minimum remaining budget across configured windows, `None` without limits                  |
+| `rate_limit::cap_to_budget`               | Lowers an amount to the rate-limit budget, if there is one                                 |
+| `rate_limit::check_rate_limits`           | Hard error if minting an amount would breach a window                                      |
+| `rate_limit::prune_old_events`            | Drops `MintEvent`s older than the largest window                                           |
 
 ## Flows and clients (`services/`)
 
