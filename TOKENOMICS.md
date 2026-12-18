@@ -82,7 +82,7 @@ XP emissions are generous: every user should feel rewarded for participating.
 
 ### Daily emission budget
 
-Year 1–3 target: **~200M/year = ~548k XP/day** across all gameplay buckets.
+Years 1–3 spread their share of the [emission schedule](#emission-schedule) across the gameplay buckets as these daily budgets.
 
 | Reserve         | Daily budget | Target balance (7 d) | Min balance (2 d) | Daily rate limit | Yearly rate limit |
 | --------------- | ------------ | -------------------- | ----------------- | ---------------- | ----------------- |
