@@ -94,8 +94,7 @@ pub(crate) mod tests {
 
     use super::{available_mint_budget, cap_to_budget, check_rate_limits, prune_old_events};
     use crate::{
-        api::admin::params::tests::assert_same_fields,
-        model::{MintEvent, MinterError, RateLimits},
+        model::{tests::assert_same_fields, MintEvent, MinterError, RateLimits},
         services::rate_windows::{tests::per_hour, NANOS_PER_HOUR},
     };
 

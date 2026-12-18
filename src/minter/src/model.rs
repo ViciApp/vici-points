@@ -368,3 +368,14 @@ pub struct ComputedRebalance {
     /// The lifetime-guarantee deficit component.
     pub lifetime_deficit: Nat,
 }
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use core::fmt::Debug;
+
+    /// Persisted types such as `ReserveConfig` have no `PartialEq`; their
+    /// Debug output holds every field, so comparing it compares them all.
+    pub(crate) fn assert_same_fields<T: Debug>(got: &T, want: &T) {
+        assert_eq!(format!("{got:?}"), format!("{want:?}"));
+    }
+}
