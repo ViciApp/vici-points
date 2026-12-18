@@ -9,7 +9,7 @@ Paths are relative to `src/minter/src/` unless they start with `src/`.
   `services/reserve_config.rs:71` (config validation),
   `services/rate_windows.rs:92` (the windows and their validation),
   `services/rate_limit.rs:91` (budget, cap, checks, pruning),
-  `api/admin/params.rs:97` (`UpdateReserveArg::apply_to`),
+  `api/admin/params.rs:98` (`UpdateReserveArg::apply_to`),
   `services/mint.rs:144` (the mint lock, the top-up check and the commit, on a
   plain `State`) and
   `api/admin/api.rs:360` (`update_reserve_impl`, `remove_reserve_impl` and

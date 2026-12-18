@@ -20,7 +20,8 @@ type AddReserveArg = record {
 	max_topup_per_rebalance : opt nat;
 	// The ICRC-1 account to register as a new reserve.
 	account : Account;
-	// Whether auto-rebalancing is permitted.
+	// Whether a rebalance (the timer or a `rebalance_*` call) may mint for
+	// this reserve; manual top-ups ignore it.
 	allow_auto_rebalance : bool;
 	// Balance threshold below which a rebalance is triggered.
 	min_balance : nat;
@@ -285,7 +286,8 @@ type UpdateReserveArg = record {
 	target_balance : opt nat;
 	// New max topup per rebalance (triple-option: keep / clear / set).
 	max_topup_per_rebalance : opt opt nat;
-	// Allow or disallow auto-rebalancing.
+	// Allow or disallow minting by a rebalance (the timer or a `rebalance_*`
+	// call).
 	allow_auto_rebalance : opt bool;
 	// New balance threshold, if changing.
 	min_balance : opt nat;

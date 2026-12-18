@@ -24,14 +24,14 @@ the root.
   `#[update(guard = "caller_is_controller")]` for anything that writes or
   mints, `caller_is_not_anonymous` for reads and previews (`guards.rs:13`,
   `guards.rs:5`). Authorization failures are guard rejections, not
-  `MinterError` values (`model.rs:243-244`).
+  `MinterError` values (`model.rs:244-245`).
 - **Previews are `#[update]`**, not queries, because they call the ledger:
   `api/admin/api.rs:340-358`. The preview itself is a flow, next to the
   rebalance it previews (`services/rebalance.rs:92`).
 - **Partial updates use `Option<Option<T>>`**: omit keeps, `null` clears, a
   value sets. The struct carries `#[expect(clippy::option_option)]` with the
   reason: `api/admin/params.rs:12`. `UpdateReserveArg::apply_to` merges it
-  into the current config in one place (`api/admin/params.rs:44`), and the
+  into the current config in one place (`api/admin/params.rs:45`), and the
   endpoint checks the result with `reserve_config::validate_reserve_update`
   (the lifetime minimum may only rise, then every full-config check) before
   storing it.
@@ -39,7 +39,7 @@ the root.
 ## Errors
 
 - Every failure a caller can act on is a `MinterError` variant with the data
-  needed to act (`model.rs:246`). Add a variant rather than a free-text
+  needed to act (`model.rs:247`). Add a variant rather than a free-text
   `InvalidConfig` when callers need to branch on it.
 - Ledger call failures are mapped once, in the client, to
   `MinterError::LedgerError` with the context in the message:
@@ -152,7 +152,7 @@ purpose it is (rule 2, scoped).
   `services/`.
 - **Twin structs.** `AddReserveArg` and `ReserveConfig` hold the same fields,
   kept apart for the Candid interface; the one copy between them is
-  `From<AddReserveArg> for ReserveConfig` (`model.rs:162`).
+  `From<AddReserveArg> for ReserveConfig` (`model.rs:163`).
 - **`expect` outside tests and a magic page size.** `state.rs:67` and `:79`
   call `expect` (pinned by the quality gate), and the 64 KiB page size is
   the literal `65536` twice (`state.rs:72`, `:106`).
