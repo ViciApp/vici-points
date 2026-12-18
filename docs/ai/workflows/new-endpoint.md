@@ -2,7 +2,8 @@
 
 For a new Candid method on the minter, or a change to the arguments or result
 of an existing one. Removing or renaming a method, field or `MinterError`
-variant is an ask first: vici-app and vici-maker call the minter.
+variant is an ask first
+([governance](../governance.md#never-without-an-explicit-ask)).
 
 1. **Pick the area.** Writes, anything that mints and any read that calls the
    ledger (an `#[update]`, like the previews) go in `src/minter/src/api/admin/`;

@@ -75,7 +75,7 @@ Key properties:
 
 - **Starts on init and post-upgrade.** IC clears all timers on canister upgrade, so `post_upgrade` re-arms the timer.
 - **Serial execution.** Uses `set_timer_interval_serial` from `ic-cdk-timers`: if a rebalance cycle is still running when the next tick fires, the new invocation is skipped. No concurrent executions, no manual reentrancy guard.
-- **Only affects reserves with `allow_auto_rebalance = true`.** Reserves configured with `allow_auto_rebalance = false` are skipped, by the timer cycle and by the `rebalance_*` endpoints alike.
+- **Skips reserves with `allow_auto_rebalance = false`**, as the field table above says.
 - **Same safety constraints as manual calls.** All caps, rate limits, lifetime maximums, and global policy checks apply identically.
 
 The timer is the steady-state heartbeat. Manual `rebalance_reserve` and `manual_topup_reserve` remain available for on-demand operations (emergency refill, initial funding, post-reconfiguration).
