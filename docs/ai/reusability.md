@@ -23,9 +23,11 @@ that adds a shared piece adds its row. Paths are relative to
 
 ## Endpoints (`api/`)
 
-| Name          | What it does                                                           |
-| ------------- | ---------------------------------------------------------------------- |
-| `from_result` | Macro: `From<Result<T, MinterError>>` for a result enum (`api/mod.rs`) |
+| Name                 | What it does                                                                                       |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| `from_result`        | Macro: `From<Result<T, MinterError>>` for a result enum (`api/mod.rs`)                             |
+| `pending_for`        | Whether an idempotency record is a top-up in flight for this reserve (private, `api/admin/api.rs`) |
+| `release_mint_claim` | Releases the mint lock and the key pending for it (private, `api/admin/api.rs`)                    |
 
 ## Pure rules (`services/`)
 
@@ -55,21 +57,15 @@ that adds a shared piece adds its row. Paths are relative to
 | `rebalance::rebalance_all`     | `rebalance_one` for every reserve, sequentially, failures isolated, each paired with its id                     |
 | `rebalance::preview_one`       | What `rebalance_one` would do, without the lock or the mint                                                     |
 | `rebalance::preview_all`       | `preview_one` for every reserve, sequentially, failures isolated                                                |
+| `rebalance::for_each_reserve`  | Runs a flow on every reserve, one failure not stopping the rest (private)                                       |
 | `mint::MintSnapshot`           | What a mint copies from state before the ledger call; `lock` takes the mint lock, `read` (the preview) does not |
 | `mint::check_manual_topup`     | Whether a manual top-up may mint: flags, per-operation and lifetime caps, rate limits                           |
 | `mint::release_mint_lock`      | Releases a reserve's mint lock on an exit without a mint                                                        |
 | `mint::commit_mint`            | After a mint: release the lock, add to `lifetime_minted`, record and prune the `MintEvent`                      |
 | `ledger::get_balance`          | `icrc1_balance_of` on the ledger, errors mapped to `LedgerError`                                                |
 | `ledger::mint_to`              | `icrc1_transfer` from the minting account, memo truncated to `MEMO_MAX_BYTES`, `Duplicate` is success           |
+| `ledger::call_ledger`          | One ledger call, failures mapped to `LedgerError`; the way a new ledger method goes in (private)                |
 | `timer::start_rebalance_timer` | Arms the serial rebalance timer (every `REBALANCE_INTERVAL`)                                                    |
-
-Private helpers worth reusing inside their file: `pending_for` (is an
-idempotency record a top-up in flight for this reserve) and `release_mint_claim`
-(the mint lock and the key pending for it) (`api/admin/api.rs:101`, `:184`);
-`ledger::call_ledger` (one ledger call, failures mapped to `LedgerError`, the
-way a new ledger method goes in) (`services/ledger.rs:18`);
-`rebalance::for_each_reserve` (run a flow on every reserve, one failure not
-stopping the rest) (`services/rebalance.rs:125`).
 
 ## Types (`model.rs`)
 
