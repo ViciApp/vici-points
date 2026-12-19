@@ -44,9 +44,9 @@ cap_for() {
 
 errors=0
 
-# Read the list first: a failing git must stop the lint, not leave it nothing
-# to check. Untracked files are listed too, so a new file is capped before it
-# is added.
+# Read the list first: a failing git must stop the lint, not leave it with
+# nothing to check. Untracked files are listed too, so a new file is capped
+# before it is added.
 files="$(git ls-files --cached --others --exclude-standard 'src/*.rs')"
 
 while IFS= read -r file; do
