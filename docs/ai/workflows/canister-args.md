@@ -3,7 +3,7 @@
 For the ledger (token name, symbol, decimals, fee, minting account, archive),
 the index, or the minter `Arg`. History: `feat: Use 4 decimals`,
 `fix: Correct ledger init args`. These scripts decide what mainnet runs: ask
-first.
+first ([governance](../governance.md#protected-and-generated-paths)).
 
 1. **Find the owner.** `dfx.json` names, per canister, the `pre_install`
    script and the `init_arg_file` it writes (`out/build.<canister>.args.did`):
@@ -27,4 +27,5 @@ first.
    and read the generated `.did` argument; then `npm run deploy` on a local
    replica. Paste the generated argument in the PR.
 6. **Gates.** The commands in [`AGENTS.md`](../../../AGENTS.md#2-commands).
-   Never run a script against `ic`; the owner deploys.
+   Running a script against `ic` is
+   [never without an explicit ask](../governance.md#never-without-an-explicit-ask).

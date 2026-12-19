@@ -1,11 +1,10 @@
 # Workflow: change a persisted type
 
-For a field on `State` or on any type reachable from it; the list is in
-[the stable-state pattern](../patterns.md#stable-state). These types are
-Candid-encoded into stable memory by `pre_upgrade` and decoded by
-`post_upgrade` (`src/minter/src/state.rs:58`, `:90`); if the old bytes do not
-decode into the new type, `post_upgrade` traps and the upgrade fails. This is a
-protected change: ask first.
+For a field on `State` or on any type reachable from it:
+[the stable-state pattern](../patterns.md#stable-state) lists them and says
+why a change that does not decode makes the upgrade fail. This is a protected
+change ([governance](../governance.md#protected-and-generated-paths)): ask
+first.
 
 1. **Add, do not change.** A new field is `Option<T>`: Candid decodes a missing
    `opt` field as `null`, so state written by the old wasm still loads. A
@@ -23,8 +22,8 @@ protected change: ask first.
    (`MintEvent`, `IdempotencyEntry`, `State`) have no argument.
 4. **Validation.** An invariant on a reserve field goes in
    `validate_reserve_config` in `services/reserve_config.rs`; on another type,
-   in the pure module that owns its rule. Either way, with a unit test for the
-   accept and the reject case.
+   where [where new code goes](../structure.md#where-new-code-goes) puts its
+   rule. Test both the accept and the reject case.
 5. **Candid and docs.** `npm run did`, then update the pages
    [the meta-update map](../governance.md#meta-update-map) names for the
    change.
@@ -35,4 +34,5 @@ protected change: ask first.
    `get_global_policy`, or the same top-up replayed with its key. Put the
    commands and output in the PR's Evidence section.
 7. **Gates.** The commands in [`AGENTS.md`](../../../AGENTS.md#2-commands).
-   Mark the PR High risk.
+   The risk is set by [the body rules](../pr-and-ci.md#body) for persisted
+   types.

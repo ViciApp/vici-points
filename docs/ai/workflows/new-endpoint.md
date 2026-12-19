@@ -10,15 +10,13 @@ variant is an ask first
 2. **Types.** The same table says where the argument and the success payload
    go; first check [reusability.md](../reusability.md) for a type that already
    exists.
-3. **Result enum, if it can fail.** Add
-   `<Method>Result { Ok(T), Err(MinterError) }` followed by
-   `from_result!(<Method>Result, T);`, next to the others in `results.rs`,
-   and box a large `Ok` payload. A method that
-   cannot fail returns its payload directly, like `list_reserves`.
+3. **Result enum, if it can fail.** Add `<Method>Result` and its
+   `from_result!` next to the others in `results.rs`, as
+   [the endpoint pattern](../patterns.md#endpoints) says.
 4. **Logic.** Write `fn <method>_impl(...) -> Result<T, MinterError>`. If it
    mints, it is a flow: follow [the mint pattern](../patterns.md#mint).
    [The same table](../structure.md#where-new-code-goes) says where a flow or a
-   rule on plain values goes; a rule gets unit tests.
+   rule on plain values goes.
 5. **Endpoint.** A thin `#[update]` or `#[query]` function, with the guard
    [the endpoint pattern](../patterns.md#endpoints) names and a `///` doc
    comment, that returns `<method>_impl(arg).into()`, or the flow's
@@ -27,7 +25,7 @@ variant is an ask first
 6. **Errors.** Reuse a `MinterError` variant if one fits; a new variant goes
    at the end of the enum, with a doc comment.
 7. **Candid.** Run `npm run did` and commit `src/minter/minter.did`. The diff
-   must show only your method and types; `lint.did.sh` rejects `Result` names.
+   must show only your method and types.
 8. **Docs.** Update the pages
    [the meta-update map](../governance.md#meta-update-map) names for the
    change.
