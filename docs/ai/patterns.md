@@ -138,8 +138,8 @@ borrow as the lock, replayed from `Completed`, and rejected while pending
 - A function over a size limit today carries
   `#[expect(clippy::too_many_lines, reason = "baseline, ...")]` and the like,
   with its size pinned in `scripts/lint.fn-size.sh`
-  (`api/admin/api.rs:234-237`). Those pins only shrink; never add one to
-  new code. See [the quality gate](./pr-and-ci.md#quality-gate).
+  (`api/admin/api.rs:234-237`). [The quality gate](./pr-and-ci.md#quality-gate)
+  says when a pin may change.
 
 ## Anti-patterns in the code today
 
