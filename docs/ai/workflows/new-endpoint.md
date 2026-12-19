@@ -5,23 +5,20 @@ of an existing one. Removing or renaming a method, field or `MinterError`
 variant is an ask first
 ([governance](../governance.md#never-without-an-explicit-ask)).
 
-1. **Pick the area.** Writes, anything that mints and any read that calls the
-   ledger (an `#[update]`, like the previews) go in `src/minter/src/api/admin/`;
-   other reads in `api/query/`.
-2. **Types.** The argument goes in that area's `params.rs`, unless it is a
-   domain type already in `model.rs` (check
-   [reusability.md](../reusability.md)). The success payload goes in
-   `results.rs`, or in `model.rs` when a flow in `services/` builds it.
+1. **Pick the area.** [Where new code goes](../structure.md#where-new-code-goes)
+   says which `api/` area a method belongs to.
+2. **Types.** The same table says where the argument and the success payload
+   go; first check [reusability.md](../reusability.md) for a type that already
+   exists.
 3. **Result enum, if it can fail.** Add
    `<Method>Result { Ok(T), Err(MinterError) }` followed by
    `from_result!(<Method>Result, T);`, next to the others in `results.rs`,
    and box a large `Ok` payload. A method that
    cannot fail returns its payload directly, like `list_reserves`.
 4. **Logic.** Write `fn <method>_impl(...) -> Result<T, MinterError>`. If it
-   mints, it is a flow: put it in `services/` and follow
-   [the mint pattern](../patterns.md#mint). Rules on plain values go in
-   the pure module that owns them (marked _pure rules_ in
-   [the taxonomy](../structure.md#folder-taxonomy)) with unit tests.
+   mints, it is a flow: follow [the mint pattern](../patterns.md#mint).
+   [The same table](../structure.md#where-new-code-goes) says where a flow or a
+   rule on plain values goes; a rule gets unit tests.
 5. **Endpoint.** A thin `#[update]` or `#[query]` function, with the guard
    [the endpoint pattern](../patterns.md#endpoints) names and a `///` doc
    comment, that returns `<method>_impl(arg).into()`, or the flow's
