@@ -44,14 +44,20 @@ cap_for() {
 
 errors=0
 
+# Read the list first: a failing git must stop the lint, not leave it with
+# nothing to check. Untracked files are listed too, so a new file is capped
+# before it is added.
+files="$(git ls-files --cached --others --exclude-standard 'src/*.rs')"
+
 while IFS= read -r file; do
+  [[ -n "$file" ]] || continue
   lines="$(line_count "$file")"
   cap="$(cap_for "$file")"
   if ((lines > cap)); then
     echo "ERROR: $file has $lines lines, over its cap of $cap. Split it."
     errors=$((errors + 1))
   fi
-done < <(git ls-files 'src/*.rs')
+done <<<"$files"
 
 while read -r file cap; do
   [[ -n "$file" ]] || continue
