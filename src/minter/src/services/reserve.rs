@@ -139,7 +139,8 @@ pub(crate) mod tests {
 
     use super::compute_rebalance;
     use crate::model::{
-        ComputedRebalance, GlobalPolicy, MinterError, RebalanceAction, ReserveConfig,
+        tests::assert_same_fields, ComputedRebalance, GlobalPolicy, MinterError, RebalanceAction,
+        ReserveConfig,
     };
 
     pub(crate) fn sample_config() -> ReserveConfig {
@@ -189,6 +190,20 @@ pub(crate) mod tests {
     fn assert_already_funded(r: &ComputedRebalance) {
         assert_eq!(r.action, RebalanceAction::AlreadyFunded);
         assert_eq!(r.mint_amount, Nat::from(0_u64));
+    }
+
+    /// A skip that stops before any deficit is computed reports both as zero,
+    /// which a preview shows its caller.
+    fn assert_skipped_early(r: &ComputedRebalance, reason: &str) {
+        let want = ComputedRebalance {
+            action: RebalanceAction::Skipped {
+                reason: String::from(reason),
+            },
+            mint_amount: Nat::from(0_u64),
+            cyclical_deficit: Nat::from(0_u64),
+            lifetime_deficit: Nat::from(0_u64),
+        };
+        assert_same_fields(r, &want);
     }
 
     fn assert_skipped(r: &ComputedRebalance, reason: &str) {
@@ -285,7 +300,7 @@ pub(crate) mod tests {
         c.enabled = false;
         let p = sample_policy();
         let r = compute(&c, &p, 0, 0);
-        assert_skipped(&r, "Reserve is disabled");
+        assert_skipped_early(&r, "Reserve is disabled");
     }
 
     #[test]
@@ -294,7 +309,7 @@ pub(crate) mod tests {
         c.allow_auto_rebalance = false;
         let p = sample_policy();
         let r = compute(&c, &p, 0, 0);
-        assert_skipped(&r, "Auto-rebalance not allowed for this reserve");
+        assert_skipped_early(&r, "Auto-rebalance not allowed for this reserve");
     }
 
     #[test]
