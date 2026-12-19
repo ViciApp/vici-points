@@ -105,9 +105,9 @@ pub(crate) fn check_manual_topup(
 }
 
 /// Releases the mint lock of a reserve whose mint did not happen.
-pub(crate) fn release_mint_lock(reserve_id: u64) {
+pub(crate) fn release_mint_lock(id: u64) {
     STATE.with_borrow_mut(|s| {
-        s.reserve_mint_inflight.remove(&reserve_id);
+        s.reserve_mint_inflight.remove(&id);
     });
 }
 
