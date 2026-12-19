@@ -64,6 +64,6 @@ Copy the style of `services/reserve.rs`:
 ## Commands
 
 `cargo test --locked -p minter` runs every unit test on the native target, and
-`npm run lint` also runs clippy on the test code (`--tests`). CI does not run
-`cargo test`, so run it before every PR that touches `src/minter/`; the full
-list is in [`AGENTS.md`](../../AGENTS.md#2-commands).
+`npm run lint` also runs clippy on the test code (`--tests`). Run it before
+every PR that touches `src/minter/`: [what CI does not run](./pr-and-ci.md#ci)
+is on you, and the full list is in [`AGENTS.md`](../../AGENTS.md#2-commands).
