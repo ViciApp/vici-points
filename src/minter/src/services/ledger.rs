@@ -37,8 +37,6 @@ async fn call_ledger<A: CandidType, R: CandidType + DeserializeOwned>(
 }
 
 /// Queries the ledger for the current balance of `account`.
-///
-/// Maps any inter-canister call failure into [`MinterError::LedgerError`].
 pub(crate) async fn get_balance(
     ledger_id: Principal,
     account: &Account,
