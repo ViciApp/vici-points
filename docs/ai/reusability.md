@@ -41,6 +41,7 @@ that adds a shared piece adds its row. Paths are relative to
 | `reserve::cap_amount`                     | Lowers a mint amount under every cap, or the skip reason (private)                         |
 | `rate_windows::WINDOWS`                   | Every rate-limit window: name, length in hours, its cap                                    |
 | `rate_windows::NANOS_PER_HOUR`            | The unit window lengths are counted in                                                     |
+| `rate_windows::Window::nanos`             | A window's length in nanoseconds, for `usage_in_window` and the prune                      |
 | `rate_windows::validate_rate_limits`      | Larger windows must be strictly more restrictive                                           |
 | `rate_limit::in_window`                   | Whether a `MintEvent` falls inside a window, for `usage_in_window` and the prune (private) |
 | `rate_limit::usage_in_window`             | Sum minted inside one window, for the budget and the hard check (private)                  |
