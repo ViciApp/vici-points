@@ -359,6 +359,7 @@ pub struct PreviewRebalanceResponse {
 ///
 /// Carries the computed mint amount and deficit breakdowns so callers can
 /// decide how to proceed (mint, skip, or preview).
+#[derive(Debug)]
 pub struct ComputedRebalance {
     /// The determined action (`Minted` / `AlreadyFunded` / `Skipped`).
     pub action: RebalanceAction,

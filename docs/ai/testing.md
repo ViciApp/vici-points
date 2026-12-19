@@ -27,7 +27,7 @@ Copy the style of `services/reserve.rs`:
   `test_` prefix (`redundant_test_prefix` is denied):
   `caps_at_max_topup_per_rebalance`, `rejects_empty_label`.
 - Fixtures are small builder functions in the test module (`sample_config`,
-  `sample_policy`, `services/reserve.rs:145-171`); a test mutates the field it
+  `sample_policy`, `services/reserve.rs:146-172`); a test mutates the field it
   is about. Another module's tests reuse `sample_config` from
   `services::reserve::tests`, `per_hour` (rate limits with only an hourly cap)
   from `services::rate_windows::tests`, `event` (one `MintEvent`) from
@@ -49,7 +49,9 @@ Copy the style of `services/reserve.rs`:
 - A skipped rebalance is asserted with `assert_skipped` from the test module
   of `services/reserve.rs`: it pins the exact reason and a zero `mint_amount`.
   `assert_minted` and `assert_already_funded` there pin the other two
-  outcomes, and `compute` runs `compute_rebalance` on plain numbers.
+  outcomes, and `compute` runs `compute_rebalance` on plain numbers. A skip
+  that stops before any deficit is computed uses `assert_skipped_early`, which
+  compares the whole result, zero deficits included.
 - `unwrap()` is fine in tests; keep it out of production code (rule 6).
 
 ## Where a new test goes
