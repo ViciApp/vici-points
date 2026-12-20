@@ -16,7 +16,7 @@ of reserve accounts topped up under caps and rate limits. The why is in
 
 - **The minter creates money.** Every change to `src/minter/src/**` is
   reviewed as if it moved funds. Never deploy, reinstall or call a mainnet
-  canister (`npm run deploy:prod`, `reinstall:*:prod`, `dfx ... --ic`).
+  canister [without an explicit ask](./docs/ai/governance.md#never-without-an-explicit-ask).
 - **State survives upgrades by Candid encoding.** A field added to `State` or
   to a type it holds must decode from the old bytes, or `post_upgrade` traps.
   See [`docs/ai/patterns.md`](./docs/ai/patterns.md#stable-state).
