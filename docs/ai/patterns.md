@@ -45,7 +45,7 @@ the root.
   `MinterError::LedgerError` with the context in the message:
   `services/ledger.rs:18-37`.
 - `TransferError::Duplicate` is a success that returns the original block:
-  `services/ledger.rs:93-99`.
+  `services/ledger.rs:91-97`.
 - After a successful mint, a missing reserve is
   `InternalInvariantViolated`, never a panic: `services/mint.rs:117-134`.
 - An error with no caller to return it to, as in the rebalance timer, goes to
