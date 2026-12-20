@@ -32,7 +32,7 @@ Copy the style of `services/reserve.rs`:
   `services::reserve::tests`, `per_hour` (rate limits with only an hourly cap)
   from `services::rate_windows::tests`, `event` (one `MintEvent`) from
   `services::rate_limit::tests`, `sample_record` (a reserve with one
-  mint of 300) from `services::mint::tests` and `no_changes` from
+  recorded mint) from `services::mint::tests` and `no_changes` from
   `api::admin::params::tests` rather than writing a second one.
 - Time is a parameter: pass `now_ns`, built from the window constants when
   the window matters (`NANOS_PER_HOUR * 2`, or the `NANOS_PER_DAY` and
