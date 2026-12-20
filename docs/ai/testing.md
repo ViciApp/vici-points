@@ -52,7 +52,8 @@ Copy the style of `services/reserve.rs`:
   outcomes, and `compute` runs `compute_rebalance` on plain numbers. A skip
   that stops before any deficit is computed uses `assert_skipped_early`, which
   compares the whole result, zero deficits included.
-- `unwrap()` is fine in tests; keep it out of production code (rule 6).
+- `unwrap()` is fine in tests; keep it out of production code (rule 6,
+  typed and explicit).
 
 ## Where a new test goes
 
