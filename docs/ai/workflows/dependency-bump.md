@@ -2,7 +2,7 @@
 
 Most PRs here are Dependabot bumps (`.github/dependabot.yml` sets their
 schedule, cooldown and commit prefixes).
-Adding a new dependency is an ask first (rule 12).
+Adding a new dependency is an ask first (rule 12, do not overengineer).
 
 ## Crates
 
