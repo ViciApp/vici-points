@@ -27,13 +27,11 @@ lowercase, imperative, no trailing period. The scope is required: the
 ## Body
 
 Fill the sections of
-[`.github/pull_request_template.md`](../../.github/pull_request_template.md):
-Summary, Risk Classification, Checklist, Evidence of Verification.
+[`.github/pull_request_template.md`](../../.github/pull_request_template.md).
 
 - Any change under `src/minter/src/` is at least Medium risk; a change to
   minting, locks, idempotency, caps or persisted types is High.
-- Evidence lists the commands run and their result (`cargo test`: N passed),
-  and for an API change the `minter.did` diff.
+- In Evidence, give the `cargo test` result as N passed.
 - Call out any protected path touched (see [governance.md](./governance.md)).
 - No AI attribution lines. Do not start a body line with `Test:` or `Fix:`.
 
