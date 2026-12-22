@@ -6,11 +6,9 @@ the index, or the minter `Arg`. History: `feat: Use 4 decimals`,
 first ([governance](../governance.md#protected-and-generated-paths)).
 
 1. **Find the owner.** `dfx.json` names, per canister, the `pre_install`
-   script and the `init_arg_file` it writes (`out/build.<canister>.args.did`):
-   - ledger: `scripts/build.ledger.args.sh`
-   - index: `scripts/build.index.args.sh`
-   - minter: `scripts/build.minter.args.sh` (the Candid type is `Arg` in
-     `src/minter/src/model.rs`)
+   script (`scripts/build.<canister>.args.sh`) and the `init_arg_file` it
+   writes (`out/build.<canister>.args.did`). The minter's Candid type is `Arg`
+   in `src/minter/src/model.rs`.
 2. **Both variants.** Each script writes `Init` or `Upgrade`, chosen by
    `scripts/check.canister.installed.sh` or forced with `init` / `upgrade`. A
    value that must change on a live ledger goes in the `Upgrade` variant too;
