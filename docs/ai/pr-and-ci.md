@@ -88,7 +88,7 @@ down:
     (`actions/cache/restore` and `actions/cache/save`): no pull request, queue
     or tag run can write a cache that a later run restores.
   - `checks-pass`: fails unless both jobs succeeded.
-- `.github/workflows/pr-checks.yml` on every PR and merge group: calls the
+- `.github/workflows/pr-checks.yml` on the events in its `on:`: calls the
   org-wide pull request rules in `ViciApp/.github`
   (`.github/workflows/pull-request.yml`, the one copy every ViciApp repository
   runs): a Conventional Commit title with a scope, and no empty change, checked
@@ -102,7 +102,7 @@ down:
   [on an explicit ask](./governance.md#never-without-an-explicit-ask).
 - Not in CI: `cargo test`, `npm run build`, and a check that `minter.did`
   matches the code. Those are on you.
-- `.github/workflows/release.yml` on a `v*` tag or a published release: builds
-  the minter wasm, downloads ledger and index, and attaches the wasm and `.did`
+- `.github/workflows/release.yml` on the events in its `on:`: builds the
+  minter wasm, downloads ledger and index, and attaches the wasm and `.did`
   files to the GitHub release that vici-app pins.
 - Nothing deploys from CI.
