@@ -106,7 +106,8 @@ Endpoint-only types: `UpdateReserveArg` (merged into a config with
 | `build.ledger.args.sh`                        | Writes the ledger init or upgrade argument for `DFX_NETWORK`                              |
 | `build.index.args.sh`                         | Writes the index-ng init or upgrade argument (`RETRIEVE_BLOCKS_INTERVAL_SECONDS`)         |
 | `check.canister.installed.sh`                 | Exit 0 if a canister has a module; picks Init vs Upgrade                                  |
-| `download.ledger.sh`, `download-immutable.sh` | Fetch ledger and index wasm and did into `target/ic/`, skipping repeats                   |
+| `download.ledger.sh`                          | Fetches ledger and index wasm and did into `target/ic/` with `download-immutable.sh`      |
+| `download-immutable.sh`                       | Downloads a URL to a path; skips it when that URL was already downloaded there            |
 | `init.reserves.sh`                            | Registers the six gameplay reserves (`DRY_RUN=1` prints the calls)                        |
 | `init.reserves.config.example.sh`             | Template for the gitignored reserve principals                                            |
 | `lint.sh`                                     | Runs every `lint.*.sh`                                                                    |

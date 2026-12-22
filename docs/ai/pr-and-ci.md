@@ -103,6 +103,6 @@ down:
 - Not in CI: `cargo test`, `npm run build`, and a check that `minter.did`
   matches the code. Those are on you.
 - `.github/workflows/release.yml` on the events in its `on:`: builds the
-  minter wasm, downloads ledger and index, and attaches the wasm and `.did`
-  files to the GitHub release that vici-app pins.
+  minter wasm, downloads ledger and index, and, on a tag, attaches the wasm and
+  `.did` files to the GitHub release that vici-app pins.
 - Nothing deploys from CI.
