@@ -361,7 +361,7 @@ pub struct PreviewRebalanceResponse {
 /// decide how to proceed (mint, skip, or preview).
 #[derive(Debug)]
 pub struct ComputedRebalance {
-    /// The determined action (`Minted` / `AlreadyFunded` / `Skipped`).
+    /// The determined action.
     pub action: RebalanceAction,
     /// Token amount to mint (0 when no minting is needed).
     pub mint_amount: Nat,
