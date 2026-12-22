@@ -88,7 +88,7 @@ Every mint, automatic or manual, follows the same five steps:
    (`available_mint_budget`, `check_rate_limits`); a manual top-up checks
    its snapshot with `check_manual_topup` (`services/mint.rs:63`).
 3. **Mint** through `ledger::mint_to` with a memo naming the operation
-   (`rebalance:{id}`, `topup:{id}:{key}`).
+   (`services/rebalance.rs:56`, `api/admin/api.rs:285-288`).
 4. **Commit** in a new borrow with `commit_mint`: release the lock, add to
    `lifetime_minted`, push a `MintEvent`, `prune_old_events`
    (`services/mint.rs:119`).

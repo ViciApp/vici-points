@@ -65,7 +65,7 @@ that adds a shared piece adds its row. Paths are relative to
 | `mint::check_manual_topup`     | Whether a manual top-up may mint: flags, per-operation and lifetime caps, rate limits                           |
 | `mint::release_mint_lock`      | Releases a reserve's mint lock on an exit without a mint                                                        |
 | `mint::commit_mint`            | After a mint: release the lock, add to `lifetime_minted`, record and prune the `MintEvent`                      |
-| `ledger::get_balance`          | `icrc1_balance_of` on the ledger, errors mapped to `LedgerError`                                                |
+| `ledger::get_balance`          | `icrc1_balance_of` on the ledger                                                                                |
 | `ledger::mint_to`              | `icrc1_transfer` from the minting account, memo truncated to `MEMO_MAX_BYTES`, `Duplicate` is success           |
 | `ledger::call_ledger`          | One ledger call, failures mapped to `LedgerError`; the way a new ledger method goes in (private)                |
 | `timer::start_rebalance_timer` | Arms the serial rebalance timer (every `REBALANCE_INTERVAL`)                                                    |
@@ -80,7 +80,7 @@ that adds a shared piece adds its row. Paths are relative to
 | `AddReserveArg`                         | Argument of `add_reserve`; `ReserveConfig::from` converts it            |
 | `RateLimits`                            | Optional caps per hour, day, week, month, year                          |
 | `MintEvent`                             | One mint: `timestamp_ns`, `amount`                                      |
-| `GlobalPolicy`                          | `minting_enabled`, `max_mint_per_operation`; default enabled, no cap    |
+| `GlobalPolicy`                          | `minting_enabled`, `max_mint_per_operation`                             |
 | `IdempotencyRecord`, `IdempotencyEntry` | Manual top-up key state: `Pending { reserve_id }` or `Completed(entry)` |
 | `MinterError`                           | Every error a caller can receive                                        |
 | `RebalanceAction`                       | `Minted`, `AlreadyFunded`, `Skipped { reason }`                         |
@@ -104,7 +104,7 @@ Endpoint-only types: `UpdateReserveArg` (merged into a config with
 | `build.wasm.sh`                               | Release wasm32 build of one crate with `--locked`; prints the wasm path                   |
 | `build.minter.args.sh`                        | Writes the minter `Arg` (Init or Upgrade) for `DFX_NETWORK`                               |
 | `build.ledger.args.sh`                        | Writes the ledger init or upgrade argument for `DFX_NETWORK`                              |
-| `build.index.args.sh`                         | Writes the index-ng init or upgrade argument (`RETRIEVE_BLOCKS_INTERVAL_SECONDS`)         |
+| `build.index.args.sh`                         | Writes the index-ng init or upgrade argument for `DFX_NETWORK`                            |
 | `check.canister.installed.sh`                 | Exit 0 if a canister has a module; picks Init vs Upgrade                                  |
 | `download.ledger.sh`, `download-immutable.sh` | Fetch ledger and index wasm and did into `target/ic/`, skipping repeats                   |
 | `init.reserves.sh`                            | Registers the six gameplay reserves (`DRY_RUN=1` prints the calls)                        |
