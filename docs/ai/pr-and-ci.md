@@ -102,10 +102,11 @@ down:
 - `main` merges through the merge queue (this repo's `merge-queue`
   ruleset; GitHub has no merge queue rule at org level), so the
   `main` ruleset no longer asks for branches to be up to date. Queuing a PR is
-  merging it: only the owner does it.
+  merging it, so an agent does it only
+  [on an explicit ask](./governance.md#never-without-an-explicit-ask).
 - Not in CI: `cargo test`, `npm run build`, and a check that `minter.did`
   matches the code. Those are on you.
 - `.github/workflows/release.yml` on a `v*` tag or a published release: builds
   the minter wasm, downloads ledger and index, and attaches the wasm and `.did`
   files to the GitHub release that vici-app pins.
-- Nothing deploys from CI. An agent opens the PR and stops there.
+- Nothing deploys from CI.
