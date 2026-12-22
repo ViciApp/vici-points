@@ -163,5 +163,5 @@ purpose it is (rule 2, scoped).
   without defining it (only `build.minter.args.sh` does), which works only on
   a case-insensitive file system; the logo paths point at an `assets/` folder
   that does not exist; the ledger-suite release tag is written in five places
-  (`dfx.json`, `download.ledger.sh`) and `DECIMALS=4` in two
+  (`dfx.json`, `download.ledger.sh`) and `DECIMALS` in two
   (`build.ledger.args.sh`, `init.reserves.sh`).

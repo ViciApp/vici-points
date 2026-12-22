@@ -8,8 +8,8 @@ which page to update for which kind of change.
 The order is the one in
 [`code-standard.md`](./code-standard.md#truth-hierarchy). In this repo the
 code is `src/**`, `scripts/**`, `Cargo.toml` and `dfx.json`; CI is
-`.github/workflows/**`; [CODEOWNERS](../../.github/CODEOWNERS) has
-`@antonioventilii` owning everything.
+`.github/workflows/**`; [CODEOWNERS](../../.github/CODEOWNERS) names the owner
+of everything.
 
 ## Why this repo is sensitive
 
